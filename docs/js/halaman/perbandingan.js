@@ -329,11 +329,20 @@
   const K = data.kandidat || {};
   const namaKandidat = [];
   METODE.forEach((m) => (K[m] || []).forEach((p) => { if (!namaKandidat.includes(p.nama)) namaKandidat.push(p.nama); }));
+  // Label terbaca, sama dengan Angka::konfigurasi(): "adam + 6 layer" menjadi "Adam, 6 lapisan".
+  const labelKonfigurasi = (n) => String(n).split(/\s*\+\s*/).map((b) => {
+    let c;
+    if ((c = b.match(/^(\d+)\s*layers?$/i))) return c[1] + ' lapisan';
+    if ((c = b.match(/^(\d+)\s*strides?$/i)) || (c = b.match(/^strides?\s*(\d+)$/i))) return 'stride ' + c[1];
+    if (/^adam$/i.test(b)) return 'Adam';
+    if (/^asgd$/i.test(b)) return 'ASGD';
+    return b;
+  }).join(', ');
   if (namaKandidat.length) {
     D.grafik('grafik-kandidat', {
       type: 'bar',
       data: {
-        labels: namaKandidat,
+        labels: namaKandidat.map(labelKonfigurasi),
         datasets: METODE.map((m) => ({
           label: nama(m), backgroundColor: W[m], maxBarThickness: 28,
           data: namaKandidat.map((n) => { const p = (K[m] || []).find((x) => x.nama === n); return p ? p.ADE_val_bergerak : null; }),
@@ -344,7 +353,7 @@
         layout: { padding: { top: 18 } },
         scales: {
           x: { grid: { display: false } },
-          y: { type: 'logarithmic', title: { display: true, text: 'ADE validasi kapal bergerak (km), skala log' },
+          y: { type: 'logarithmic', title: { display: true, text: 'ADE validasi kapal bergerak (km), skala logaritmik' },
             ticks: { callback: (v) => ([0.01, 0.1, 1, 10].includes(v) ? D.fmt(v, v < 1 ? 2 : 0) : '') } },
         },
         plugins: {
@@ -352,7 +361,7 @@
           tooltip: {
             callbacks: {
               label: (b) => b.dataset.label + ': ' + D.fmt(b.parsed.y, 4) + ' km'
-                + (data.terpilih && data.terpilih[METODE[b.datasetIndex]] === b.label ? ' (dipilih)' : ''),
+                + (data.terpilih && data.terpilih[METODE[b.datasetIndex]] === namaKandidat[b.dataIndex] ? ' (dipilih)' : ''),
             },
           },
         },

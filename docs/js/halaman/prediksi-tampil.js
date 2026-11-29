@@ -27,7 +27,7 @@
   fetch(info.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
     .then(mulai)
-    .catch((galat) => { $('keterangan-jendela').textContent = 'Hasil prediksi tidak bisa dimuat (' + galat.message + ').'; });
+    .catch((galat) => { $('keterangan-jendela').textContent = 'Hasil prediksi tidak dapat dimuat (' + galat.message + ').'; });
 
   // ------------------------------------------------------------------ awal
 
@@ -230,7 +230,7 @@
 
     if (j.asli) {
       garis([asal].concat(j.asli), 'asli').addTo(lapis);
-      titikTitik(j.asli, 'asli', (i) => 'Posisi asli, menit ke-' + angkaMenit((i + 1) * langkah)).forEach((m) => m.addTo(lapis));
+      titikTitik(j.asli, 'asli', (i) => 'Posisi aktual, menit ke-' + angkaMenit((i + 1) * langkah)).forEach((m) => m.addTo(lapis));
       batas.push(...D.peta.keLatLng(j.asli));
     }
     const digambar = PELAKU.slice();
@@ -305,11 +305,11 @@
     } else if (keadaan.mode === 'prakiraan' && l.prakiraan) {
       batas = gambarJendela(l, l.prakiraan, true);
       keterangan = 'Prakiraan ' + keMenit(hasil.kerangka.horizon_s) + ' setelah titik terakhir lintasan ('
-        + l.prakiraan.waktu.replace('T', ' ').replace('Z', ' UTC') + '). Belum ada posisi asli untuk pembanding.';
+        + l.prakiraan.waktu.replace('T', ' ').replace('Z', ' UTC') + '). Posisi aktual sebagai pembanding belum tersedia.';
     } else {
       batas = gambarSemua(l);
-      keterangan = D.fmt(n) + ' jendela digambar sekaligus: garis biru lintasan asli, garis berwarna prediksi '
-        + keMenit(hasil.kerangka.horizon_s) + ' dari tiap titik awal.';
+      keterangan = D.fmt(n) + ' jendela ditampilkan sekaligus: garis biru menunjukkan lintasan aktual dan garis berwarna menunjukkan prediksi '
+        + keMenit(hasil.kerangka.horizon_s) + ' dari setiap titik awal.';
     }
     const k = PELAKU.map((p) => { const c = (l.klaster || {})[p]; return c ? nama(p) + ' klaster ' + c.id : null; }).filter(Boolean).join(', ');
     $('keterangan-jendela').textContent = keterangan + (k ? ' Model: ' + k + '.' : '');

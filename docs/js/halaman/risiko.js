@@ -126,7 +126,7 @@
       const a = posisi(s.asli.A, cAsli.tcpa_s), b = posisi(s.asli.B, cAsli.tcpa_s);
       const m = px([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
       el('circle', { cx: m[0], cy: m[1], r: 4.5, fill: 'none', stroke: '#fff', 'stroke-width': 1.2, opacity: 0.8 }, svg);
-      teks(svg, m[0] + 8, m[1] + 14, 'CPA asli', { fill: '#e2edf5', 'font-size': 10 });
+      teks(svg, m[0] + 8, m[1] + 14, 'CPA aktual', { fill: '#e2edf5', 'font-size': 10 });
     }
     if (cPred && pred.A && pred.B) {
       const a = posisi(pred.A, cPred.tcpa_s), b = posisi(pred.B, cPred.tcpa_s);
@@ -171,7 +171,7 @@
     });
     const dPred = jarak(posisi(pred.A, keadaan.t), posisi(pred.B, keadaan.t));
     const dAsli = jarak(posisi(s.asli.A, keadaan.t), posisi(s.asli.B, keadaan.t));
-    $('cpa-jarak-kini').textContent = meter(dPred) + ' (asli ' + meter(dAsli) + ')';
+    $('cpa-jarak-kini').textContent = meter(dPred) + ' (aktual ' + meter(dAsli) + ')';
     gambarGrafik.kursor && gambarGrafik.kursor();
   }
 
@@ -257,7 +257,7 @@
       if (r.cpa && D.ada(r.cpa.tcpa_s)) {
         const c = el('circle', { cx: x(r.cpa.tcpa_s), cy: y(r.cpa.dcpa_m), r: terpilih ? 4.5 : 3, fill: r.kunci === 'asli' ? r.warna : '#fff', stroke: r.warna, 'stroke-width': 1.8, opacity: terpilih ? 1 : 0.6 }, svg);
         const judul = el('title', {}, c);
-        judul.textContent = (r.kunci === 'asli' ? 'Asli' : data.metode[r.kunci]) + ': DCPA ' + meter(r.cpa.dcpa_m) + ', TCPA ' + menit(r.cpa.tcpa_s);
+        judul.textContent = (r.kunci === 'asli' ? 'Aktual' : data.metode[r.kunci]) + ': DCPA ' + meter(r.cpa.dcpa_m) + ', TCPA ' + menit(r.cpa.tcpa_s);
       }
     });
     const kursor = el('line', { x1: x(0), x2: x(0), y1: atas, y2: H - bawah, stroke: D.W.aksen || '#0284c7', 'stroke-width': 1.2 }, svg);
@@ -310,7 +310,7 @@
   function isiPilihan() {
     const daftar = (data.koridor[keadaan.koridor] || {}).skenario || [];
     pilih.replaceChildren(...daftar.map((s, i) => D.el('option', {
-      value: String(i), text: (i + 1) + '. ' + waktuID(s.waktu_acuan) + (s.dari_notebook ? ', pilihan notebook' : ''),
+      value: String(i), text: (i + 1) + '. ' + waktuID(s.waktu_acuan) + (s.dari_notebook ? ', skenario utama' : ''),
     })));
     pilih.disabled = !daftar.length;
     keadaan.indeks = 0;

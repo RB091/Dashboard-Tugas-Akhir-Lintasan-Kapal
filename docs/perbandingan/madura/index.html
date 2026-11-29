@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="csrf-token" content="CYySQI0rbqVMwYEUOUKy6sFB0qsC92mAjwtsd9Zb">
     <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
     <title>Perbandingan metode Selat Madura (Visualisasi Lintasan Kapal)</title>
         <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
@@ -45,12 +45,12 @@
 <main class="isi " id="isi">
             <header class="kepala-baris kepala-laut">
         <div class="kepala-halaman">
-            <p class="kicker">Panggung perbandingan interaktif Selat Madura</p>
+            <p class="kicker">Perbandingan metode, Selat Madura</p>
             <h1>MDS-DTW vs FDA-BFPCA</h1>
             <p>
-                Halaman ini membandingkan dua cara meringkas lintasan sebelum pengelompokan IDCMSA. Satu model MSIFE dilatih
-                untuk tiap klaster dan tiap horizon. Model lalu diuji memprediksi 1, 3, 5, dan 10 menit ke depan
-                dari data berinterval 1 menit.
+                Dua pendekatan peringkasan lintasan dibandingkan sebelum pengelompokan IDCMSA. Untuk setiap klaster dan setiap
+                horizon dilatih satu model MSIFE, kemudian model diuji untuk memprediksi posisi 1, 3, 5, dan 10 menit ke depan
+                berdasarkan data berinterval 1 menit.
             </p>
         </div>
         <nav class="sakelar" aria-label="Pilih koridor">
@@ -86,17 +86,17 @@
                         <div class="kpi">
                             <p class="kpi-label"><span class="kunci w-mds_dtw">ADE MDS-DTW</span></p>
                             <p class="kpi-angka">0,012<small>km</small></p>
-                            <p class="kpi-ket">jendela dan titik awal identik</p>
+                            <p class="kpi-ket">jendela prediksi dan titik awal yang sama</p>
                         </div>
                         <div class="kpi">
-                            <p class="kpi-label">Lintasan dimenangkan</p>
+                            <p class="kpi-label">Keunggulan per lintasan</p>
                             <p class="kpi-angka">94,4%</p>
                             <p class="kpi-ket">dari 18 lintasan, MDS-DTW lebih akurat</p>
                         </div>
                         <div class="kpi">
                             <p class="kpi-label">Uji Diebold-Mariano</p>
                                                             <p class="kpi-angka">-</p>
-                                <p class="kpi-ket">Notebook belum menguji horizon ini.</p>
+                                <p class="kpi-ket">Hasil uji untuk horizon ini tidak tersedia.</p>
                                                     </div>
                     </div>
                             </div>
@@ -110,17 +110,17 @@
                         <div class="kpi">
                             <p class="kpi-label"><span class="kunci w-mds_dtw">ADE MDS-DTW</span></p>
                             <p class="kpi-angka">0,029<small>km</small></p>
-                            <p class="kpi-ket">jendela dan titik awal identik</p>
+                            <p class="kpi-ket">jendela prediksi dan titik awal yang sama</p>
                         </div>
                         <div class="kpi">
-                            <p class="kpi-label">Lintasan dimenangkan</p>
+                            <p class="kpi-label">Keunggulan per lintasan</p>
                             <p class="kpi-angka">94,4%</p>
                             <p class="kpi-ket">dari 18 lintasan, MDS-DTW lebih akurat</p>
                         </div>
                         <div class="kpi">
                             <p class="kpi-label">Uji Diebold-Mariano</p>
                                                             <p class="kpi-angka">-</p>
-                                <p class="kpi-ket">Notebook belum menguji horizon ini.</p>
+                                <p class="kpi-ket">Hasil uji untuk horizon ini tidak tersedia.</p>
                                                     </div>
                     </div>
                             </div>
@@ -134,17 +134,17 @@
                         <div class="kpi">
                             <p class="kpi-label"><span class="kunci w-mds_dtw">ADE MDS-DTW</span></p>
                             <p class="kpi-angka">0,049<small>km</small></p>
-                            <p class="kpi-ket">jendela dan titik awal identik</p>
+                            <p class="kpi-ket">jendela prediksi dan titik awal yang sama</p>
                         </div>
                         <div class="kpi">
-                            <p class="kpi-label">Lintasan dimenangkan</p>
+                            <p class="kpi-label">Keunggulan per lintasan</p>
                             <p class="kpi-angka">88,9%</p>
                             <p class="kpi-ket">dari 18 lintasan, MDS-DTW lebih akurat</p>
                         </div>
                         <div class="kpi">
                             <p class="kpi-label">Uji Diebold-Mariano</p>
                                                             <p class="kpi-angka">-</p>
-                                <p class="kpi-ket">Notebook belum menguji horizon ini.</p>
+                                <p class="kpi-ket">Hasil uji untuk horizon ini tidak tersedia.</p>
                                                     </div>
                     </div>
                             </div>
@@ -158,10 +158,10 @@
                         <div class="kpi">
                             <p class="kpi-label"><span class="kunci w-mds_dtw">ADE MDS-DTW</span></p>
                             <p class="kpi-angka">0,102<small>km</small></p>
-                            <p class="kpi-ket">jendela dan titik awal identik</p>
+                            <p class="kpi-ket">jendela prediksi dan titik awal yang sama</p>
                         </div>
                         <div class="kpi">
-                            <p class="kpi-label">Lintasan dimenangkan</p>
+                            <p class="kpi-label">Keunggulan per lintasan</p>
                             <p class="kpi-angka">88,9%</p>
                             <p class="kpi-ket">dari 18 lintasan, MDS-DTW lebih akurat</p>
                         </div>
@@ -179,15 +179,15 @@
             </section>
 
     
-            <section class="bento" style="margin-top: 2.25rem" aria-label="Sebaran galat dan rasio menang kalah">
+            <section class="bento" style="margin-top: 2.25rem" aria-label="Sebaran galat dan proporsi keunggulan per lintasan">
             <div class="panel span-7">
                 <h3>Sebaran galat per lintasan</h3>
-                <p>Setiap titik adalah ADE kapal bergerak pada satu lintasan uji bersama. Garis mendatar menunjukkan median. Garis putus menunjukkan kecepatan tetap pada jendela uji tiap pendekatan.</p>
+                <p>Setiap titik menyatakan ADE kapal bergerak pada satu lintasan uji bersama. Garis mendatar menunjukkan median, sedangkan garis putus-putus menunjukkan acuan kecepatan tetap pada jendela uji masing-masing pendekatan.</p>
                 <div class="grafik grafik-tinggi"><canvas id="grafik-sebaran" role="img" aria-label="Sebaran ADE per lintasan untuk MDS-DTW dan FDA-BFPCA pada horizon terpilih"></canvas></div>
             </div>
             <div class="span-5" style="min-width: 0">
                                                         <div class="panel panel-rona " data-h-blok="1 menit">
-                        <h3>Rasio menang/kalah <span class="tanda tanda-netral" style="margin-left: 0.4rem">1 menit</span></h3>
+                        <h3>Proporsi keunggulan per lintasan <span class="tanda tanda-netral" style="margin-left: 0.4rem">1 menit</span></h3>
                                                     <p>18 lintasan, 2.495 jendela bergerak.</p>
                             <div class="menang-kalah" role="img" aria-label="FDA-BFPCA unggul 5,6% lintasan, MDS-DTW 94,4%">
                                 <span style="width: 5.56%; background: var(--fda)"></span>
@@ -209,12 +209,12 @@
                                         <span class="angka">0,012</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela FDA)</span>
+                                        <span class="kecil">Kec. tetap (FDA)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 51%; opacity: 0.55"></span></span>
                                         <span class="angka">0,014</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela MDS)</span>
+                                        <span class="kecil">Kec. tetap (MDS)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 53.2%; opacity: 0.55"></span></span>
                                         <span class="angka">0,015</span>
                                     </div>
@@ -229,12 +229,12 @@
                                         <dt>MDE FDA-BFPCA / MDS-DTW</dt><dd>0,026 / 0,012 km</dd>
                                                                                     <dt>ADE FDA-BFPCA / MDS-DTW, semua jendela</dt><dd>0,005 / 0,003 km</dd>
                                                                                                                     </dl>
-                                    <p class="panel-kaki">CV atau kecepatan tetap dihitung pada jendela uji tiap pendekatan, bukan hanya lintasan bersama.</p>
+                                    <p class="panel-kaki">Acuan kecepatan tetap (constant velocity, CV) dihitung pada seluruh jendela uji masing-masing pendekatan, bukan hanya pada lintasan bersama.</p>
                                 </div>
                             </details>
                                             </div>
                                                         <div class="panel panel-rona " data-h-blok="3 menit">
-                        <h3>Rasio menang/kalah <span class="tanda tanda-netral" style="margin-left: 0.4rem">3 menit</span></h3>
+                        <h3>Proporsi keunggulan per lintasan <span class="tanda tanda-netral" style="margin-left: 0.4rem">3 menit</span></h3>
                                                     <p>18 lintasan, 827 jendela bergerak.</p>
                             <div class="menang-kalah" role="img" aria-label="FDA-BFPCA unggul 5,6% lintasan, MDS-DTW 94,4%">
                                 <span style="width: 5.56%; background: var(--fda)"></span>
@@ -256,12 +256,12 @@
                                         <span class="angka">0,029</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela FDA)</span>
+                                        <span class="kecil">Kec. tetap (FDA)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 69.4%; opacity: 0.55"></span></span>
                                         <span class="angka">0,036</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela MDS)</span>
+                                        <span class="kecil">Kec. tetap (MDS)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 69.9%; opacity: 0.55"></span></span>
                                         <span class="angka">0,036</span>
                                     </div>
@@ -276,12 +276,12 @@
                                         <dt>MDE FDA-BFPCA / MDS-DTW</dt><dd>0,075 / 0,047 km</dd>
                                                                                     <dt>ADE FDA-BFPCA / MDS-DTW, semua jendela</dt><dd>0,009 / 0,007 km</dd>
                                                                                                                     </dl>
-                                    <p class="panel-kaki">CV atau kecepatan tetap dihitung pada jendela uji tiap pendekatan, bukan hanya lintasan bersama.</p>
+                                    <p class="panel-kaki">Acuan kecepatan tetap (constant velocity, CV) dihitung pada seluruh jendela uji masing-masing pendekatan, bukan hanya pada lintasan bersama.</p>
                                 </div>
                             </details>
                                             </div>
                                                         <div class="panel panel-rona " data-h-blok="5 menit">
-                        <h3>Rasio menang/kalah <span class="tanda tanda-netral" style="margin-left: 0.4rem">5 menit</span></h3>
+                        <h3>Proporsi keunggulan per lintasan <span class="tanda tanda-netral" style="margin-left: 0.4rem">5 menit</span></h3>
                                                     <p>18 lintasan, 493 jendela bergerak.</p>
                             <div class="menang-kalah" role="img" aria-label="FDA-BFPCA unggul 11,1% lintasan, MDS-DTW 88,9%">
                                 <span style="width: 11.11%; background: var(--fda)"></span>
@@ -303,12 +303,12 @@
                                         <span class="angka">0,049</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela FDA)</span>
+                                        <span class="kecil">Kec. tetap (FDA)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 76.3%; opacity: 0.55"></span></span>
                                         <span class="angka">0,064</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela MDS)</span>
+                                        <span class="kecil">Kec. tetap (MDS)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 80.7%; opacity: 0.55"></span></span>
                                         <span class="angka">0,067</span>
                                     </div>
@@ -323,12 +323,12 @@
                                         <dt>MDE FDA-BFPCA / MDS-DTW</dt><dd>0,138 / 0,094 km</dd>
                                                                                     <dt>ADE FDA-BFPCA / MDS-DTW, semua jendela</dt><dd>0,015 / 0,011 km</dd>
                                                                                                                     </dl>
-                                    <p class="panel-kaki">CV atau kecepatan tetap dihitung pada jendela uji tiap pendekatan, bukan hanya lintasan bersama.</p>
+                                    <p class="panel-kaki">Acuan kecepatan tetap (constant velocity, CV) dihitung pada seluruh jendela uji masing-masing pendekatan, bukan hanya pada lintasan bersama.</p>
                                 </div>
                             </details>
                                             </div>
                                                         <div class="panel panel-rona aktif" data-h-blok="10 menit">
-                        <h3>Rasio menang/kalah <span class="tanda tanda-netral" style="margin-left: 0.4rem">10 menit</span></h3>
+                        <h3>Proporsi keunggulan per lintasan <span class="tanda tanda-netral" style="margin-left: 0.4rem">10 menit</span></h3>
                                                     <p>18 lintasan, 243 jendela bergerak.</p>
                             <div class="menang-kalah" role="img" aria-label="FDA-BFPCA unggul 11,1% lintasan, MDS-DTW 88,9%">
                                 <span style="width: 11.11%; background: var(--fda)"></span>
@@ -350,12 +350,12 @@
                                         <span class="angka">0,102</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela FDA)</span>
+                                        <span class="kecil">Kec. tetap (FDA)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 81.2%; opacity: 0.55"></span></span>
                                         <span class="angka">0,161</span>
                                     </div>
                                                                     <div class="bar-baris">
-                                        <span class="kecil">CV (jendela MDS)</span>
+                                        <span class="kecil">Kec. tetap (MDS)</span>
                                         <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 82.2%; opacity: 0.55"></span></span>
                                         <span class="angka">0,163</span>
                                     </div>
@@ -372,7 +372,7 @@
                                                                                                                             <dt>Statistik Diebold-Mariano</dt><dd>-3,8504</dd>
                                             <dt>p Diebold-Mariano</dt><dd>0,0013</dd>
                                                                             </dl>
-                                    <p class="panel-kaki">CV atau kecepatan tetap dihitung pada jendela uji tiap pendekatan, bukan hanya lintasan bersama.</p>
+                                    <p class="panel-kaki">Acuan kecepatan tetap (constant velocity, CV) dihitung pada seluruh jendela uji masing-masing pendekatan, bukan hanya pada lintasan bersama.</p>
                                 </div>
                             </details>
                                             </div>
@@ -380,12 +380,12 @@
 
             <div class="panel span-6">
                 <h3>ADE per lintasan, berpasangan</h3>
-                <p>Titik di bawah diagonal berarti FDA-BFPCA lebih akurat pada lintasan itu.</p>
+                <p>Titik di bawah garis diagonal menunjukkan lintasan dengan galat FDA-BFPCA yang lebih kecil.</p>
                 <div class="grafik grafik-tinggi"><canvas id="grafik-sebar" role="img" aria-label="Diagram sebar ADE MDS-DTW terhadap ADE FDA-BFPCA per lintasan pada horizon terpilih"></canvas></div>
             </div>
             <div class="panel span-6">
                 <h3>Galat tiap menit</h3>
-                <p>Rata-rata galat jendela bergerak pada tiap menit ke depan. Kurva memakai model horizon terpilih dan data uji tiap pendekatan.</p>
+                <p>Rata-rata galat jendela kapal bergerak pada setiap menit ke depan, berdasarkan model horizon terpilih dan data uji masing-masing pendekatan.</p>
                 <div class="grafik grafik-tinggi"><canvas id="grafik-kurva" role="img" aria-label="Galat rata-rata tiap menit untuk horizon terpilih"></canvas></div>
             </div>
         </section>
@@ -394,7 +394,7 @@
     <section class="bagian" aria-labelledby="judul-skema">
         <p class="kicker">Cara meringkas lintasan</p>
         <h2 id="judul-skema">Deret waktu atau fungsi kontinu</h2>
-        <p>Keduanya mengubah setiap lintasan menjadi satu titik dua dimensi sebagai masukan IDCMSA. Perbedaannya ada pada cara mengukur kemiripan bentuk lintasan.</p>
+        <p>Kedua pendekatan mengubah setiap lintasan menjadi satu titik dua dimensi sebagai masukan IDCMSA. Perbedaannya terletak pada cara mengukur kemiripan bentuk lintasan.</p>
         <div class="skema">
             <div class="skema-sisi" style="--w: var(--mds)">
                 <h3>MDS-DTW</h3>
@@ -441,8 +441,8 @@
                                     </svg>
                 <ol>
                     <li>Lintasan diproyeksikan ke UTM, lalu tiap pasangan disejajarkan dengan Dynamic Time Warping.</li>
-                    <li>Matriks jarak 2.593.503 pasangan diringkas MDS klasik ke dua dimensi.</li>
-                    <li>Perhitungan DTW memakan waktu 60,6 detik. Biayanya tumbuh kuadratik terhadap jumlah lintasan.</li>
+                    <li>Matriks jarak 2.593.503 pasangan diproyeksikan dengan MDS klasik ke dua dimensi.</li>
+                    <li>Perhitungan DTW memerlukan waktu 60,6 detik. Biayanya tumbuh kuadratik terhadap jumlah lintasan.</li>
                 </ol>
             </div>
             <div class="skema-sisi" style="--w: var(--fda)">
@@ -468,8 +468,8 @@
                                     </svg>
                 <ol>
                     <li>Tiap lintasan dimuluskan dengan basis B-spline menjadi kurva kontinu x(t), y(t).</li>
-                    <li>Bivariate functional PCA meringkas kurva itu. Dua komponen pertama menjelaskan 94,8% variansi.</li>
-                    <li>Prosesnya memakan waktu 9,2 detik. Biayanya tumbuh linear terhadap jumlah lintasan.</li>
+                    <li>Bivariate functional PCA meringkas kurva tersebut. Dua komponen pertama menjelaskan 94,8% variansi.</li>
+                    <li>Proses ini memerlukan waktu 9,2 detik. Biayanya tumbuh linear terhadap jumlah lintasan.</li>
                 </ol>
             </div>
         </div>
@@ -480,8 +480,8 @@
         <p class="kicker">Data uji tiap pendekatan</p>
         <h2 id="judul-uji">Hasil pada data uji tiap horizon</h2>
         <p>
-            Tiap pendekatan diuji pada subset ujinya sendiri, yaitu 10% lintasan per klaster. Jendela bergeser sejauh
-            horizon sehingga tidak tumpang tindih. Kapal disebut bergerak bila berpindah minimal
+            Setiap pendekatan dievaluasi pada subset ujinya sendiri, yaitu 10% lintasan per klaster. Jendela prediksi bergeser
+            sejauh horizon sehingga tidak saling tumpang tindih. Kapal dikategorikan bergerak bila berpindah minimal
             50 m per menit horizon.
         </p>
 
@@ -497,18 +497,19 @@
                     </div>
                     <div class="grafik grafik-tinggi"><canvas id="grafik-horizon" role="img" aria-label="Galat kapal bergerak kedua pendekatan dan kecepatan tetap menurut horizon"></canvas></div>
                     <p class="panel-kaki">
-                        ADE adalah rata-rata galat sepanjang horizon. FDE adalah galat di menit terakhir. MDE adalah galat terbesar
-                        dalam satu jendela. Garis putus abu-ungu adalah kecepatan tetap pada jendela uji yang sama.
+                        Average Displacement Error (ADE) adalah rata-rata galat sepanjang horizon, Final Displacement Error (FDE)
+                        adalah galat pada menit terakhir, dan Maximum Displacement Error (MDE) adalah galat terbesar dalam satu jendela.
+                        Garis putus-putus abu-ungu menunjukkan acuan kecepatan tetap pada jendela uji yang sama.
                     </p>
                 </div>
 
                 <div class="span-5" style="min-width: 0">
-                    <h3>CI 95% bootstrap, kapal bergerak</h3>
-                    <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Resampling dilakukan per lintasan sebanyak 2.000 ulangan, sama seperti <code>ci_bootstrap()</code> di notebook.</p>
+                    <h3>Interval kepercayaan 95%, kapal bergerak</h3>
+                    <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Interval kepercayaan menggambarkan rentang ketidakpastian estimasi, diperoleh dari bootstrap pada tingkat lintasan sebanyak 2.000 ulangan.</p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
                             <thead>
-                            <tr><th>Horizon</th><th>Pendekatan</th><th class="angka">ADE (km)</th><th class="angka">CI 95% ADE</th><th class="angka">CI selisih model dan CV</th></tr>
+                            <tr><th>Horizon</th><th>Pendekatan</th><th class="angka">ADE (km)</th><th class="angka">CI 95% ADE</th><th class="angka">CI 95% selisih model dan kec. tetap</th></tr>
                             </thead>
                             <tbody>
                                                                                                                                                                         <tr class="" data-h-baris="1 menit">
@@ -562,7 +563,7 @@
                                                                                         </tbody>
                         </table>
                     </div>
-                    <p class="panel-kaki">Selisih positif berarti model lebih buruk daripada kecepatan tetap. Tanda * berarti selang memuat nol, jadi keduanya tidak berbeda nyata.</p>
+                    <p class="panel-kaki">Selisih positif menunjukkan galat model lebih besar daripada kecepatan tetap. Tanda * menandai interval yang memuat nol sehingga perbedaan keduanya tidak signifikan.</p>
 
                                             <div data-h-blok="1 menit" class="" style="margin-top: 1.5rem">
                             <h3>ADE model dan dua acuan <span class="tanda tanda-netral" style="margin-left: 0.4rem">1 menit</span></h3>
@@ -613,8 +614,8 @@
                                 </table>
                             </div>
                             <p class="panel-kaki">
-                                                                                                            MDS-DTW memakai 229 lintasan dan 436.661 jendela, 17.503 di antaranya bergerak.
-                                                                                                                                                FDA-BFPCA memakai 227 lintasan dan 467.152 jendela, 18.016 di antaranya bergerak.
+                                                                                                            MDS-DTW dievaluasi pada 229 lintasan dan 436.661 jendela, 17.503 di antaranya kapal bergerak.
+                                                                                                                                                FDA-BFPCA dievaluasi pada 227 lintasan dan 467.152 jendela, 18.016 di antaranya kapal bergerak.
                                                                                                 </p>
                         </div>
                                             <div data-h-blok="3 menit" class="" style="margin-top: 1.5rem">
@@ -666,8 +667,8 @@
                                 </table>
                             </div>
                             <p class="panel-kaki">
-                                                                                                            MDS-DTW memakai 229 lintasan dan 145.482 jendela, 5.782 di antaranya bergerak.
-                                                                                                                                                FDA-BFPCA memakai 227 lintasan dan 155.637 jendela, 5.944 di antaranya bergerak.
+                                                                                                            MDS-DTW dievaluasi pada 229 lintasan dan 145.482 jendela, 5.782 di antaranya kapal bergerak.
+                                                                                                                                                FDA-BFPCA dievaluasi pada 227 lintasan dan 155.637 jendela, 5.944 di antaranya kapal bergerak.
                                                                                                 </p>
                         </div>
                                             <div data-h-blok="5 menit" class="" style="margin-top: 1.5rem">
@@ -719,8 +720,8 @@
                                 </table>
                             </div>
                             <p class="panel-kaki">
-                                                                                                            MDS-DTW memakai 229 lintasan dan 87.240 jendela, 3.430 di antaranya bergerak.
-                                                                                                                                                FDA-BFPCA memakai 227 lintasan dan 93.341 jendela, 3.535 di antaranya bergerak.
+                                                                                                            MDS-DTW dievaluasi pada 229 lintasan dan 87.240 jendela, 3.430 di antaranya kapal bergerak.
+                                                                                                                                                FDA-BFPCA dievaluasi pada 227 lintasan dan 93.341 jendela, 3.535 di antaranya kapal bergerak.
                                                                                                 </p>
                         </div>
                                             <div data-h-blok="10 menit" class="aktif" style="margin-top: 1.5rem">
@@ -772,8 +773,8 @@
                                 </table>
                             </div>
                             <p class="panel-kaki">
-                                                                                                            MDS-DTW memakai 229 lintasan dan 43.565 jendela, 1.691 di antaranya bergerak.
-                                                                                                                                                FDA-BFPCA memakai 227 lintasan dan 46.613 jendela, 1.727 di antaranya bergerak.
+                                                                                                            MDS-DTW dievaluasi pada 229 lintasan dan 43.565 jendela, 1.691 di antaranya kapal bergerak.
+                                                                                                                                                FDA-BFPCA dievaluasi pada 227 lintasan dan 46.613 jendela, 1.727 di antaranya kapal bergerak.
                                                                                                 </p>
                         </div>
                                     </div>
@@ -784,7 +785,7 @@
             <section class="bagian" aria-labelledby="judul-klaster-uji">
             <p class="kicker">Mengikuti horizon terpilih</p>
             <h2 id="judul-klaster-uji">Per klaster dan kondisi haluan</h2>
-            <p>Bagian ini menampilkan ADE jendela bergerak untuk tiap model klaster. Setelah itu galat dipilah menurut perubahan haluan kapal sepanjang horizon.</p>
+            <p>ADE jendela kapal bergerak untuk setiap model klaster, dilanjutkan dengan pemilahan galat menurut perubahan haluan kapal sepanjang horizon.</p>
                             <div class="kisi kisi-2 rata-atas " data-h-blok="1 menit">
                                                                     <div class="panel">
                             <h3><span class="kunci w-mds_dtw">MDS-DTW</span> per klaster <span class="tanda tanda-netral" style="margin-left: 0.4rem">1 menit</span></h3>
@@ -1421,9 +1422,10 @@
                             <div class="panel">
                     <h3>Lurus dan manuver</h3>
                     <p>
-                        Fungsi <code>kategori_haluan()</code> menyebut jendela lurus bila total perubahan arah sepanjang horizon di bawah
-                        5°. Jendela disebut manuver bila perubahannya minimal
-                        30°. ADE dalam km dan baris horizon terpilih disorot.
+                        Kondisi haluan dikelompokkan berdasarkan total perubahan arah kapal sepanjang horizon. Jendela dikategorikan
+                        lurus bila perubahan arah kurang dari 5° dan manuver
+                        bila perubahan arah minimal 30°. ADE dinyatakan
+                        dalam km; baris horizon terpilih disorot.
                     </p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
@@ -1432,8 +1434,8 @@
                                 <th rowspan="2">Horizon</th><th rowspan="2">Kondisi</th>
                                  <th colspan="4" class="angka">MDS-DTW</th>  <th colspan="4" class="angka">FDA-BFPCA</th>                             </tr>
                             <tr>
-                                                                    <th class="angka">Jendela</th><th class="angka">Model</th><th class="angka">CV</th><th class="angka">Model unggul</th>
-                                                                    <th class="angka">Jendela</th><th class="angka">Model</th><th class="angka">CV</th><th class="angka">Model unggul</th>
+                                                                    <th class="angka">Jendela</th><th class="angka">Model</th><th class="angka">Kec. tetap</th><th class="angka">Model unggul</th>
+                                                                    <th class="angka">Jendela</th><th class="angka">Model</th><th class="angka">Kec. tetap</th><th class="angka">Model unggul</th>
                                                             </tr>
                             </thead>
                             <tbody>
@@ -1529,8 +1531,9 @@
                         </table>
                     </div>
                     <p class="panel-kaki">
-                        Kolom model unggul berisi persentase jendela dengan ADE model lebih kecil daripada kecepatan tetap. Saat kapal lurus,
-                        kecepatan tetap hampir selalu lebih baik. Keunggulan model baru terlihat pada manuver.
+                        Kolom model unggul menunjukkan persentase jendela dengan ADE model lebih kecil daripada kecepatan tetap. Pada kondisi
+                        lurus, kecepatan tetap lebih sering menghasilkan galat yang lebih kecil, sedangkan pada kondisi manuver sebagian besar
+                        jendela lebih akurat diprediksi oleh model. Keunggulan model terutama muncul ketika kapal mengubah haluan.
                     </p>
                 </div>
                     </section>
@@ -1542,7 +1545,7 @@
                                 <p>
                 Sebanyak 24 lintasan masuk subset uji kedua pendekatan sekaligus. Pada tiap horizon,
                 jendela kedua pendekatan berawal di titik yang sama.
-                Signifikansi selisihnya diuji dengan Diebold-Mariano pada ADE per lintasan. Baris horizon terpilih disorot.
+                Signifikansi selisih diuji dengan uji Diebold-Mariano pada ADE per lintasan. Baris horizon terpilih disorot.
             </p>
 
             <div class="panel">
@@ -1645,10 +1648,11 @@
                                             </table>
                 </div>
                 <p class="panel-kaki">
-                    ADE dalam km. Angka tebal menandai galat rata-rata yang lebih kecil. Kolom "FDA lebih kecil" berisi persentase lintasan
-                    dengan ADE FDA-BFPCA lebih kecil. Selisih dihitung sebagai FDA-BFPCA dikurangi MDS-DTW, jadi nilai negatif berarti
-                    FDA-BFPCA lebih akurat. CI selisih berasal dari bootstrap per lintasan.
-                    Rata-rata dan mayoritas lintasan bisa menunjuk arah berbeda bila segelintir lintasan bergalat besar mendominasi rata-rata.
+                    ADE dalam km. Angka tebal menandai galat rata-rata yang lebih kecil. Kolom "FDA lebih kecil" menunjukkan persentase
+                    lintasan dengan ADE FDA-BFPCA lebih kecil. Selisih dihitung sebagai FDA-BFPCA dikurangi MDS-DTW sehingga nilai negatif
+                    menunjukkan FDA-BFPCA lebih akurat. Interval kepercayaan selisih diestimasi dengan bootstrap pada tingkat lintasan.
+                    Rata-rata galat dan mayoritas lintasan dapat menunjukkan arah yang berbeda apabila sebagian kecil lintasan dengan
+                    galat besar mendominasi rata-rata.
                 </p>
             </div>
             <div class="panel" style="margin-top: 1.5rem" aria-labelledby="judul-dm">
@@ -1658,12 +1662,12 @@
                 </div>
                 <div class="dm-penjelasan">
                     <p>
-                        Uji Diebold-Mariano menguji secara formal apakah galat prediksi dua model peramalan berbeda nyata.
-                        Variansi uji ini dihitung dari autokovarians selisih galat sampai lag h dikurangi satu.
+                        Uji Diebold-Mariano menguji secara formal apakah akurasi prediksi dua model berbeda secara signifikan.
+                        Variansi statistik uji dihitung dari autokovarians selisih galat hingga lag h − 1.
                     </p>
                     <p>
-                        Notebook menerapkannya pada ADE per lintasan kapal bergerak dengan h = 1 dan koreksi Harvey-Leybourne-Newbold (HLN) untuk sampel kecil.
-                        Statistik positif berarti galat MDS-DTW lebih besar.
+                        Uji diterapkan pada ADE per lintasan kapal bergerak dengan h = 1 dan koreksi Harvey-Leybourne-Newbold (HLN) untuk sampel kecil.
+                        Statistik positif menunjukkan galat MDS-DTW lebih besar.
                     </p>
                 </div>
                 <div class="gulir" style="margin-top: 1rem">
@@ -1715,18 +1719,18 @@
                     </table>
                 </div>
                 <p class="panel-kaki">
-                    Uji dua sisi pada taraf α 0,05. Status signifikan berarti galat kedua model berbeda nyata.
-                                            Notebook baru menjalankan uji DM untuk horizon 10 menit.
-                        Horizon lain terisi setelah sel ekspor dijalankan ulang.
+                    Uji dua sisi pada taraf signifikansi α = 0,05. Status signifikan menunjukkan galat kedua model berbeda secara statistik.
+                                            Hasil uji DM hanya tersedia untuk horizon 10 menit.
                                     </p>
             </div>
             <div style="margin-top: 1.5rem">
                 <div class="panel">
     <h3>Apakah kedua subset uji setara?</h3>
     <p>
-        Tiap pendekatan membagi lintasan 80/10/10 per klasternya sendiri, jadi subset ujinya berbeda.
-        Uji Kolmogorov-Smirnov membandingkan sebaran ciri lintasan uji keduanya. Nilai p yang besar berarti tidak berbeda nyata.
-        Uji PERMANOVA dan PERMDISP atas bentuk lintasan ada di <a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor#judul-uji-sebaran">halaman Koridor</a>.
+        Setiap pendekatan membagi lintasan dengan proporsi 80/10/10 (latih, validasi, uji) per klasternya sendiri sehingga
+        subset ujinya berbeda. Uji Kolmogorov-Smirnov (KS) membandingkan sebaran ciri lintasan uji kedua pendekatan; nilai p
+        yang besar menunjukkan tidak ada perbedaan sebaran yang signifikan. Uji PERMANOVA dan PERMDISP terhadap bentuk lintasan
+        disajikan pada <a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor#judul-uji-sebaran">halaman Koridor</a>.
     </p>
             <div class="gulir">
             <table class="tabel tabel-rapat">
@@ -1846,8 +1850,8 @@
                 </table>
             </div>
             <p class="panel-kaki">
-                Pengelompokan IDCMSA menghasilkan banyak klaster kecil. Klaster di bawah batas anggota minimum digabungkan
-                ke klaster terdekat. Waktu MDS-DTW hanya mencakup perhitungan DTW, belum termasuk langkah MDS.
+                Pengelompokan IDCMSA menghasilkan banyak klaster berukuran kecil; klaster dengan anggota di bawah batas minimum
+                digabungkan ke klaster terdekat. Waktu MDS-DTW hanya mencakup perhitungan jarak DTW, tanpa tahap penskalaan MDS.
             </p>
 
             <div class="bento" style="margin-top: 1.5rem">
@@ -1858,7 +1862,7 @@
                 </div>
                 <div class="panel span-5">
                     <h3>Pengaruh batas anggota minimum</h3>
-                    <p>Jumlah klaster akhir bila batasnya diubah. Titik besar adalah batas yang dipakai.</p>
+                    <p>Jumlah klaster akhir pada berbagai batas anggota minimum. Titik besar menandai batas yang digunakan.</p>
                     <div class="grafik"><canvas id="grafik-min-anggota" role="img" aria-label="Jumlah klaster akhir menurut batas anggota minimum"></canvas></div>
                 </div>
                 <div class="panel span-6">
@@ -1868,7 +1872,7 @@
                 </div>
                 <div class="panel span-6">
                     <h3>Variansi tiap komponen fungsional</h3>
-                    <p>Grafik ini khusus FDA-BFPCA. Dua komponen pertama dipakai sebagai koordinat embedding.</p>
+                    <p>Khusus FDA-BFPCA. Dua komponen pertama digunakan sebagai koordinat embedding.</p>
                     <div class="grafik grafik-pendek"><canvas id="grafik-variansi" role="img" aria-label="Persentase variansi tiap komponen utama fungsional"></canvas></div>
                 </div>
             </div>
@@ -1877,7 +1881,7 @@
                     <div class="kepala-baris" style="margin-bottom: 0.85rem">
                         <div>
                             <h3>Lintasan per klaster</h3>
-                            <p class="kecil redup">Cuplikan lintasan dari ekspor notebook, diwarnai menurut klaster.</p>
+                            <p class="kecil redup">Cuplikan lintasan setiap klaster, diwarnai menurut klaster.</p>
                         </div>
                         <div class="sakelar sakelar-kecil" role="group" aria-label="Pendekatan">
                                                             <button type="button" data-klaster-metode="mds_dtw" aria-pressed="true">MDS-DTW</button>
@@ -1894,15 +1898,15 @@
         <p class="kicker">Pelatihan</p>
         <h2 id="judul-konfigurasi">Pemilihan konfigurasi model</h2>
         <p>
-            Empat konfigurasi dilatih untuk horizon 5 menit lalu dinilai pada data validasi. Yang dipilih adalah konfigurasi
-            dengan ADE kapal bergerak terkecil. Setelah itu stride jendela latih dipilih, dan konfigurasi terpilih dilatih ulang
-            untuk tiap horizon, yaitu 1, 3, 5, dan 10 menit.
+            Empat konfigurasi model dilatih pada horizon 5 menit dan dievaluasi pada data validasi. Konfigurasi dengan ADE
+            kapal bergerak terkecil dipilih, kemudian stride jendela latih ditentukan, dan konfigurasi terpilih dilatih ulang
+            untuk setiap horizon, yaitu 1, 3, 5, dan 10 menit.
         </p>
 
                     <div class="bento">
                 <div class="panel span-7">
                     <div class="grafik"><canvas id="grafik-kandidat" role="img" aria-label="ADE validasi kapal bergerak tiap konfigurasi model untuk kedua pendekatan, skala logaritmik"></canvas></div>
-                    <p class="panel-kaki">Grafik menampilkan ADE validasi kapal bergerak pada horizon 5 menit. Skalanya logaritmik karena galat optimizer ASGD jauh lebih besar daripada Adam.</p>
+                    <p class="panel-kaki">Grafik menampilkan ADE validasi kapal bergerak pada horizon 5 menit. Sumbu menggunakan skala logaritmik karena galat dengan optimizer ASGD jauh lebih besar daripada Adam.</p>
                 </div>
                 <div class="span-5" style="min-width: 0">
                     <div class="gulir">
@@ -1917,7 +1921,7 @@
                             <tbody>
                                                             <tr>
                                     <th>
-                                        asgd
+                                        ASGD
                                                                             </th>
                                                                                                                     <td class="angka">0,1577</td>
                                         <td class="angka ">0,6230</td>
@@ -1926,7 +1930,7 @@
                                                                     </tr>
                                                             <tr>
                                     <th>
-                                        asgd + 6 layer
+                                        ASGD, 6 lapisan
                                                                             </th>
                                                                                                                     <td class="angka">0,1560</td>
                                         <td class="angka ">0,7329</td>
@@ -1935,7 +1939,7 @@
                                                                     </tr>
                                                             <tr>
                                     <th>
-                                        adam
+                                        Adam
                                                                                     <span class="tanda tanda-aktif">dipilih</span>
                                                                             </th>
                                                                                                                     <td class="angka">0,0102</td>
@@ -1945,7 +1949,7 @@
                                                                     </tr>
                                                             <tr>
                                     <th>
-                                        adam + 6 layer
+                                        Adam, 6 lapisan
                                                                             </th>
                                                                                                                     <td class="angka">0,0155</td>
                                         <td class="angka ">0,0658</td>
@@ -1956,16 +1960,16 @@
                         </table>
                     </div>
                     <p class="panel-kaki">
-                        ADE validasi dalam km. Semua konfigurasi memakai hidden size 8,
-                        laju belajar 0,001, dan konteks 6 titik
-                        atau 6 menit.
+                        ADE validasi dalam km. Seluruh konfigurasi menggunakan hidden size 8,
+                        laju pembelajaran 0,001, dan panjang konteks 6 titik
+                        (6 menit).
                     </p>
                 </div>
 
                 <div class="span-6" style="min-width: 0">
                     <h3>Stride jendela latih</h3>
                     <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">
-                        Dipilih stride terbesar yang ADE validasi bergeraknya masih dalam 2% dari yang terbaik.
+                        Stride yang dipilih adalah stride terbesar dengan ADE validasi kapal bergerak dalam batas 2% dari nilai terbaik.
                     </p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
@@ -2012,12 +2016,12 @@
                         Stride terpilih adalah
                                                     1 untuk MDS-DTW dan
                                                     2 untuk FDA-BFPCA.
-                                                Epoch kandidat dikalikan stride agar jumlah langkah optimasinya setara.
+                                                Jumlah epoch setiap kandidat dikalikan stride agar jumlah langkah optimasi setara.
                     </p>
                 </div>
                 <div class="span-6" style="min-width: 0">
                     <h3>Validasi tiap horizon</h3>
-                    <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Konfigurasi dan stride terpilih dilatih terpisah untuk tiap horizon. Tabel berisi ADE dan FDE validasi kapal bergerak dalam km.</p>
+                    <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Konfigurasi dan stride terpilih dilatih terpisah untuk setiap horizon. Tabel memuat ADE dan FDE validasi kapal bergerak dalam km.</p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
                             <thead>
@@ -2068,10 +2072,12 @@
             <p class="kicker">Penerapan horizon 10 menit</p>
             <h2 id="judul-cpa">Peringatan jarak terdekat antarkapal</h2>
             <p>
-                Posisi prediksi 10 menit dipakai untuk menghitung jarak terdekat (DCPA) dan waktunya (TCPA). Perhitungan berlaku
-                untuk pasangan kapal yang aktif pada waktu acuan yang sama. Pasangan disebut berisiko bila DCPA di bawah
+                Posisi hasil prediksi 10 menit digunakan untuk menghitung Distance at Closest Point of Approach (DCPA) dan
+                Time to Closest Point of Approach (TCPA) bagi pasangan kapal yang aktif pada waktu acuan yang sama. Pasangan
+                dikategorikan berisiko bila DCPA kurang dari
                 500 m.
-                Hasil dari prediksi lalu dibandingkan dengan hasil dari posisi asli. Pasangan "mendekat" adalah pasangan yang TCPA aslinya positif.
+                Hasil berbasis prediksi kemudian dibandingkan dengan hasil berbasis posisi aktual. Pasangan "mendekat" adalah
+                pasangan dengan TCPA aktual bernilai positif.
             </p>
 
             
@@ -2080,7 +2086,7 @@
                         <h3>Lintasan uji bersama</h3>
                         <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">
                             Kedua pendekatan dinilai pada 24 lintasan uji yang sama dengan pasangan kapal
-                            berjarak sampai 5 km. Inilah perbandingan CPA yang setara.
+                            berjarak hingga 5 km sehingga hasil CPA kedua pendekatan dapat dibandingkan secara setara.
                         </p>
                         <div class="gulir">
                             <table class="tabel tabel-rapat">
@@ -2102,7 +2108,7 @@
                                                                                     <td class="angka">3,5</td>
                                                                             </tr>
                                                                     <tr>
-                                        <th>Korelasi DCPA prediksi dan asli</th>
+                                        <th>Korelasi DCPA prediksi dan aktual</th>
                                                                                     <td class="angka">0,999</td>
                                                                                     <td class="angka">0,997</td>
                                                                             </tr>
@@ -2149,9 +2155,9 @@
                                     <div>
                         <h3>Seluruh subset uji tiap pendekatan</h3>
                         <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">
-                            Tiap pendekatan dinilai pada subset ujinya sendiri dengan pasangan kapal berjarak sampai
-                            3 km. Jumlah pasangannya berbeda, jadi angka
-                            di tabel ini tidak untuk dibandingkan langsung.
+                            Setiap pendekatan dinilai pada subset ujinya sendiri dengan pasangan kapal berjarak hingga
+                            3 km. Karena jumlah pasangan berbeda, angka
+                            pada tabel ini tidak dapat dibandingkan secara langsung.
                         </p>
                         <div class="gulir">
                             <table class="tabel tabel-rapat">
@@ -2178,7 +2184,7 @@
                                                                                     <td class="angka">1,6</td>
                                                                             </tr>
                                                                     <tr>
-                                        <th>Korelasi DCPA prediksi dan asli</th>
+                                        <th>Korelasi DCPA prediksi dan aktual</th>
                                                                                     <td class="angka">0,999</td>
                                                                                     <td class="angka">0,999</td>
                                                                             </tr>
@@ -2227,7 +2233,7 @@
 
 <footer class="kaki-global">
     <div class="kaki-global-dalam">
-        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        <p>Seluruh isi dashboard disusun berdasarkan Laporan Tugas Akhir.</p>
         
                                 </div>
 </footer>
@@ -2237,7 +2243,7 @@
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795930276" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/perbandingan.js?v=1795886247" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795973594" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/perbandingan.js?v=1795973607" defer></script>
 </body>
 </html>

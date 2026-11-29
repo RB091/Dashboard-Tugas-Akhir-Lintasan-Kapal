@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="csrf-token" content="CYySQI0rbqVMwYEUOUKy6sFB0qsC92mAjwtsd9Zb">
     <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
     <title>Risiko tabrakan (Visualisasi Lintasan Kapal)</title>
     <meta name="description" content="Analisis risiko tabrakan kapal (DCPA dan TCPA) dari prediksi lintasan MDS-DTW dan FDA-BFPCA di Selat Sunda dan Selat Madura.">    <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
@@ -67,8 +67,9 @@
             <p class="kicker">Analisis DCPA dan TCPA, horizon 10 menit</p>
             <h1>Risiko tabrakan kapal</h1>
             <p>
-                DCPA adalah jarak terdekat dua kapal di masa depan. TCPA adalah waktu menuju jarak terdekat itu.
-                Pasangan kapal disebut berisiko bila DCPA di bawah 500 m, sama dengan ambang di notebook.
+                Distance at Closest Point of Approach (DCPA) adalah jarak terdekat antara dua kapal sepanjang lintasan masa depannya,
+                sedangkan Time to Closest Point of Approach (TCPA) adalah waktu yang diperlukan untuk mencapai titik tersebut.
+                Pasangan kapal dikategorikan berisiko bila DCPA kurang dari 500 m.
             </p>
         </div>
     </header>
@@ -102,7 +103,7 @@
                         <div class="kpi">
                             <p class="kpi-label">Pasangan berisiko</p>
                             <p class="kpi-angka">6</p>
-                            <p class="kpi-ket">DCPA asli di bawah 500 m, 6 terdeteksi MDS-DTW</p>
+                            <p class="kpi-ket">DCPA aktual kurang dari 500 m, 6 terdeteksi oleh MDS-DTW</p>
                         </div>
                         <div class="kpi">
                             <p class="kpi-label">Galat DCPA median</p>
@@ -124,7 +125,7 @@
                         <div class="kpi">
                             <p class="kpi-label">Pasangan berisiko</p>
                             <p class="kpi-angka">6</p>
-                            <p class="kpi-ket">DCPA asli di bawah 500 m, 6 terdeteksi FDA-BFPCA</p>
+                            <p class="kpi-ket">DCPA aktual kurang dari 500 m, 6 terdeteksi oleh FDA-BFPCA</p>
                         </div>
                         <div class="kpi">
                             <p class="kpi-label">Galat DCPA median</p>
@@ -146,7 +147,7 @@
                         <div class="kpi">
                             <p class="kpi-label">Pasangan berisiko</p>
                             <p class="kpi-angka">0</p>
-                            <p class="kpi-ket">DCPA asli di bawah 500 m, 0 terdeteksi MDS-DTW</p>
+                            <p class="kpi-ket">DCPA aktual kurang dari 500 m, 0 terdeteksi oleh MDS-DTW</p>
                         </div>
                         <div class="kpi">
                             <p class="kpi-label">Galat DCPA median</p>
@@ -168,7 +169,7 @@
                         <div class="kpi">
                             <p class="kpi-label">Pasangan berisiko</p>
                             <p class="kpi-angka">0</p>
-                            <p class="kpi-ket">DCPA asli di bawah 500 m, 0 terdeteksi FDA-BFPCA</p>
+                            <p class="kpi-ket">DCPA aktual kurang dari 500 m, 0 terdeteksi oleh FDA-BFPCA</p>
                         </div>
                         <div class="kpi">
                             <p class="kpi-label">Galat DCPA median</p>
@@ -189,7 +190,7 @@
             <div class="kepala-baris" style="margin-bottom: 0.85rem">
                 <div>
                     <h3>Skenario dua kapal</h3>
-                    <p class="kecil redup">Lintasan asli dan prediksi Kapal A dan Kapal B dari waktu acuan yang sama.</p>
+                    <p class="kecil redup">Lintasan aktual dan prediksi Kapal A dan Kapal B dari waktu acuan yang sama.</p>
                 </div>
                 <label class="pilih-skenario">
                     <span class="tersembunyi-visual">Pilih skenario</span>
@@ -205,7 +206,7 @@
             <div class="legenda" style="margin-top: 0.85rem">
                 <span class="kunci-kapal" style="--k: var(--kapal-a)"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><use href="#ikon-kapal"/></svg>Kapal A</span>
                 <span class="kunci-kapal" style="--k: var(--kapal-b)"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><use href="#ikon-kapal"/></svg>Kapal B</span>
-                <span class="kunci kunci-garis" style="--w: var(--tinta-redup)">Lintasan asli</span>
+                <span class="kunci kunci-garis" style="--w: var(--tinta-redup)">Lintasan aktual</span>
                 <span class="kunci kunci-putus" style="--w: var(--tinta-redup)" id="legenda-prediksi">Prediksi MDS-DTW</span>
                 <span class="kunci" style="--w: var(--cpa)">Titik CPA prediksi</span>
             </div>
@@ -224,29 +225,29 @@
             <h3>Informasi CPA</h3>
             <p id="risiko-kapal" class="kecil redup">Pilih skenario untuk melihat pasangan kapal.</p>
             <dl class="fakta" style="margin-top: 0.75rem">
-                <dt>DCPA asli</dt><dd id="cpa-dcpa-asli">-</dd>
+                <dt>DCPA aktual</dt><dd id="cpa-dcpa-asli">-</dd>
                 <dt id="cpa-dcpa-label">DCPA prediksi</dt><dd id="cpa-dcpa-pred">-</dd>
-                <dt>TCPA asli</dt><dd id="cpa-tcpa-asli">-</dd>
+                <dt>TCPA aktual</dt><dd id="cpa-tcpa-asli">-</dd>
                 <dt id="cpa-tcpa-label">TCPA prediksi</dt><dd id="cpa-tcpa-pred">-</dd>
                 <dt>Galat DCPA dan TCPA</dt><dd id="cpa-galat">-</dd>
                 <dt>Jarak saat ini</dt><dd id="cpa-jarak-kini">-</dd>
             </dl>
             <div class="status-risiko">
                 <p class="label-kecil">Tingkat risiko</p>
-                <p><span id="status-asli">-</span> <span class="redup kecil">menurut lintasan asli</span></p>
+                <p><span id="status-asli">-</span> <span class="redup kecil">menurut lintasan aktual</span></p>
                 <p><span id="status-pred">-</span> <span class="redup kecil" id="status-pred-ket">menurut prediksi</span></p>
             </div>
             <p class="panel-kaki">
-                DCPA dan TCPA berasal dari fungsi cpa_lintasan() di notebook. Ambang risiko 500 m.
+                DCPA dan TCPA dihitung dari lintasan aktual dan lintasan prediksi kedua kapal. Ambang risiko 500 m.
             </p>
         </div>
 
         <div class="panel span-12">
             <h3>Jarak antarkapal terhadap waktu</h3>
-            <p>Jarak Kapal A dan Kapal B sepanjang horizon. Titik terendah tiap kurva adalah DCPA, posisinya pada sumbu waktu adalah TCPA.</p>
-            <svg id="grafik-jarak" class="grafik-jarak" viewBox="0 0 960 260" role="img" aria-label="Jarak antarkapal menurut waktu untuk lintasan asli dan kedua prediksi"></svg>
+            <p>Jarak antara Kapal A dan Kapal B sepanjang horizon. Titik terendah setiap kurva menunjukkan DCPA, dan posisinya pada sumbu waktu menunjukkan TCPA.</p>
+            <svg id="grafik-jarak" class="grafik-jarak" viewBox="0 0 960 260" role="img" aria-label="Jarak antarkapal menurut waktu untuk lintasan aktual dan kedua prediksi"></svg>
             <div class="legenda" style="margin-top: 0.6rem">
-                <span class="kunci kunci-garis" style="--w: var(--tinta)">Lintasan asli</span>
+                <span class="kunci kunci-garis" style="--w: var(--tinta)">Lintasan aktual</span>
                 <span class="kunci kunci-putus w-mds_dtw">Prediksi MDS-DTW</span>
                 <span class="kunci kunci-titik w-fda_bfpca">Prediksi FDA-BFPCA</span>
                 <span class="kunci kunci-putus" style="--w: var(--galat)">Ambang 500 m</span>
@@ -259,8 +260,9 @@
         <p class="kicker">Klasifikasi</p>
         <h2 id="judul-klasifikasi">Tingkat risiko dan ketepatan peringatan</h2>
         <p>
-            Pasangan berisiko bila DCPA di bawah 500 m. Peringatan benar terjadi ketika lintasan asli dan prediksi sama-sama berisiko.
-            Peringatan terlewat terjadi ketika hanya lintasan asli yang berisiko.
+            Pasangan kapal dikategorikan berisiko bila DCPA kurang dari 500 m. Peringatan benar terjadi bila lintasan aktual
+            dan prediksi sama-sama menunjukkan risiko, peringatan palsu bila hanya prediksi yang menunjukkan risiko, dan peringatan
+            terlewat bila hanya lintasan aktual yang menunjukkan risiko.
         </p>
                     <div class="kisi kisi-2 rata-atas" data-risiko-koridor-blok="sunda" >
                 <div class="panel">
@@ -280,13 +282,13 @@
                 </div>
                 <div class="panel">
                     <h3>Klasifikasi tiap skenario</h3>
-                    <p>Status risiko pasangan contoh menurut lintasan asli dan tiap prediksi.</p>
+                    <p>Status risiko pasangan contoh menurut lintasan aktual dan setiap prediksi.</p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
-                            <thead><tr><th>Skenario</th><th class="angka">DCPA asli</th><th class="angka">MDS-DTW</th><th class="angka">FDA-BFPCA</th></tr></thead>
+                            <thead><tr><th>Skenario</th><th class="angka">DCPA aktual</th><th class="angka">MDS-DTW</th><th class="angka">FDA-BFPCA</th></tr></thead>
                             <tbody>
                                                                                             <tr>
-                                    <th>1, notebook</th>
+                                    <th>1, skenario utama</th>
                                     <td class="angka"><span class="">1.479 m</span></td>
                                                                             <td class="angka"><span class="">1.328 m</span></td>
                                                                             <td class="angka"><span class="">1.307 m</span></td>
@@ -325,8 +327,9 @@
                         </table>
                     </div>
                     <p class="panel-kaki">
-                        Angka berwarna merah menandai DCPA di bawah 500 m (berisiko). Skenario diambil dari semua waktu acuan,
-                        sedangkan matriks peringatan memakai 500 waktu acuan acak. Karena itu skenario berisiko bisa muncul walau matriksnya nol.
+                        Angka berwarna merah menandai DCPA kurang dari 500 m (berisiko). Skenario dipilih dari seluruh waktu
+                        acuan, sedangkan matriks peringatan menggunakan 500 waktu acuan acak sehingga skenario berisiko dapat muncul
+                        meskipun matriks peringatan bernilai nol.
                     </p>
                 </div>
             </div>
@@ -348,13 +351,13 @@
                 </div>
                 <div class="panel">
                     <h3>Klasifikasi tiap skenario</h3>
-                    <p>Status risiko pasangan contoh menurut lintasan asli dan tiap prediksi.</p>
+                    <p>Status risiko pasangan contoh menurut lintasan aktual dan setiap prediksi.</p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
-                            <thead><tr><th>Skenario</th><th class="angka">DCPA asli</th><th class="angka">MDS-DTW</th><th class="angka">FDA-BFPCA</th></tr></thead>
+                            <thead><tr><th>Skenario</th><th class="angka">DCPA aktual</th><th class="angka">MDS-DTW</th><th class="angka">FDA-BFPCA</th></tr></thead>
                             <tbody>
                                                                                             <tr>
-                                    <th>1, notebook</th>
+                                    <th>1, skenario utama</th>
                                     <td class="angka"><span class="">1.136 m</span></td>
                                                                             <td class="angka"><span class="">1.259 m</span></td>
                                                                             <td class="angka"><span class="">1.149 m</span></td>
@@ -381,8 +384,9 @@
                         </table>
                     </div>
                     <p class="panel-kaki">
-                        Angka berwarna merah menandai DCPA di bawah 500 m (berisiko). Skenario diambil dari semua waktu acuan,
-                        sedangkan matriks peringatan memakai 500 waktu acuan acak. Karena itu skenario berisiko bisa muncul walau matriksnya nol.
+                        Angka berwarna merah menandai DCPA kurang dari 500 m (berisiko). Skenario dipilih dari seluruh waktu
+                        acuan, sedangkan matriks peringatan menggunakan 500 waktu acuan acak sehingga skenario berisiko dapat muncul
+                        meskipun matriks peringatan bernilai nol.
                     </p>
                 </div>
             </div>
@@ -392,7 +396,7 @@
     <section class="bagian" aria-labelledby="judul-banding-cpa">
         <p class="kicker">Perbandingan</p>
         <h2 id="judul-banding-cpa">MDS-DTW dan FDA-BFPCA dalam kerangka IDCMSA-MSIFE</h2>
-        <p>Kedua pendekatan dinilai pada lintasan uji dan waktu acuan yang sama. Angka tebal menandai hasil yang lebih baik.</p>
+        <p>Kedua pendekatan dievaluasi pada lintasan uji dan waktu acuan yang sama. Angka tebal menandai hasil yang lebih baik.</p>
                     <div class="kisi kisi-2 rata-atas" data-risiko-koridor-blok="sunda" >
                 <div class="panel">
                     <h3>Lintasan uji bersama Selat Sunda</h3>
@@ -426,7 +430,7 @@
                                                                             <td class="angka ">106,7</td>
                                                                     </tr>
                                                                                             <tr>
-                                    <th>Korelasi DCPA prediksi dan asli</th>
+                                    <th>Korelasi DCPA prediksi dan aktual</th>
                                                                             <td class="angka unggul">0,995</td>
                                                                             <td class="angka ">0,993</td>
                                                                     </tr>
@@ -446,7 +450,7 @@
                 </div>
                 <div class="panel">
                     <h3>Seluruh subset uji tiap pendekatan</h3>
-                    <p>Tiap pendekatan pada subset ujinya sendiri, radius 3 km. Jumlah pasangannya berbeda, jadi angka ini bukan perbandingan setara.</p>
+                    <p>Setiap pendekatan dievaluasi pada subset ujinya sendiri dengan radius 3 km. Karena jumlah pasangan berbeda, angka ini tidak dapat dibandingkan secara setara.</p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
                             <thead><tr><th>Ukuran</th><th class="angka"><span class="kunci w-mds_dtw">MDS-DTW</span></th><th class="angka"><span class="kunci w-fda_bfpca">FDA-BFPCA</span></th></tr></thead>
@@ -494,7 +498,7 @@
                                                                             <td class="angka unggul">163,5</td>
                                                                     </tr>
                                                                                             <tr>
-                                    <th>Korelasi DCPA prediksi dan asli</th>
+                                    <th>Korelasi DCPA prediksi dan aktual</th>
                                                                             <td class="angka unggul">0,999</td>
                                                                             <td class="angka ">0,997</td>
                                                                     </tr>
@@ -514,7 +518,7 @@
                 </div>
                 <div class="panel">
                     <h3>Seluruh subset uji tiap pendekatan</h3>
-                    <p>Tiap pendekatan pada subset ujinya sendiri, radius 3 km. Jumlah pasangannya berbeda, jadi angka ini bukan perbandingan setara.</p>
+                    <p>Setiap pendekatan dievaluasi pada subset ujinya sendiri dengan radius 3 km. Karena jumlah pasangan berbeda, angka ini tidak dapat dibandingkan secara setara.</p>
                     <div class="gulir">
                         <table class="tabel tabel-rapat">
                             <thead><tr><th>Ukuran</th><th class="angka"><span class="kunci w-mds_dtw">MDS-DTW</span></th><th class="angka"><span class="kunci w-fda_bfpca">FDA-BFPCA</span></th></tr></thead>
@@ -529,13 +533,13 @@
                     </div>
                 </div>
             </div>
-                <p class="panel-kaki">Angka CPA disalin dari keluaran sel jalankan_cpa() di notebook. Skenario berasal dari siapkan_skenario_cpa() dan kandidat_skenario_cpa().</p>
+                <p class="panel-kaki">Analisis CPA menggunakan posisi aktual dan posisi hasil prediksi horizon 10 menit. Skenario dua kapal merupakan contoh pasangan kapal yang aktif pada waktu acuan yang sama.</p>
     </section>
 </main>
 
 <footer class="kaki-global">
     <div class="kaki-global-dalam">
-        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        <p>Seluruh isi dashboard disusun berdasarkan Laporan Tugas Akhir.</p>
         
                                 </div>
 </footer>
@@ -544,6 +548,6 @@
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/chartjs/chart.umd.min.js?v=1794828061" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/risiko.js?v=1795932030" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/risiko.js?v=1795973594" defer></script>
 </body>
 </html>

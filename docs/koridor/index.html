@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="csrf-token" content="CYySQI0rbqVMwYEUOUKy6sFB0qsC92mAjwtsd9Zb">
     <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
     <title>Koridor (Visualisasi Lintasan Kapal)</title>
         <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
@@ -44,7 +44,7 @@
 
 <main class="isi " id="isi">
                 <header class="kepala-halaman kepala-laut">
-        <p class="kicker">Penjelajah spasial dan EDA</p>
+        <p class="kicker">Eksplorasi spasial dan analisis data eksploratif</p>
         <h1>Karakteristik koridor</h1>
         <p>
             Kedua perairan dipilih untuk membandingkan pola lintasan dan prediktabilitas lalu lintas kapal. Selat Sunda sudah menerapkan skema pemisahan jalur formal atau Traffic Separation Scheme (TSS). Selat Madura adalah perairan terbuka tanpa skema pemisahan alur formal.
@@ -137,9 +137,9 @@
         <p class="kicker">Uji statistik tahap 1</p>
         <h2 id="judul-uji-sebaran">Verifikasi distribusi data uji</h2>
         <p>
-            Tiap pendekatan membagi lintasan per klasternya sendiri, jadi subset ujinya bisa berbeda.
-            PERMANOVA menguji apakah pusat sebaran multivariat kedua subset uji bergeser. PERMDISP menguji apakah dispersinya homogen.
-            Keduanya dibaca berpasangan pada taraf α 0,05.
+            Setiap pendekatan membagi lintasan berdasarkan klasternya sendiri sehingga subset data uji yang terbentuk dapat berbeda.
+            PERMANOVA menguji apakah pusat sebaran multivariat kedua subset uji berbeda, sedangkan PERMDISP menguji homogenitas
+            dispersinya. Kedua hasil diinterpretasikan bersama pada taraf signifikansi α = 0,05.
         </p>
         <div class="kisi kisi-2 rata-atas">
                             <article class="panel uji-kartu" aria-labelledby="uji-sebaran-sunda">
@@ -262,8 +262,8 @@
             </article>
                     </div>
         <p class="panel-kaki">
-            Pasangan hasil menunjukkan sumber perbedaan. PERMANOVA bermakna tanpa PERMDISP berarti pusatnya bergeser.
-            PERMDISP yang ikut bermakna berarti perbedaan sebaran turut berperan.
+            Kombinasi kedua hasil menunjukkan sumber perbedaan. PERMANOVA yang signifikan tanpa PERMDISP yang signifikan
+            menunjukkan pergeseran pusat sebaran. Bila PERMDISP juga signifikan, perbedaan dispersi turut berkontribusi pada hasil PERMANOVA.
         </p>
     </section>
 
@@ -274,7 +274,7 @@
                     <span class="tab-no">01</span>Peta &amp; kepadatan koridor
                 </button>
                             <button type="button" role="tab" id="tab-kualitas" aria-controls="panel-kualitas" aria-selected="false" tabindex="-1">
-                    <span class="tab-no">02</span>Kualitas data &amp; pola missing
+                    <span class="tab-no">02</span>Kualitas data &amp; pola data kosong
                 </button>
                             <button type="button" role="tab" id="tab-kelas" aria-controls="panel-kelas" aria-selected="false" tabindex="-1">
                     <span class="tab-no">03</span>Kelas AIS &amp; MMSI ganda
@@ -290,9 +290,9 @@
                 <div class="bilah-visual">
                     <div class="peta peta-tinggi" id="peta-koridor" tabindex="0" role="application" aria-label="Peta koridor terpilih dengan cuplikan lintasan"></div>
                     <p class="peta-keterangan">
-                        Kotak putus-putus biru menandai batas koridor. Garis tipis adalah cuplikan lintasan klaster MDS-DTW,
-                        20 lintasan per klaster, sebagai gambaran kepadatan alur pelayaran. Peta dasar luring memakai garis pantai
-                        Natural Earth. Pilih lapisan daring di pojok peta untuk garis pantai yang lebih rinci.
+                        Kotak putus-putus biru menandai batas koridor. Garis tipis merupakan cuplikan 20 lintasan per klaster
+                        MDS-DTW yang menggambarkan kepadatan alur pelayaran. Peta dasar luring menggunakan garis pantai
+                        Natural Earth; lapisan daring di pojok peta menyediakan garis pantai yang lebih rinci.
                     </p>
                 </div>
                 <div class="bilah-kendali">
@@ -305,13 +305,13 @@
                                     <dt>Lintang</dt><dd>06°20&#039; LS sampai 05°45&#039; LS</dd>
                                     <dt>Bujur</dt><dd>105°30&#039; BT sampai 106°05&#039; BT</dd>
                                     <dt>Proyeksi untuk jarak</dt><dd>UTM, EPSG:32748</dd>
-                                    <dt>Garis potong</dt><dd>data di timur laut garis dibuang</dd>
+                                    <dt>Garis potong</dt><dd>data di sebelah timur laut garis dikeluarkan</dd>
                                     <dt>Lintasan untuk pemodelan</dt><dd>4.546</dd>
                                     <dt>Titik setelah interpolasi 60 detik</dt><dd>3.276.208</dd>
                                 </dl>
                                                         <div>
-                                <h3>Praproses</h3>
-                                <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Titik tersisa setelah tiap tahap, relatif terhadap data mentah koridor.</p>
+                                <h3>Tahapan praproses</h3>
+                                <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Jumlah titik yang tersisa setelah setiap tahap, relatif terhadap data mentah koridor.</p>
                                 <div style="display: grid; gap: 0.6rem">
                                                                                                                                                             <div>
                                             <div class="kecil" style="display: flex; justify-content: space-between; gap: 1rem"><span>Data AIS di dalam batas koridor</span><span class="angka">2.373.385</span></div>
@@ -358,8 +358,8 @@
                                     <dt>Titik setelah interpolasi 60 detik</dt><dd>4.626.268</dd>
                                 </dl>
                                                         <div>
-                                <h3>Praproses</h3>
-                                <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Titik tersisa setelah tiap tahap, relatif terhadap data mentah koridor.</p>
+                                <h3>Tahapan praproses</h3>
+                                <p class="kecil redup" style="margin: 0.2rem 0 0.75rem">Jumlah titik yang tersisa setelah setiap tahap, relatif terhadap data mentah koridor.</p>
                                 <div style="display: grid; gap: 0.6rem">
                                                                                                                                                             <div>
                                             <div class="kecil" style="display: flex; justify-content: space-between; gap: 1rem"><span>Data AIS di dalam batas koridor</span><span class="angka">1.801.533</span></div>
@@ -411,7 +411,7 @@
                     </div>
                     <div class="panel">
                         <h3>Pola data kosong</h3>
-                        <p>Kombinasi variabel yang kosong bersamaan, seperti matriks pola missing di notebook.</p>
+                        <p>Kombinasi variabel yang kosong secara bersamaan pada titik yang sama.</p>
                         <div class="gulir">
                             <table class="tabel tabel-rapat">
                                 <thead><tr><th>Pola</th><th class="angka"><span class="kunci w-sunda">Sunda</span></th><th class="angka"><span class="kunci w-madura">Madura</span></th></tr></thead>
@@ -443,7 +443,7 @@
                 </div>
                 <div class="bilah-kendali">
                     <div class="wawasan" style="--w: var(--hilang)">
-                        <p class="kicker" style="color: var(--hilang)">Missing Navstatus / ROT / SMI</p>
+                        <p class="kicker" style="color: var(--hilang)">Data kosong Navstatus, ROT, dan SMI</p>
                         <div style="display: flex; gap: 2rem; margin: 0.5rem 0 0.75rem">
                                                             <div><p class="wawasan-angka" style="--w: #1f4e79">5,8%</p><p class="kecil">Selat Sunda</p></div>
                                                             <div><p class="wawasan-angka" style="--w: #d9822b">13,4%</p><p class="kecil">Selat Madura</p></div>
@@ -458,8 +458,8 @@
                                 Jumlah ini terdiri atas <span class="num">240.975</span> titik Kelas B dan
                                 <span class="num">5</span> titik berkelas tidak diketahui.
                             </p>
-                                                <p>Transponder Kelas B memang tidak mengirim ketiga variabel itu. Jadi sebagian besar data kosong ini bersifat struktural, bukan galat perekaman.</p>
-                        <p>Titik berkelas tidak diketahui juga kosong pada seluruh variabel kinematiknya.</p>
+                                                <p>Transponder Kelas B tidak mengirimkan ketiga variabel tersebut sehingga sebagian besar data kosong bersifat struktural, bukan kesalahan perekaman.</p>
+                        <p>Titik dengan kelas transponder tidak diketahui juga tidak memiliki nilai pada seluruh variabel kinematiknya.</p>
                     </div>
                     <dl class="fakta">
                                                     <dt>Sunda: heading/COG/SOG kosong</dt><dd>1,82%</dd>
@@ -493,7 +493,7 @@
                                                             <div><p class="wawasan-angka" style="--w: #1f4e79">15</p><p class="kecil">MMSI ganda, Selat Sunda</p></div>
                                                             <div><p class="wawasan-angka" style="--w: #d9822b">22</p><p class="kecil">MMSI ganda, Selat Madura</p></div>
                                                     </div>
-                        <p>MMSI yang muncul sebagai Kelas A dan Kelas B sekaligus bisa berarti nomornya dipakai bersama atau salah konfigurasi. Lintasannya perlu dipisahkan saat prapemrosesan.</p>
+                        <p>MMSI yang tercatat sebagai Kelas A sekaligus Kelas B dapat mengindikasikan nomor yang digunakan bersama atau kesalahan konfigurasi transponder. Lintasan dari MMSI tersebut dipisahkan pada tahap praproses.</p>
                     </div>
                     <dl class="fakta">
                                                     <dt>Sunda: kapal Kelas A / Kelas B</dt>
@@ -523,7 +523,7 @@
                 <div class="bilah-visual">
                     <div class="panel">
                         <h3>Distribusi Navstatus</h3>
-                        <p>Proporsi titik AIS Kelas A per kode status navigasi, dikelompokkan seperti di notebook. Arahkan kursor untuk nama lengkap kode.</p>
+                        <p>Proporsi titik AIS Kelas A menurut kode status navigasi (Navstatus). Arahkan kursor untuk melihat nama lengkap kode.</p>
                         <div class="grafik grafik-tinggi"><canvas id="grafik-navstatus" role="img" aria-label="Proporsi titik per kode Navstatus untuk kedua koridor"></canvas></div>
                     </div>
                     <div class="panel">
@@ -584,9 +584,9 @@
                                 "tidak tersedia". Olah gerak khusus hanya <span class="num">0,14%</span>.
                             </p>
                                                 <p>
-                            Dihitung dari 2.234.795 dan
-                            1.560.553 titik Kelas A dengan kode sel
-                            "Status Navigasi" dan "Special Manouvre Indicator" di notebook.
+                            Proporsi dihitung dari 2.234.795 dan
+                            1.560.553 titik AIS Kelas A yang memuat
+                            kode Navstatus dan Special Manoeuvre Indicator (SMI).
                         </p>
                     </div>
                 </div>
@@ -599,8 +599,9 @@
         <p class="kicker">Faktor lingkungan</p>
         <h2 id="judul-meteo">Kecepatan kapal terhadap arus, angin, dan gelombang</h2>
         <p>
-            Median SOG kapal bergerak dikelompokkan menurut besar faktor dalam enam kelas kuantil. Arah kapal terhadap faktor
-            dibagi tiga. Searah berarti selisih arah sampai 45°, berlawanan berarti di atas 135°, dan sisanya menyamping.
+            Median Speed Over Ground (SOG) kapal bergerak dikelompokkan menurut besaran faktor lingkungan ke dalam enam kelas
+            kuantil. Arah relatif kapal terhadap faktor dibagi menjadi tiga kategori: searah (selisih arah hingga 45°),
+            berlawanan (selisih di atas 135°), dan menyamping (di antara keduanya).
         </p>
         <div class="panel">
             <div class="kendali-baris" style="margin-bottom: 1.25rem">
@@ -614,17 +615,17 @@
                     <button type="button" data-meteo-faktor="gelombang" aria-pressed="false">Gelombang</button>
                 </div>
             </div>
-            <div class="grafik"><canvas id="grafik-meteo" role="img" aria-label="Median SOG menurut kelas besar faktor meteo dan arah relatif kapal"></canvas></div>
+            <div class="grafik"><canvas id="grafik-meteo" role="img" aria-label="Median SOG menurut kelas besaran faktor lingkungan dan arah relatif kapal"></canvas></div>
         </div>
     </section>
 
     
         <section class="bagian bagian-data-ais" aria-labelledby="judul-data-ais" id="data-ais">
         <p class="kicker">Data AIS</p>
-        <h2 id="judul-data-ais">Data Explorer AIS</h2>
+        <h2 id="judul-data-ais">Penjelajah data AIS</h2>
         <p>
-            Eksplorasi data pergerakan kapal pada Selat Sunda dan Selat Madura. Tabel memuat rekaman kedua koridor
-            setelah interpolasi 1 menit, yaitu dataset yang dipakai pemodelan di notebook.
+            Rekaman pergerakan kapal di Selat Sunda dan Selat Madura setelah interpolasi ke grid 1 menit.
+            Rekaman ini merupakan dataset yang digunakan pada tahap pemodelan.
         </p>
 
                     
@@ -758,7 +759,7 @@
                          Pencarian dan seluruh rekaman tersedia pada versi dashboard berbasis server.                     </p>
                                     </div>
                 <p class="panel-kaki">
-                    Data tersebut merupakan data yang digunakan dalam pemodelan.
+                    Waktu dinyatakan dalam UTC; lintang dan bujur dalam derajat desimal.
                 </p>
             </div>
         
@@ -846,8 +847,8 @@
                     </table>
                 </div>
                 <p class="panel-kaki">
-                    Interpolasi posisi memakai Hermite kubik dengan pembatas Fritsch-Carlson. SOG dan COG memakai PCHIP.
-                    Data meteo berasal dari Open-Meteo (historical forecast dan marine), interpolasi linear waktu ke tiap titik AIS.
+                    Posisi diinterpolasi dengan Hermite kubik berpembatas Fritsch-Carlson, sedangkan SOG dan COG diinterpolasi
+                    dengan PCHIP. Data meteorologi dan oseanografi bersumber dari Open-Meteo (historical forecast dan marine), interpolasi linear waktu ke tiap titik AIS.
                 </p>
             </div>
         </details>
@@ -856,7 +857,7 @@
 
 <footer class="kaki-global">
     <div class="kaki-global-dalam">
-        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        <p>Seluruh isi dashboard disusun berdasarkan Laporan Tugas Akhir.</p>
         
                                 </div>
 </footer>
@@ -866,7 +867,7 @@
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795930276" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795973594" defer></script>
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/koridor.js?v=1795930361" defer></script>
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/data-ais.js?v=1795966764" defer></script>
 </body>

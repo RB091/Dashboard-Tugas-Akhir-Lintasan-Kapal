@@ -109,7 +109,7 @@
     }
     if (Array.isArray(k.garis_potong) && k.garis_potong.length === 2) {
       L.polyline(k.garis_potong.map((p) => [p[1], p[0]]), { color: W.aksen, weight: 2, interactive: interaktif })
-        .bindTooltip('Garis potong: data di timur laut garis ini tidak dipakai').addTo(anotasi);
+        .bindTooltip('Garis potong: data di sebelah timur laut garis ini tidak disertakan dalam analisis').addTo(anotasi);
     }
     (k.label_darat || []).forEach((t) => label([t.lat, t.lon], t.nama, 'label-darat', [0, 0]).addTo(anotasi));
     (k.label_laut || []).forEach((t) => label([t.lat, t.lon], t.nama, 'label-laut', [0, 0]).addTo(anotasi));

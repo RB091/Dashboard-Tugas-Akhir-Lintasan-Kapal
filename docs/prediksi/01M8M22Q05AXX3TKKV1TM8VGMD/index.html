@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="csrf-token" content="CYySQI0rbqVMwYEUOUKy6sFB0qsC92mAjwtsd9Zb">
     <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
     <title>Lintasan uji Selat Madura horizon 10 menit (Visualisasi Lintasan Kapal)</title>
         <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
@@ -61,13 +61,12 @@
     <section class="bagian" aria-labelledby="judul-ringkas">
         <h2 id="judul-ringkas">Galat prediksi</h2>
         <p>
-            8 lintasan, 978 jendela
-            (71 saat kapal bergerak). Tiap jendela memakai
-            6 menit terakhir sebagai konteks untuk memprediksi 10 menit ke depan sekaligus.
-            Model yang dipakai adalah
-                            MDS-DTW "Adam + 1 layers + 1 stride",
-                            FDA-BFPCA "Adam + 6 layers + 2 stride".
-                    </p>
+            Evaluasi mencakup 8 lintasan dan 978 jendela prediksi,
+            71 di antaranya saat kapal bergerak. Setiap jendela menggunakan
+            6 menit terakhir sebagai konteks untuk memprediksi posisi 10 menit ke depan secara langsung.
+            Prediksi menggunakan model
+            MDS-DTW (konfigurasi Adam, 1 lapisan, stride 1) dan FDA-BFPCA (konfigurasi Adam, 6 lapisan, stride 2).
+        </p>
 
                     <div class="kisi kisi-lebar-sempit rata-atas">
                 <div class="panel">
@@ -130,15 +129,15 @@
                         </table>
                     </div>
                     <p class="panel-kaki">
-                        Kecepatan tetap dan diam di tempat adalah acuan sederhana tanpa model. CI 95% berasal dari bootstrap
-                        per lintasan (2.000 ulangan), seperti <code>ci_bootstrap()</code> di notebook.
-                                                                                    CI selisih ADE MDS-DTW dan kecepatan tetap saat bergerak adalah -0,1483 s.d. -0,0640 km, model lebih baik.
-                                                                                                                CI selisih ADE FDA-BFPCA dan kecepatan tetap saat bergerak adalah -0,0889 s.d. -0,0099 km, model lebih baik.
+                        Kecepatan tetap dan diam di tempat merupakan acuan sederhana tanpa model. Interval kepercayaan (CI) 95%
+                        menggambarkan rentang ketidakpastian estimasi dan diperoleh dari bootstrap pada tingkat lintasan sebanyak
+                        2.000 ulangan.
+                                                                                    Pada kapal bergerak, CI 95% selisih ADE MDS-DTW terhadap kecepatan tetap adalah -0,1483 s.d. -0,0640 km; galat model lebih kecil secara signifikan.
+                                                                                                                Pada kapal bergerak, CI 95% selisih ADE FDA-BFPCA terhadap kecepatan tetap adalah -0,0889 s.d. -0,0099 km; galat model lebih kecil secara signifikan.
                                                                                                                                     FDA-BFPCA lebih akurat daripada MDS-DTW pada
                             0% dari 8 lintasan
-                            dan 31% jendela. Uji Diebold-Mariano memberi DM -3,2012 dan p 0,0150, jadi selisihnya signifikan.
-                                                            CI 95% selisih ADE kapal bergerak, FDA-BFPCA dikurangi MDS-DTW,
-                                adalah 0,0283 s.d. 0,0818 km.
+                            dan 31% jendela. Uji Diebold-Mariano menghasilkan DM = -3,2012 dan p = 0,0150 sehingga perbedaan galat signifikan pada α = 0,05.
+                                                            CI 95% selisih ADE kapal bergerak (FDA-BFPCA dikurangi MDS-DTW) adalah 0,0283 s.d. 0,0818 km; seluruh interval bernilai positif sehingga galat MDS-DTW lebih kecil.
                                                                         </p>
                 </div>
                 <div class="panel">
@@ -157,9 +156,10 @@
             <section class="bagian" aria-labelledby="judul-haluan">
             <h2 id="judul-haluan">Galat menurut kondisi haluan</h2>
             <p>
-                Jendela dikelompokkan dari perubahan haluan asli sepanjang horizon, seperti <code>kategori_haluan()</code> di notebook:
-                lurus bila total perubahan arah di bawah 5°, manuver bila minimal
-                30°. Jendela dengan segmen terlalu pendek atau di antara keduanya tidak ikut.
+                Kondisi haluan dikelompokkan berdasarkan total perubahan arah aktual kapal sepanjang horizon: lurus bila perubahan
+                arah kurang dari 5° dan manuver bila minimal
+                30°. Jendela dengan segmen terlalu pendek atau dengan perubahan arah
+                di antara kedua batas tersebut tidak disertakan.
             </p>
             <div class="panel">
                 <div class="gulir">
@@ -222,8 +222,8 @@
                     </table>
                 </div>
                 <p class="panel-kaki">
-                    962 jendela lain berada di antara keduanya.
-                    Kolom terakhir berisi persentase jendela dengan ADE model lebih kecil daripada ADE kecepatan tetap.
+                    Sebanyak 962 jendela lain berada di antara kedua kategori.
+                    Kolom terakhir menunjukkan persentase jendela dengan ADE model lebih kecil daripada ADE kecepatan tetap.
                 </p>
             </div>
         </section>
@@ -232,8 +232,8 @@
     <section class="bagian" aria-labelledby="judul-peta">
         <h2 id="judul-peta">Peta prediksi</h2>
         <p>
-            Abu-abu adalah titik konteks yang dilihat model, biru posisi asli sesudahnya, dan garis putus-putus berwarna
-            adalah prediksi tiap pendekatan.
+            Titik abu-abu merupakan konteks yang menjadi masukan model, garis biru menunjukkan posisi aktual sesudahnya, dan
+            garis putus-putus berwarna menunjukkan prediksi setiap pendekatan.
         </p>
 
         <div class="panel" id="hasil-prediksi">
@@ -263,11 +263,11 @@
                 <p class="keterangan-jendela" id="keterangan-jendela" aria-live="polite">Memuat hasil prediksi...</p>
             </div>
 
-            <div class="peta peta-tinggi" id="peta-prediksi" tabindex="0" role="application" aria-label="Peta lintasan asli dan prediksi" style="margin-top: 1rem"></div>
+            <div class="peta peta-tinggi" id="peta-prediksi" tabindex="0" role="application" aria-label="Peta lintasan aktual dan prediksi" style="margin-top: 1rem"></div>
 
             <div class="legenda">
                 <span class="kunci kunci-garis w-konteks">Konteks (6 menit terakhir)</span>
-                <span class="kunci kunci-garis w-asli">Posisi asli</span>
+                <span class="kunci kunci-garis w-asli">Posisi aktual</span>
                                     <span class="kunci kunci-putus w-mds_dtw">Prediksi MDS-DTW</span>
                                     <span class="kunci kunci-titik w-fda_bfpca">Prediksi FDA-BFPCA</span>
                                 <span class="kunci kunci-putus w-cv">Kecepatan tetap</span>
@@ -283,14 +283,14 @@
 
                     <div class="panel">
                 <h3>Galat sepanjang lintasan terpilih</h3>
-                <p>ADE tiap jendela menurut waktu. Klik satu titik untuk menampilkan jendela itu di peta.</p>
+                <p>ADE setiap jendela menurut waktu. Klik satu titik untuk menampilkan jendela tersebut pada peta.</p>
                 <div class="grafik"><canvas id="grafik-jendela" role="img" aria-label="ADE tiap jendela sepanjang lintasan terpilih"></canvas></div>
             </div>
             </section>
 
     <section class="bagian" aria-labelledby="judul-lintasan">
         <h2 id="judul-lintasan">Per lintasan</h2>
-        <p>Klik satu baris untuk menampilkannya di peta. Kolom klaster menunjukkan model klaster yang melayani lintasan itu.</p>
+        <p>Klik satu baris untuk menampilkannya pada peta. Kolom klaster menunjukkan model klaster yang digunakan untuk lintasan tersebut.</p>
         <div class="panel">
             <div class="gulir">
                 <table class="tabel tabel-rapat" id="tabel-lintasan">
@@ -304,10 +304,10 @@
                 </table>
             </div>
             <p class="panel-kaki">
-                ADE dalam km. Pengaturan yang dipakai adalah horizon 10 menit (10 langkah, prediksi langsung),
+                ADE dalam km. Parameter evaluasi: horizon 10 menit (10 langkah, prediksi langsung),
                 jendela bergeser 10 titik,
-                ambang bergerak 50 m per menit
-                (500 m per horizon), interpolasi otomatis.
+                ambang kapal bergerak 50 m per menit
+                (500 m per horizon), dan interpolasi otomatis.
             </p>
         </div>
     </section>
@@ -315,7 +315,7 @@
 
 <footer class="kaki-global">
     <div class="kaki-global-dalam">
-        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        <p>Seluruh isi dashboard disusun berdasarkan Laporan Tugas Akhir.</p>
         
                                 </div>
 </footer>
@@ -325,8 +325,8 @@
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795930276" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795973594" defer></script>
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/formulir.js?v=1794846450" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/prediksi-tampil.js?v=1795886469" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/prediksi-tampil.js?v=1795973594" defer></script>
 </body>
 </html>

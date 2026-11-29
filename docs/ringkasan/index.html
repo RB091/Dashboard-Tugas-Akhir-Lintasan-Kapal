@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="csrf-token" content="CYySQI0rbqVMwYEUOUKy6sFB0qsC92mAjwtsd9Zb">
     <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
     <title>Ringkasan (Visualisasi Lintasan Kapal)</title>
         <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
@@ -48,15 +48,16 @@
             <p class="kicker">Ringkasan hasil horizon 10 menit</p>
             <h1>Hasil uji berpasangan kedua pendekatan</h1>
             <p>
-                MDS-DTW dan FDA-BFPCA diuji pada lintasan uji dan titik awal prediksi yang sama. Galat yang dipakai adalah ADE,
-                yaitu jarak rata-rata posisi prediksi ke posisi asli sepanjang horizon saat kapal bergerak.
-                Signifikansinya diuji dalam dua tahap, yaitu PERMANOVA dengan PERMDISP lalu Diebold-Mariano.
+                MDS-DTW dan FDA-BFPCA dievaluasi pada lintasan uji dan titik awal prediksi yang sama sehingga hasilnya dapat
+                dibandingkan secara langsung. Akurasi diukur dengan Average Displacement Error (ADE), yaitu rata-rata jarak antara
+                posisi prediksi dan posisi aktual sepanjang horizon pada kondisi kapal bergerak. Signifikansi perbedaan diuji dalam
+                dua tahap: PERMANOVA dan PERMDISP untuk kesetaraan data uji, kemudian uji Diebold-Mariano untuk perbedaan galat.
             </p>
         </div>
         <div class="sakelar" role="group" aria-label="Tampilan koridor">
                             <button type="button" data-tampil-koridor data-nilai="sunda" aria-pressed="true">Selat Sunda</button>
                             <button type="button" data-tampil-koridor data-nilai="madura" aria-pressed="false">Selat Madura</button>
-                        <button type="button" data-tampil-koridor data-nilai="dua" aria-pressed="false">Side-by-Side</button>
+                        <button type="button" data-tampil-koridor data-nilai="dua" aria-pressed="false">Kedua koridor</button>
         </div>
     </header>
 
@@ -74,7 +75,7 @@
                             <div class="kpi">
                                 <p class="kpi-label"><span class="kunci w-mds_dtw">ADE 10 menit MDS-DTW</span></p>
                                 <p class="kpi-angka">0,310<small>km</small></p>
-                                <p class="kpi-ket">jendela dan titik awal identik</p>
+                                <p class="kpi-ket">jendela prediksi dan titik awal yang sama</p>
                             </div>
                             <div class="kpi">
                                 <p class="kpi-label">Keunggulan per lintasan</p>
@@ -84,7 +85,7 @@
                             <div class="kpi">
                                 <p class="kpi-label"><span class="kunci w-cv">Acuan kecepatan tetap</span></p>
                                 <p class="kpi-angka">0,231<small>km</small></p>
-                                <p class="kpi-ket">ekstrapolasi tanpa model, jendela uji FDA-BFPCA</p>
+                                <p class="kpi-ket">ekstrapolasi linear tanpa model, pada jendela uji FDA-BFPCA</p>
                             </div>
                         </div>
                                     </div>
@@ -99,7 +100,7 @@
                             <div class="kpi">
                                 <p class="kpi-label"><span class="kunci w-mds_dtw">ADE 10 menit MDS-DTW</span></p>
                                 <p class="kpi-angka">0,102<small>km</small></p>
-                                <p class="kpi-ket">jendela dan titik awal identik</p>
+                                <p class="kpi-ket">jendela prediksi dan titik awal yang sama</p>
                             </div>
                             <div class="kpi">
                                 <p class="kpi-label">Keunggulan per lintasan</p>
@@ -109,7 +110,7 @@
                             <div class="kpi">
                                 <p class="kpi-label"><span class="kunci w-cv">Acuan kecepatan tetap</span></p>
                                 <p class="kpi-angka">0,161<small>km</small></p>
-                                <p class="kpi-ket">ekstrapolasi tanpa model, jendela uji FDA-BFPCA</p>
+                                <p class="kpi-ket">ekstrapolasi linear tanpa model, pada jendela uji FDA-BFPCA</p>
                             </div>
                         </div>
                                     </div>
@@ -120,8 +121,9 @@
         <p class="kicker">Uji statistik tahap 1</p>
         <h2 id="judul-uji-sebaran">Kesetaraan data uji</h2>
         <p>
-            PERMANOVA memeriksa pergeseran pusat sebaran lintasan uji. PERMDISP memeriksa kesamaan dispersinya.
-            Keduanya membandingkan subset uji MDS-DTW dan FDA-BFPCA di tiap selat pada taraf α 0,05.
+            PERMANOVA menguji perbedaan pusat sebaran (centroid) lintasan uji, sedangkan PERMDISP menguji kesamaan dispersinya.
+            Kedua uji membandingkan subset data uji MDS-DTW dan FDA-BFPCA pada masing-masing selat dengan taraf signifikansi
+            α = 0,05. Hasil yang tidak signifikan menunjukkan bahwa kedua pendekatan dievaluasi pada data uji yang setara.
         </p>
         <div class="kisi kisi-2 rata-atas">
                             <article class="panel uji-kartu" aria-labelledby="uji-sebaran-sunda">
@@ -284,8 +286,8 @@
                                                                                                                             <dt>Kecepatan tetap (jendela uji FDA-BFPCA)</dt><dd>0,231 km</dd>
                                                                             </dl>
                                     <p class="panel-kaki">
-                                        CI dihitung dengan bootstrap per lintasan. Selisih negatif berarti FDA-BFPCA lebih akurat.
-                                        Statistik DM positif berarti galat MDS-DTW lebih besar.
+                                        Interval kepercayaan (CI) 95% diestimasi dengan bootstrap pada tingkat lintasan. Selisih negatif
+                                        menunjukkan galat FDA-BFPCA lebih kecil. Statistik DM positif menunjukkan galat MDS-DTW lebih besar.
                                     </p>
                                 </div>
                             </details>
@@ -368,8 +370,8 @@
                                                                                                                             <dt>Kecepatan tetap (jendela uji FDA-BFPCA)</dt><dd>0,161 km</dd>
                                                                             </dl>
                                     <p class="panel-kaki">
-                                        CI dihitung dengan bootstrap per lintasan. Selisih negatif berarti FDA-BFPCA lebih akurat.
-                                        Statistik DM positif berarti galat MDS-DTW lebih besar.
+                                        Interval kepercayaan (CI) 95% diestimasi dengan bootstrap pada tingkat lintasan. Selisih negatif
+                                        menunjukkan galat FDA-BFPCA lebih kecil. Statistik DM positif menunjukkan galat MDS-DTW lebih besar.
                                     </p>
                                 </div>
                             </details>
@@ -382,7 +384,7 @@
     <section class="bagian" aria-labelledby="judul-koridor">
         <p class="kicker">Wilayah studi</p>
         <h2 id="judul-koridor">Dua koridor</h2>
-        <p>Kotak putus-putus biru menandai batas wilayah studi. Garis pantai dari Natural Earth 10m, sama dengan gambar di notebook.</p>
+        <p>Kotak putus-putus biru menandai batas wilayah studi. Garis pantai bersumber dari Natural Earth skala 1:10 juta.</p>
 
         <div class="kisi kisi-2">
                             <div class="panel">
@@ -418,14 +420,14 @@
         <p class="kicker">Biaya komputasi</p>
         <h2 id="judul-waktu">Waktu embedding</h2>
         <p>
-            MDS-DTW harus menghitung jarak DTW untuk setiap pasangan lintasan. FDA-BFPCA cukup memuluskan tiap lintasan
-            dengan B-spline lalu menghitung komponen utama fungsional.
+            MDS-DTW memerlukan perhitungan jarak DTW untuk setiap pasangan lintasan sehingga biayanya tumbuh kuadratik terhadap
+            jumlah lintasan. FDA-BFPCA hanya memuluskan setiap lintasan dengan B-spline, kemudian menghitung komponen utama fungsional.
         </p>
         <div class="bento">
             <div class="panel span-7">
                 <div class="grafik grafik-pendek"><canvas id="grafik-waktu" role="img"
                     aria-label="Waktu komputasi embedding MDS-DTW dan FDA-BFPCA per koridor, skala logaritmik"></canvas></div>
-                <p class="panel-kaki">Skala logaritmik. Waktu MDS-DTW adalah waktu perhitungan DTW di notebook, belum termasuk langkah MDS.</p>
+                <p class="panel-kaki">Sumbu menggunakan skala logaritmik. Waktu MDS-DTW mencakup perhitungan matriks jarak DTW, tanpa tahap penskalaan MDS.</p>
             </div>
             <div class="span-5">
                 <div class="gulir">
@@ -455,7 +457,7 @@
     <section class="bagian bagian-inferensi" aria-labelledby="judul-prediksi">
         <p class="kicker">Inferensi</p>
         <h2 id="judul-prediksi">Prediksi dengan model terlatih</h2>
-        <p>Model hasil notebook digunakan untuk memprediksi data AIS baru tanpa pelatihan ulang.</p>
+        <p>Model hasil tahap pemodelan diterapkan pada data AIS baru untuk menghasilkan prediksi tanpa pelatihan ulang.</p>
 
         <div class="kisi-inferensi">
             
@@ -524,7 +526,7 @@
 
 <footer class="kaki-global">
     <div class="kaki-global-dalam">
-        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        <p>Seluruh isi dashboard disusun berdasarkan Laporan Tugas Akhir.</p>
         
                                 </div>
 </footer>
@@ -534,7 +536,7 @@
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795930276" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795973594" defer></script>
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/beranda.js?v=1795886185" defer></script>
 </body>
 </html>

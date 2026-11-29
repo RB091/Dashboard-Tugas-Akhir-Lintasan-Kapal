@@ -99,7 +99,7 @@
       const asli = j.asli.slice(0, n);
       L.polyline(D.peta.keLatLng([asal].concat(asli)), GAYA.asli).addTo(lapis);
       asli.forEach((p, i) => L.circleMarker([p[1], p[0]], { radius: i === asli.length - 1 ? 5.5 : 3, color: '#fff', weight: 1.5, fillColor: W.asli, fillOpacity: 1 })
-        .bindTooltip('Posisi asli, menit ke-' + (i + 1)).addTo(lapis));
+        .bindTooltip('Posisi aktual, menit ke-' + (i + 1)).addTo(lapis));
     }
     ['cv', 'mds_dtw', 'fda_bfpca'].forEach((p) => {
       if (!keadaan.lapis[p]) return;

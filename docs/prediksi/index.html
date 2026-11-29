@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="csrf-token" content="CYySQI0rbqVMwYEUOUKy6sFB0qsC92mAjwtsd9Zb">
     <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
     <title>Prediksi (Visualisasi Lintasan Kapal)</title>
         <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
@@ -50,7 +50,7 @@
         <div class="melayang panel-kendali" id="panel-kendali">
             <div class="panel-kendali-kepala" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem">
                 <div>
-                    <p class="kicker">Telemetri berbasis peta</p>
+                    <p class="kicker">Visualisasi prediksi berbasis peta</p>
                     <h1 id="judul-kanvas">Prediksi lintasan</h1>
                 </div>
                 <button type="button" class="tombol tombol-garis tombol-kecil panel-kendali-lipat" data-lipat-kendali aria-expanded="true" aria-controls="panel-kendali">Lipat</button>
@@ -78,17 +78,17 @@
                     </div>
                 </div>
                 <fieldset>
-                    <legend class="label-kecil">Layer</legend>
+                    <legend class="label-kecil">Lapisan peta</legend>
                     <div class="lapis-daftar">
-                        <label><span class="kunci kunci-garis w-asli">Lintasan asli</span><input type="checkbox" data-lapis="asli" checked></label>
+                        <label><span class="kunci kunci-garis w-asli">Lintasan aktual</span><input type="checkbox" data-lapis="asli" checked></label>
                         <label><span class="kunci kunci-putus w-mds_dtw">Prediksi MDS-DTW</span><input type="checkbox" data-lapis="mds_dtw" checked></label>
                         <label><span class="kunci kunci-titik w-fda_bfpca">Prediksi FDA-BFPCA</span><input type="checkbox" data-lapis="fda_bfpca" checked></label>
                         <label><span class="kunci kunci-putus w-cv">Kecepatan tetap</span><input type="checkbox" data-lapis="cv"></label>
                     </div>
                 </fieldset>
                 <p class="kecil redup">
-                    Lintasan uji bersama dari notebook. Prediksi tiap horizon berasal dari model 1, 3, 5, 10 menit
-                    yang dilatih terpisah, dari konteks enam menit yang sama.
+                    Sampel diambil dari lintasan uji bersama kedua pendekatan. Prediksi setiap horizon dihasilkan oleh model
+                    1, 3, 5, 10 menit yang dilatih terpisah, dengan konteks enam menit yang sama.
                 </p>
                     </div>
 
@@ -136,10 +136,10 @@
                                     </div>
                 <dl class="fakta kecil">
                     <dt>Klaster MDS-DTW / FDA-BFPCA</dt><dd id="tel-klaster">-</dd>
-                    <dt>Perpindahan asli 10 menit</dt><dd id="tel-pindah">-</dd>
+                    <dt>Perpindahan aktual 10 menit</dt><dd id="tel-pindah">-</dd>
                     <dt>Jendela di lintasan ini</dt><dd id="tel-n">-</dd>
                 </dl>
-                <p class="kecil redup">Galat adalah jarak haversine dari posisi prediksi ke posisi asli. ADE dirata-ratakan sampai menit terpilih, sedangkan FDE diambil di menit terakhir.</p>
+                <p class="kecil redup">Galat merupakan jarak haversine antara posisi prediksi dan posisi aktual. ADE dirata-ratakan hingga menit terpilih, sedangkan FDE diambil pada menit terakhir.</p>
             </aside>
             </section>
 
@@ -194,7 +194,7 @@
                                                 </tbody>
                     </table>
                 </div>
-                <p class="panel-kaki">ADE dalam km, rata-rata semua jendela yang punya posisi asli.</p>
+                <p class="panel-kaki">ADE dalam km, rata-rata seluruh jendela yang memiliki posisi aktual sebagai pembanding.</p>
                 
                     </section>
     </div>
@@ -202,7 +202,7 @@
 
 <footer class="kaki-global">
     <div class="kaki-global-dalam">
-        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        <p>Seluruh isi dashboard disusun berdasarkan Laporan Tugas Akhir.</p>
         
                                 </div>
 </footer>
@@ -212,7 +212,7 @@
     <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
 <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795930276" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/prediksi-kanvas.js?v=1795886267" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795973594" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/prediksi-kanvas.js?v=1795973593" defer></script>
 </body>
 </html>
