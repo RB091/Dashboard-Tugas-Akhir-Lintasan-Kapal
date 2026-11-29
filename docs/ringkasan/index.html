@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="id" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
+    <title>Ringkasan (Visualisasi Lintasan Kapal)</title>
+        <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Source+Sans+3:wght@400..700&display=swap">
+        <link rel="stylesheet" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.css?v=1794827930">
+    <link rel="stylesheet" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/css/app.css?v=1795967252">
+    </head>
+<body class="">
+<a class="lompat" href="#isi">Lompat ke isi</a>
+
+<header class="atas">
+    <div class="atas-dalam">
+        <a class="merek" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" aria-label="Visualisasi Lintasan Kapal, ke Beranda">
+            <strong>Visualisasi Lintasan Kapal</strong>
+            
+            <span class="merek-meta"><span>Data AIS</span><span>Agustus 2026</span></span>
+        </a>
+
+        <nav class="pil-nav" aria-label="Halaman utama" data-pil-nav>
+            <ul>
+                <li class="pil-indikator" aria-hidden="true" data-pil-indikator></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" >Beranda</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/ringkasan"  aria-current="page" >Ringkasan</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor" >Koridor</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/perbandingan" >Perbandingan metode</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi" >Prediksi</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/risiko-tabrakan" >Risiko Tabrakan</a></li>
+                            </ul>
+        </nav>
+
+        <div class="atas-kanan">
+                                                </div>
+    </div>
+</header>
+
+<main class="isi " id="isi">
+            <header class="kepala-baris kepala-laut">
+        <div class="kepala-halaman">
+            <p class="kicker">Ringkasan hasil horizon 10 menit</p>
+            <h1>Hasil uji berpasangan kedua pendekatan</h1>
+            <p>
+                MDS-DTW dan FDA-BFPCA diuji pada lintasan uji dan titik awal prediksi yang sama. Galat yang dipakai adalah ADE,
+                yaitu jarak rata-rata posisi prediksi ke posisi asli sepanjang horizon saat kapal bergerak.
+                Signifikansinya diuji dalam dua tahap, yaitu PERMANOVA dengan PERMDISP lalu Diebold-Mariano.
+            </p>
+        </div>
+        <div class="sakelar" role="group" aria-label="Tampilan koridor">
+                            <button type="button" data-tampil-koridor data-nilai="sunda" aria-pressed="true">Selat Sunda</button>
+                            <button type="button" data-tampil-koridor data-nilai="madura" aria-pressed="false">Selat Madura</button>
+                        <button type="button" data-tampil-koridor data-nilai="dua" aria-pressed="false">Side-by-Side</button>
+        </div>
+    </header>
+
+    
+    <section class="bagian" aria-labelledby="judul-kpi" style="border-top: 0; margin-top: 2.25rem; padding-top: 0">
+        <h2 id="judul-kpi" class="tersembunyi-visual">Angka utama</h2>
+                                                    <div class="kpi-blok" data-koridor-blok="sunda"  style="margin-top: 1.5rem">
+                    <p class="kunci w-sunda" style="font-weight: 600; margin-bottom: 0.9rem">Selat Sunda</p>
+                                            <div class="kpi-deret">
+                            <div class="kpi">
+                                <p class="kpi-label"><span class="kunci w-fda_bfpca">ADE 10 menit FDA-BFPCA</span></p>
+                                <p class="kpi-angka">0,268<small>km</small></p>
+                                <p class="kpi-ket">kapal bergerak, 48 lintasan uji bersama</p>
+                            </div>
+                            <div class="kpi">
+                                <p class="kpi-label"><span class="kunci w-mds_dtw">ADE 10 menit MDS-DTW</span></p>
+                                <p class="kpi-angka">0,310<small>km</small></p>
+                                <p class="kpi-ket">jendela dan titik awal identik</p>
+                            </div>
+                            <div class="kpi">
+                                <p class="kpi-label">Keunggulan per lintasan</p>
+                                <p class="kpi-angka">62,5%</p>
+                                <p class="kpi-ket">dari 48 lintasan, galat MDS-DTW lebih kecil</p>
+                            </div>
+                            <div class="kpi">
+                                <p class="kpi-label"><span class="kunci w-cv">Acuan kecepatan tetap</span></p>
+                                <p class="kpi-angka">0,231<small>km</small></p>
+                                <p class="kpi-ket">ekstrapolasi tanpa model, jendela uji FDA-BFPCA</p>
+                            </div>
+                        </div>
+                                    </div>
+                                            <div class="kpi-blok" data-koridor-blok="madura"  hidden  style="margin-top: 1.5rem">
+                    <p class="kunci w-madura" style="font-weight: 600; margin-bottom: 0.9rem">Selat Madura</p>
+                                            <div class="kpi-deret">
+                            <div class="kpi">
+                                <p class="kpi-label"><span class="kunci w-fda_bfpca">ADE 10 menit FDA-BFPCA</span></p>
+                                <p class="kpi-angka">0,184<small>km</small></p>
+                                <p class="kpi-ket">kapal bergerak, 18 lintasan uji bersama</p>
+                            </div>
+                            <div class="kpi">
+                                <p class="kpi-label"><span class="kunci w-mds_dtw">ADE 10 menit MDS-DTW</span></p>
+                                <p class="kpi-angka">0,102<small>km</small></p>
+                                <p class="kpi-ket">jendela dan titik awal identik</p>
+                            </div>
+                            <div class="kpi">
+                                <p class="kpi-label">Keunggulan per lintasan</p>
+                                <p class="kpi-angka">88,9%</p>
+                                <p class="kpi-ket">dari 18 lintasan, galat MDS-DTW lebih kecil</p>
+                            </div>
+                            <div class="kpi">
+                                <p class="kpi-label"><span class="kunci w-cv">Acuan kecepatan tetap</span></p>
+                                <p class="kpi-angka">0,161<small>km</small></p>
+                                <p class="kpi-ket">ekstrapolasi tanpa model, jendela uji FDA-BFPCA</p>
+                            </div>
+                        </div>
+                                    </div>
+                        </section>
+
+    
+    <section class="bagian" aria-labelledby="judul-uji-sebaran">
+        <p class="kicker">Uji statistik tahap 1</p>
+        <h2 id="judul-uji-sebaran">Kesetaraan data uji</h2>
+        <p>
+            PERMANOVA memeriksa pergeseran pusat sebaran lintasan uji. PERMDISP memeriksa kesamaan dispersinya.
+            Keduanya membandingkan subset uji MDS-DTW dan FDA-BFPCA di tiap selat pada taraf α 0,05.
+        </p>
+        <div class="kisi kisi-2 rata-atas">
+                            <article class="panel uji-kartu" aria-labelledby="uji-sebaran-sunda">
+    <div class="uji-kepala">
+        <h3 id="uji-sebaran-sunda" class="kunci w-sunda">Selat Sunda</h3>
+        <span class="tanda tanda-netral">PERMANOVA dan PERMDISP</span>
+    </div>
+
+                    <p class="uji-simpulan">Kedua data uji setara pada pusat maupun dispersi sebarannya.</p>
+        <dl class="uji-metrik">
+            <div class="uji-baris">
+                <dt>PERMANOVA <small>pusat sebaran</small></dt>
+                <dd class="uji-angka">
+                    <span>pseudo-F <span class="num">0,611</span></span>
+                                        <span>p <span class="num">0,5924</span></span>
+                </dd>
+                <dd><span class="tanda tanda-tidak">Tidak signifikan</span></dd>
+            </div>
+            <div class="uji-baris">
+                <dt>PERMDISP <small>dispersi</small></dt>
+                <dd class="uji-angka">
+                    <span>F <span class="num">0,069</span></span>
+                    <span>p <span class="num">0,7894</span></span>
+                </dd>
+                <dd><span class="tanda tanda-tidak">Tidak signifikan</span></dd>
+            </div>
+        </dl>
+        <p class="uji-catatan">
+            Tidak ada pergeseran pusat ataupun perbedaan sebaran yang bermakna.
+            Uji memakai jarak DTW ternormalisasi dengan <span class="num">9.999</span> permutasi pada <span class="num">911</span> lintasan uji.
+        </p>
+
+        
+            </article>
+                            <article class="panel uji-kartu" aria-labelledby="uji-sebaran-madura">
+    <div class="uji-kepala">
+        <h3 id="uji-sebaran-madura" class="kunci w-madura">Selat Madura</h3>
+        <span class="tanda tanda-netral">PERMANOVA dan PERMDISP</span>
+    </div>
+
+                    <p class="uji-simpulan">Kedua data uji setara pada pusat maupun dispersi sebarannya.</p>
+        <dl class="uji-metrik">
+            <div class="uji-baris">
+                <dt>PERMANOVA <small>pusat sebaran</small></dt>
+                <dd class="uji-angka">
+                    <span>pseudo-F <span class="num">-0,528</span></span>
+                                        <span>p <span class="num">0,8082</span></span>
+                </dd>
+                <dd><span class="tanda tanda-tidak">Tidak signifikan</span></dd>
+            </div>
+            <div class="uji-baris">
+                <dt>PERMDISP <small>dispersi</small></dt>
+                <dd class="uji-angka">
+                    <span>F <span class="num">0,524</span></span>
+                    <span>p <span class="num">0,4772</span></span>
+                </dd>
+                <dd><span class="tanda tanda-tidak">Tidak signifikan</span></dd>
+            </div>
+        </dl>
+        <p class="uji-catatan">
+            Tidak ada pergeseran pusat ataupun perbedaan sebaran yang bermakna.
+            Uji memakai jarak DTW ternormalisasi dengan <span class="num">9.999</span> permutasi pada <span class="num">456</span> lintasan uji.
+        </p>
+
+                    <p class="uji-catatan">
+                Nilai pseudo-F negatif muncul karena jarak DTW bukan jarak Euclidean.
+                Jumlah kuadrat dalam kelompok bisa melebihi jumlah kuadrat totalnya.
+            </p>
+        
+            </article>
+                    </div>
+        <p class="panel-kaki"><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor#judul-uji-sebaran" class="panah">Rincian uji di halaman Koridor </a></p>
+    </section>
+
+    
+            <section class="bento" style="margin-top: 2.5rem" aria-label="Galat menurut horizon dan temuan uji berpasangan">
+            <div class="panel span-7">
+                <h3>Galat menurut horizon (ADE)</h3>
+                <p>ADE kapal bergerak pada data uji tiap pendekatan, horizon 1, 3, 5, 10 menit. Klik legenda untuk menyembunyikan seri.</p>
+                <div class="grafik grafik-tinggi"><canvas id="grafik-horizon" role="img"
+                    aria-label="ADE kapal bergerak MDS-DTW, FDA-BFPCA, dan kecepatan tetap menurut horizon prediksi"></canvas></div>
+            </div>
+
+            <div class="span-5" style="min-width: 0">
+                                                        <div class="panel panel-rona" data-koridor-blok="sunda"  style="margin-bottom: 1.5rem">
+                        <h3 class="kunci w-sunda">Selat Sunda <span class="tanda tanda-netral" style="margin-left: 0.4rem">10 menit</span></h3>
+                                                    <ul class="temuan" style="margin-top: 1rem">
+                                <li>
+                                    <span class="temuan-ikon" style="--w: var(--fda)">Ø</span>
+                                    <div>
+                                        <p class="temuan-judul">FDA-BFPCA unggul pada rata-rata galat</p>
+                                        <p class="temuan-ket"><span class="num">0,268 km</span> vs <span class="num">0,310 km</span></p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="temuan-ikon" style="--w: var(--mds)">%</span>
+                                    <div>
+                                        <p class="temuan-judul">MDS-DTW unggul di sebagian besar lintasan</p>
+                                        <p class="temuan-ket">62,5% dari 48 lintasan</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="temuan-ikon" style="--w: var(--tinta-samar)">DM</span>
+                                    <div>
+                                                                                    <p class="temuan-judul">
+                                                Selisih galat tidak signifikan
+                                                <span class="tanda tanda-tidak" style="margin-left: 0.3rem">Tidak signifikan</span>
+                                            </p>
+                                            <p class="temuan-ket">
+                                                Uji Diebold-Mariano <span class="num">DM = 0,6347</span>, <span class="num">p = 0,5287</span>.
+                                                Galat FDA-BFPCA lebih rendah, tetapi belum bermakna pada α 0,05.
+                                                Rata-rata galat dan mayoritas lintasan menunjuk arah yang berbeda.
+                                            </p>
+                                                                            </div>
+                                </li>
+                            </ul>
+
+                            <div class="bar-banding" style="margin-top: 1.1rem" aria-label="Perbandingan ADE">
+                                                                    <div class="bar-baris">
+                                        <span class="kunci w-fda_bfpca">FDA-BFPCA</span>
+                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--fda); width: 80%"></span></span>
+                                        <span class="angka">0,268</span>
+                                    </div>
+                                                                    <div class="bar-baris">
+                                        <span class="kunci w-mds_dtw">MDS-DTW</span>
+                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--mds); width: 92.6%"></span></span>
+                                        <span class="angka">0,310</span>
+                                    </div>
+                                                                    <div class="bar-baris">
+                                        <span class="kunci w-cv">Kec. tetap</span>
+                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 69.2%"></span></span>
+                                        <span class="angka">0,231</span>
+                                    </div>
+                                                            </div>
+
+                            <div style="margin-top: 1.1rem">
+                                <div class="menang-kalah" role="img" aria-label="Persentase lintasan yang dimenangkan tiap pendekatan">
+                                    <span style="width: 37.5%; background: var(--fda)"></span>
+                                    <span style="width: 62.5%; background: var(--mds)"></span>
+                                </div>
+                                <div class="menang-kalah-ket">
+                                    <span>FDA-BFPCA 37,5%</span>
+                                    <span>MDS-DTW 62,5%</span>
+                                </div>
+                            </div>
+
+                            <details class="rincian" style="margin-top: 1.25rem">
+                                <summary>Detail Uji Statistik</summary>
+                                <div class="rincian-isi">
+                                    <dl class="fakta">
+                                        <dt>Jendela bergerak</dt><dd>694</dd>
+                                        <dt>Lintasan uji bersama</dt><dd>48</dd>
+                                                                                    <dt>Statistik Diebold-Mariano</dt><dd>0,6347</dd>
+                                            <dt>p Diebold-Mariano</dt><dd>0,5287</dd>
+                                            <dt>Pengaturan uji DM, dua sisi</dt><dd>HLN, h = 1</dd>
+                                                                                <dt>CI 95% selisih ADE (FDA − MDS)</dt><dd>-0,147 s.d. 0,040 km</dd>
+                                        <dt>Median selisih ADE per lintasan</dt><dd>0,0135 km</dd>
+                                        <dt>FDE FDA-BFPCA / MDS-DTW</dt><dd>0,533 / 0,613 km</dd>
+                                                                                    <dt>ADE FDA-BFPCA / MDS-DTW, semua jendela</dt><dd>0,088 / 0,119 km</dd>
+                                                                                                                            <dt>Kecepatan tetap (jendela uji FDA-BFPCA)</dt><dd>0,231 km</dd>
+                                                                            </dl>
+                                    <p class="panel-kaki">
+                                        CI dihitung dengan bootstrap per lintasan. Selisih negatif berarti FDA-BFPCA lebih akurat.
+                                        Statistik DM positif berarti galat MDS-DTW lebih besar.
+                                    </p>
+                                </div>
+                            </details>
+                                            </div>
+                                                        <div class="panel panel-rona" data-koridor-blok="madura"  hidden  style="margin-bottom: 1.5rem">
+                        <h3 class="kunci w-madura">Selat Madura <span class="tanda tanda-netral" style="margin-left: 0.4rem">10 menit</span></h3>
+                                                    <ul class="temuan" style="margin-top: 1rem">
+                                <li>
+                                    <span class="temuan-ikon" style="--w: var(--mds)">Ø</span>
+                                    <div>
+                                        <p class="temuan-judul">MDS-DTW unggul pada rata-rata galat</p>
+                                        <p class="temuan-ket"><span class="num">0,102 km</span> vs <span class="num">0,184 km</span></p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="temuan-ikon" style="--w: var(--mds)">%</span>
+                                    <div>
+                                        <p class="temuan-judul">MDS-DTW unggul di sebagian besar lintasan</p>
+                                        <p class="temuan-ket">88,9% dari 18 lintasan</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="temuan-ikon" style="--w: var(--aksen)">DM</span>
+                                    <div>
+                                                                                    <p class="temuan-judul">
+                                                MDS-DTW lebih akurat secara signifikan
+                                                <span class="tanda tanda-signifikan" style="margin-left: 0.3rem">Signifikan</span>
+                                            </p>
+                                            <p class="temuan-ket">
+                                                Uji Diebold-Mariano <span class="num">DM = -3,8504</span>, <span class="num">p = 0,0013</span>.
+                                                
+                                                
+                                            </p>
+                                                                            </div>
+                                </li>
+                            </ul>
+
+                            <div class="bar-banding" style="margin-top: 1.1rem" aria-label="Perbandingan ADE">
+                                                                    <div class="bar-baris">
+                                        <span class="kunci w-fda_bfpca">FDA-BFPCA</span>
+                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--fda); width: 92.6%"></span></span>
+                                        <span class="angka">0,184</span>
+                                    </div>
+                                                                    <div class="bar-baris">
+                                        <span class="kunci w-mds_dtw">MDS-DTW</span>
+                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--mds); width: 51.7%"></span></span>
+                                        <span class="angka">0,102</span>
+                                    </div>
+                                                                    <div class="bar-baris">
+                                        <span class="kunci w-cv">Kec. tetap</span>
+                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--cv); width: 81.2%"></span></span>
+                                        <span class="angka">0,161</span>
+                                    </div>
+                                                            </div>
+
+                            <div style="margin-top: 1.1rem">
+                                <div class="menang-kalah" role="img" aria-label="Persentase lintasan yang dimenangkan tiap pendekatan">
+                                    <span style="width: 11.11%; background: var(--fda)"></span>
+                                    <span style="width: 88.89%; background: var(--mds)"></span>
+                                </div>
+                                <div class="menang-kalah-ket">
+                                    <span>FDA-BFPCA 11,1%</span>
+                                    <span>MDS-DTW 88,9%</span>
+                                </div>
+                            </div>
+
+                            <details class="rincian" style="margin-top: 1.25rem">
+                                <summary>Detail Uji Statistik</summary>
+                                <div class="rincian-isi">
+                                    <dl class="fakta">
+                                        <dt>Jendela bergerak</dt><dd>243</dd>
+                                        <dt>Lintasan uji bersama</dt><dd>18</dd>
+                                                                                    <dt>Statistik Diebold-Mariano</dt><dd>-3,8504</dd>
+                                            <dt>p Diebold-Mariano</dt><dd>0,0013</dd>
+                                            <dt>Pengaturan uji DM, dua sisi</dt><dd>HLN, h = 1</dd>
+                                                                                <dt>CI 95% selisih ADE (FDA − MDS)</dt><dd>0,043 s.d. 0,115 km</dd>
+                                        <dt>Median selisih ADE per lintasan</dt><dd>0,0560 km</dd>
+                                        <dt>FDE FDA-BFPCA / MDS-DTW</dt><dd>0,346 / 0,207 km</dd>
+                                                                                    <dt>ADE FDA-BFPCA / MDS-DTW, semua jendela</dt><dd>0,031 / 0,021 km</dd>
+                                                                                                                            <dt>Kecepatan tetap (jendela uji FDA-BFPCA)</dt><dd>0,161 km</dd>
+                                                                            </dl>
+                                    <p class="panel-kaki">
+                                        CI dihitung dengan bootstrap per lintasan. Selisih negatif berarti FDA-BFPCA lebih akurat.
+                                        Statistik DM positif berarti galat MDS-DTW lebih besar.
+                                    </p>
+                                </div>
+                            </details>
+                                            </div>
+                                <p class="kecil"><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/perbandingan" class="panah">Rincian perbandingan per horizon </a></p>
+            </div>
+        </section>
+    
+    
+    <section class="bagian" aria-labelledby="judul-koridor">
+        <p class="kicker">Wilayah studi</p>
+        <h2 id="judul-koridor">Dua koridor</h2>
+        <p>Kotak putus-putus biru menandai batas wilayah studi. Garis pantai dari Natural Earth 10m, sama dengan gambar di notebook.</p>
+
+        <div class="kisi kisi-2">
+                            <div class="panel">
+                    <h3 class="kunci w-sunda">Selat Sunda</h3>
+                    <div class="peta peta-kecil" data-peta-kecil="sunda" role="img" aria-label="Peta batas koridor Selat Sunda" style="margin-top: 1rem"></div>
+                    <dl class="fakta" style="margin-top: 1rem">
+                        <dt>Titik AIS di dalam batas koridor</dt><dd>2.373.385</dd>
+                        <dt>Kapal (MMSI unik)</dt><dd>1.687</dd>
+                        <dt>Lintasan untuk pemodelan</dt><dd>4.546</dd>
+                        <dt>Titik setelah interpolasi 60 detik</dt><dd>3.276.208</dd>
+                                                    <dt>Klaster MDS-DTW</dt><dd>10</dd>
+                                                    <dt>Klaster FDA-BFPCA</dt><dd>12</dd>
+                                            </dl>
+                </div>
+                            <div class="panel">
+                    <h3 class="kunci w-madura">Selat Madura</h3>
+                    <div class="peta peta-kecil" data-peta-kecil="madura" role="img" aria-label="Peta batas koridor Selat Madura" style="margin-top: 1rem"></div>
+                    <dl class="fakta" style="margin-top: 1rem">
+                        <dt>Titik AIS di dalam batas koridor</dt><dd>1.801.533</dd>
+                        <dt>Kapal (MMSI unik)</dt><dd>1.369</dd>
+                        <dt>Lintasan untuk pemodelan</dt><dd>2.278</dd>
+                        <dt>Titik setelah interpolasi 60 detik</dt><dd>4.626.268</dd>
+                                                    <dt>Klaster MDS-DTW</dt><dd>6</dd>
+                                                    <dt>Klaster FDA-BFPCA</dt><dd>5</dd>
+                                            </dl>
+                </div>
+                    </div>
+        <p class="panel-kaki"><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor" class="panah">Karakteristik data tiap koridor </a></p>
+    </section>
+
+    
+    <section class="bagian" aria-labelledby="judul-waktu">
+        <p class="kicker">Biaya komputasi</p>
+        <h2 id="judul-waktu">Waktu embedding</h2>
+        <p>
+            MDS-DTW harus menghitung jarak DTW untuk setiap pasangan lintasan. FDA-BFPCA cukup memuluskan tiap lintasan
+            dengan B-spline lalu menghitung komponen utama fungsional.
+        </p>
+        <div class="bento">
+            <div class="panel span-7">
+                <div class="grafik grafik-pendek"><canvas id="grafik-waktu" role="img"
+                    aria-label="Waktu komputasi embedding MDS-DTW dan FDA-BFPCA per koridor, skala logaritmik"></canvas></div>
+                <p class="panel-kaki">Skala logaritmik. Waktu MDS-DTW adalah waktu perhitungan DTW di notebook, belum termasuk langkah MDS.</p>
+            </div>
+            <div class="span-5">
+                <div class="gulir">
+                    <table class="tabel">
+                        <thead><tr><th>Koridor</th><th class="angka">MDS-DTW</th><th class="angka">FDA-BFPCA</th><th class="angka">Rasio</th></tr></thead>
+                        <tbody>
+                                                                                <tr>
+                                <th>Selat Sunda</th>
+                                <td class="angka">40,6 detik</td>
+                                <td class="angka">6,9 detik</td>
+                                <td class="angka">6 kali</td>
+                            </tr>
+                                                                                <tr>
+                                <th>Selat Madura</th>
+                                <td class="angka">60,6 detik</td>
+                                <td class="angka">9,2 detik</td>
+                                <td class="angka">7 kali</td>
+                            </tr>
+                                                </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <section class="bagian bagian-inferensi" aria-labelledby="judul-prediksi">
+        <p class="kicker">Inferensi</p>
+        <h2 id="judul-prediksi">Prediksi dengan model terlatih</h2>
+        <p>Model hasil notebook digunakan untuk memprediksi data AIS baru tanpa pelatihan ulang.</p>
+
+        <div class="kisi-inferensi">
+            
+            <div class="panel">
+                <h3>Model bawaan per koridor</h3>
+                <div class="gulir" style="margin-top: 1rem">
+                    <table class="tabel tabel-model">
+                        <thead><tr><th scope="col">Koridor</th><th scope="col">MDS-DTW</th><th scope="col">FDA-BFPCA</th></tr></thead>
+                        <tbody>
+                                                    <tr>
+                                <th scope="row">Selat Sunda</th>
+                                                                                                        <td>
+                                                                                    <span class="model-isi">10 menit, 10 klaster</span>
+                                                                                                                        </td>
+                                                                                                        <td>
+                                                                                    <span class="model-isi">10 menit, 12 klaster</span>
+                                                                                                                        </td>
+                                                            </tr>
+                                                    <tr>
+                                <th scope="row">Selat Madura</th>
+                                                                                                        <td>
+                                                                                    <span class="model-isi">10 menit, 6 klaster</span>
+                                                                                                                        </td>
+                                                                                                        <td>
+                                                                                    <span class="model-isi">10 menit, 5 klaster</span>
+                                                                                                                        </td>
+                                                            </tr>
+                                                </tbody>
+                    </table>
+                </div>
+            </div>
+
+            
+            <div class="panel panel-prediksi-terbaru">
+                <h3>Prediksi terbaru</h3>
+                                    <div class="gulir" style="margin-top: 1rem">
+                        <table class="tabel tabel-model">
+                            <thead><tr><th scope="col">Data</th><th scope="col" class="angka">ADE MDS-DTW</th><th scope="col" class="angka">ADE FDA-BFPCA</th></tr></thead>
+                            <tbody>
+                                                            <tr>
+                                    <th scope="row">
+                                        <a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8M22Q05AXX3TKKV1TM8VGMD">Lintasan uji Selat Madura horizon 10 menit</a>
+                                        <span class="model-status model-status-netral">Selat Madura, 29 Nov 2026 23.26</span>
+                                    </th>
+                                                                            <td class="angka">0,023 km</td>
+                                                                            <td class="angka">0,029 km</td>
+                                                                    </tr>
+                                                            <tr>
+                                    <th scope="row">
+                                        <a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8M20C3R1R9S74HTF2D04A5Z">Lintasan uji Selat Sunda horizon 10 menit</a>
+                                        <span class="model-status model-status-netral">Selat Sunda, 29 Nov 2026 23.25</span>
+                                    </th>
+                                                                            <td class="angka">0,157 km</td>
+                                                                            <td class="angka">0,273 km</td>
+                                                                    </tr>
+                                                        </tbody>
+                        </table>
+                    </div>
+                    <p class="panel-kaki"><a class="panah" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi">Buka panel Prediksi</a></p>
+                            </div>
+        </div>
+
+        
+            </section>
+</main>
+
+<footer class="kaki-global">
+    <div class="kaki-global-dalam">
+        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        
+                                </div>
+</footer>
+
+    <script type="application/json" id="data-halaman">{"metode":{"mds_dtw":"MDS-DTW","fda_bfpca":"FDA-BFPCA"},"utama":"10 menit","koridor":{"sunda":{"nama":"Selat Sunda","horizon":{"mds_dtw":[{"menit":1,"ADE_km":0.033799,"cv_ADE_km":0.022327,"ci95":[0.030674,0.037075]},{"menit":3,"ADE_km":0.074299,"cv_ADE_km":0.057675,"ci95":[0.068037,0.081006]},{"menit":5,"ADE_km":0.11383,"cv_ADE_km":0.102724,"ci95":[0.106809,0.121103]},{"menit":10,"ADE_km":0.254736,"cv_ADE_km":0.241972,"ci95":[0.234862,0.277066]}],"fda_bfpca":[{"menit":1,"ADE_km":0.04299,"cv_ADE_km":0.02199,"ci95":[0.038656,0.047576]},{"menit":3,"ADE_km":0.091453,"cv_ADE_km":0.056326,"ci95":[0.083602,0.099855]},{"menit":5,"ADE_km":0.149094,"cv_ADE_km":0.098795,"ci95":[0.137802,0.162662]},{"menit":10,"ADE_km":0.279848,"cv_ADE_km":0.231404,"ci95":[0.261964,0.299082]}]},"waktu":{"mds_dtw":40.64,"fda_bfpca":6.88},"peta":{"bbox":{"lat_min":-6.333333,"lat_max":-5.75,"lon_min":105.5,"lon_max":106.083333},"garis_potong":[[105.93,-5.76],[106.05,-5.9]],"pelabuhan":[{"nama":"Merak","lon":106.005,"lat":-5.93},{"nama":"Bakauheni","lon":105.752,"lat":-5.87}],"label_darat":[{"nama":"Lampung","lon":105.62,"lat":-5.8},{"nama":"Banten","lon":106.03,"lat":-6.2}],"label_laut":[{"nama":"Selat Sunda","lon":105.74,"lat":-6.08}]}},"madura":{"nama":"Selat Madura","horizon":{"mds_dtw":[{"menit":1,"ADE_km":0.014954,"cv_ADE_km":0.014846,"ci95":[0.013059,0.017215]},{"menit":3,"ADE_km":0.033748,"cv_ADE_km":0.036144,"ci95":[0.029675,0.038277]},{"menit":5,"ADE_km":0.06494,"cv_ADE_km":0.067462,"ci95":[0.056944,0.075061]},{"menit":10,"ADE_km":0.134816,"cv_ADE_km":0.162928,"ci95":[0.118538,0.156019]}],"fda_bfpca":[{"menit":1,"ADE_km":0.023864,"cv_ADE_km":0.014237,"ci95":[0.021776,0.026204]},{"menit":3,"ADE_km":0.047835,"cv_ADE_km":0.035928,"ci95":[0.043327,0.052688]},{"menit":5,"ADE_km":0.075613,"cv_ADE_km":0.063721,"ci95":[0.068694,0.083308]},{"menit":10,"ADE_km":0.1648,"cv_ADE_km":0.160985,"ci95":[0.150463,0.181996]}]},"waktu":{"mds_dtw":60.6,"fda_bfpca":9.16},"peta":{"bbox":{"lat_min":-7.166667,"lat_max":-6.666667,"lon_min":112.5,"lon_max":112.833333},"garis_potong":null,"pelabuhan":[{"nama":"Tanjung Perak","lon":112.73,"lat":-7.2}],"label_darat":[{"nama":"Gresik","lon":112.58,"lat":-7.155},{"nama":"Pulau Madura","lon":112.78,"lat":-7.12}],"label_laut":[{"nama":"Laut Jawa","lon":112.67,"lat":-6.76}]}}}}</script>
+<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/chartjs/chart.umd.min.js?v=1794828061" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
+<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
+<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795930276" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/beranda.js?v=1795886185" defer></script>
+</body>
+</html>

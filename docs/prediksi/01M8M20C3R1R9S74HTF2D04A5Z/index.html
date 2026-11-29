@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="id" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="zwtvR5iCerGp8kKgGOPoaa7ew9rHto7WFx2MTNGR">
+    <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
+    <title>Lintasan uji Selat Sunda horizon 10 menit (Visualisasi Lintasan Kapal)</title>
+        <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Source+Sans+3:wght@400..700&display=swap">
+        <link rel="stylesheet" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.css?v=1794827930">
+    <link rel="stylesheet" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/css/app.css?v=1795967252">
+    </head>
+<body class="">
+<a class="lompat" href="#isi">Lompat ke isi</a>
+
+<header class="atas">
+    <div class="atas-dalam">
+        <a class="merek" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" aria-label="Visualisasi Lintasan Kapal, ke Beranda">
+            <strong>Visualisasi Lintasan Kapal</strong>
+            
+            <span class="merek-meta"><span>Data AIS</span><span>Agustus 2026</span></span>
+        </a>
+
+        <nav class="pil-nav" aria-label="Halaman utama" data-pil-nav>
+            <ul>
+                <li class="pil-indikator" aria-hidden="true" data-pil-indikator></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" >Beranda</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/ringkasan" >Ringkasan</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor" >Koridor</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/perbandingan" >Perbandingan metode</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi"  aria-current="page" >Prediksi</a></li>
+                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/risiko-tabrakan" >Risiko Tabrakan</a></li>
+                            </ul>
+        </nav>
+
+        <div class="atas-kanan">
+                                                </div>
+    </div>
+</header>
+
+<main class="isi " id="isi">
+            <header class="kepala-baris kepala-laut">
+        <div class="kepala-halaman">
+            <h1>Lintasan uji Selat Sunda horizon 10 menit</h1>
+            <p>
+                <span class="kunci w-sunda">Selat Sunda</span>,
+                data lintasan_uji_sunda.csv, dijalankan 29 November 2026 23.25
+                dalam 1,50 detik.
+                            </p>
+        </div>
+        <div class="aksi">
+             <a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8M20C3R1R9S74HTF2D04A5Z/data.json" download="prediksi-01M8M20C3R1R9S74HTF2D04A5Z.json">Unduh hasil (JSON)</a>                     </div>
+    </header>
+
+            <div id="peringatan" hidden></div>
+
+    <section class="bagian" aria-labelledby="judul-ringkas">
+        <h2 id="judul-ringkas">Galat prediksi</h2>
+        <p>
+            8 lintasan, 212 jendela
+            (124 saat kapal bergerak). Tiap jendela memakai
+            6 menit terakhir sebagai konteks untuk memprediksi 10 menit ke depan sekaligus.
+            Model yang dipakai adalah
+                            MDS-DTW "Adam + 6 layers + 3 stride",
+                            FDA-BFPCA "Adam + 6 layers + 6 stride".
+                    </p>
+
+                    <div class="kisi kisi-lebar-sempit rata-atas">
+                <div class="panel">
+                    <div class="gulir">
+                        <table class="tabel">
+                            <thead>
+                            <tr>
+                                <th rowspan="2">Prediksi dari</th>
+                                <th colspan="3" class="angka">Semua jendela (km)</th>
+                                <th colspan="4" class="angka">Kapal bergerak (km)</th>
+                            </tr>
+                            <tr>
+                                <th class="angka">ADE</th><th class="angka">FDE</th><th class="angka">MDE</th>
+                                <th class="angka">ADE</th><th class="angka">FDE</th><th class="angka">MDE</th>
+                                <th class="angka">CI 95% ADE</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                                            <tr>
+                                    <th><span class="kunci w-mds_dtw">MDS-DTW</span></th>
+                                    <td class="angka">0,1567</td>
+                                    <td class="angka">0,3334</td>
+                                    <td class="angka">0,3377</td>
+                                    <td class="angka">0,2309</td>
+                                    <td class="angka">0,4968</td>
+                                    <td class="angka">0,5039</td>
+                                    <td class="angka" style="white-space: nowrap">0,2023 s.d. 0,2598</td>
+                                </tr>
+                                                            <tr>
+                                    <th><span class="kunci w-fda_bfpca">FDA-BFPCA</span></th>
+                                    <td class="angka">0,2733</td>
+                                    <td class="angka">0,5242</td>
+                                    <td class="angka">0,5296</td>
+                                    <td class="angka">0,3556</td>
+                                    <td class="angka">0,6893</td>
+                                    <td class="angka">0,6984</td>
+                                    <td class="angka" style="white-space: nowrap">0,2406 s.d. 0,5287</td>
+                                </tr>
+                                                            <tr>
+                                    <th><span class="kunci w-cv">Kecepatan tetap</span></th>
+                                    <td class="angka">0,2017</td>
+                                    <td class="angka">0,4441</td>
+                                    <td class="angka">0,4503</td>
+                                    <td class="angka">0,3162</td>
+                                    <td class="angka">0,6954</td>
+                                    <td class="angka">0,7058</td>
+                                    <td class="angka" style="white-space: nowrap">0,2573 s.d. 0,3704</td>
+                                </tr>
+                                                            <tr>
+                                    <th><span class="kunci w-diam">Diam di tempat</span></th>
+                                    <td class="angka">0,9401</td>
+                                    <td class="angka">1,7007</td>
+                                    <td class="angka">1,7023</td>
+                                    <td class="angka">1,5739</td>
+                                    <td class="angka">2,8459</td>
+                                    <td class="angka">2,8483</td>
+                                    <td class="angka" style="white-space: nowrap">1,4552 s.d. 1,6799</td>
+                                </tr>
+                                                        </tbody>
+                        </table>
+                    </div>
+                    <p class="panel-kaki">
+                        Kecepatan tetap dan diam di tempat adalah acuan sederhana tanpa model. CI 95% berasal dari bootstrap
+                        per lintasan (2.000 ulangan), seperti <code>ci_bootstrap()</code> di notebook.
+                                                                                    CI selisih ADE MDS-DTW dan kecepatan tetap saat bergerak adalah -0,1287 s.d. -0,0388 km, model lebih baik.
+                                                                                                                CI selisih ADE FDA-BFPCA dan kecepatan tetap saat bergerak adalah -0,0612 s.d. 0,1720 km, tidak berbeda nyata.
+                                                                                                                                    FDA-BFPCA lebih akurat daripada MDS-DTW pada
+                            13% dari 8 lintasan
+                            dan 35% jendela. Uji Diebold-Mariano memberi DM -2,0515 dan p 0,0794, jadi selisihnya tidak signifikan.
+                                                            CI 95% selisih ADE kapal bergerak, FDA-BFPCA dikurangi MDS-DTW,
+                                adalah 0,0073 s.d. 0,2931 km.
+                                                                        </p>
+                </div>
+                <div class="panel">
+                    <div class="kepala-baris" style="margin-bottom: 0.85rem">
+                        <h3>Galat menurut horizon</h3>
+                        <div class="sakelar" role="group" aria-label="Strata jendela">
+                            <button type="button" data-kurva-strata="semua" aria-pressed="true">Semua</button>
+                            <button type="button" data-kurva-strata="bergerak" aria-pressed="false">Bergerak</button>
+                        </div>
+                    </div>
+                    <div class="grafik"><canvas id="grafik-kurva" role="img" aria-label="Galat rata-rata tiap langkah prediksi untuk tiap model dan acuan"></canvas></div>
+                </div>
+            </div>
+            </section>
+
+            <section class="bagian" aria-labelledby="judul-haluan">
+            <h2 id="judul-haluan">Galat menurut kondisi haluan</h2>
+            <p>
+                Jendela dikelompokkan dari perubahan haluan asli sepanjang horizon, seperti <code>kategori_haluan()</code> di notebook:
+                lurus bila total perubahan arah di bawah 5°, manuver bila minimal
+                30°. Jendela dengan segmen terlalu pendek atau di antara keduanya tidak ikut.
+            </p>
+            <div class="panel">
+                <div class="gulir">
+                    <table class="tabel">
+                        <thead>
+                        <tr>
+                            <th>Kondisi</th><th class="angka">Jendela</th><th>Prediksi dari</th>
+                            <th class="angka">ADE (km)</th><th class="angka">FDE (km)</th><th class="angka">MDE (km)</th>
+                            <th class="angka">Lebih baik dari kecepatan tetap</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                                                                                    <tr>
+                                                                            <th rowspan="3">Lurus</th>
+                                        <td class="angka" rowspan="3">1</td>
+                                                                        <td><span class="kunci w-mds_dtw">MDS-DTW</span></td>
+                                    <td class="angka">0,1429</td>
+                                    <td class="angka">0,2749</td>
+                                    <td class="angka">0,2749</td>
+                                    <td class="angka">0,0%</td>
+                                </tr>
+                                                            <tr>
+                                                                        <td><span class="kunci w-fda_bfpca">FDA-BFPCA</span></td>
+                                    <td class="angka">0,2505</td>
+                                    <td class="angka">0,4872</td>
+                                    <td class="angka">0,4872</td>
+                                    <td class="angka">0,0%</td>
+                                </tr>
+                                                            <tr>
+                                                                        <td><span class="kunci w-cv">Kecepatan tetap</span></td>
+                                    <td class="angka">0,0345</td>
+                                    <td class="angka">0,0876</td>
+                                    <td class="angka">0,0876</td>
+                                    <td class="angka"></td>
+                                </tr>
+                                                                                                                <tr>
+                                                                            <th rowspan="3">Manuver</th>
+                                        <td class="angka" rowspan="3">46</td>
+                                                                        <td><span class="kunci w-mds_dtw">MDS-DTW</span></td>
+                                    <td class="angka">0,2717</td>
+                                    <td class="angka">0,5878</td>
+                                    <td class="angka">0,5985</td>
+                                    <td class="angka">65,2%</td>
+                                </tr>
+                                                            <tr>
+                                                                        <td><span class="kunci w-fda_bfpca">FDA-BFPCA</span></td>
+                                    <td class="angka">0,3922</td>
+                                    <td class="angka">0,7649</td>
+                                    <td class="angka">0,7793</td>
+                                    <td class="angka">52,2%</td>
+                                </tr>
+                                                            <tr>
+                                                                        <td><span class="kunci w-cv">Kecepatan tetap</span></td>
+                                    <td class="angka">0,4001</td>
+                                    <td class="angka">0,9232</td>
+                                    <td class="angka">0,9395</td>
+                                    <td class="angka"></td>
+                                </tr>
+                                                                            </tbody>
+                    </table>
+                </div>
+                <p class="panel-kaki">
+                    165 jendela lain berada di antara keduanya.
+                    Kolom terakhir berisi persentase jendela dengan ADE model lebih kecil daripada ADE kecepatan tetap.
+                </p>
+            </div>
+        </section>
+    
+    
+    <section class="bagian" aria-labelledby="judul-peta">
+        <h2 id="judul-peta">Peta prediksi</h2>
+        <p>
+            Abu-abu adalah titik konteks yang dilihat model, biru posisi asli sesudahnya, dan garis putus-putus berwarna
+            adalah prediksi tiap pendekatan.
+        </p>
+
+        <div class="panel" id="hasil-prediksi">
+            <div class="kendali">
+                <div class="kendali-baris">
+                    <div class="kolom" style="min-width: 16rem">
+                        <label for="pilih-lintasan">Lintasan</label>
+                        <select id="pilih-lintasan"></select>
+                    </div>
+                    <div class="kolom">
+                        <span class="label">Tampilan</span>
+                        <div class="sakelar" role="group" aria-label="Tampilan peta">
+                            <button type="button" data-mode="satu" aria-pressed="true">Satu jendela</button>
+                            <button type="button" data-mode="semua" aria-pressed="false">Semua jendela</button>
+                            <button type="button" data-mode="prakiraan" aria-pressed="false">Prakiraan ke depan</button>
+                        </div>
+                    </div>
+                    <label class="centang" style="align-self: end; padding-bottom: 0.55rem">
+                        <input type="checkbox" id="tampil-cv"> <span>Tampilkan acuan kecepatan tetap</span>
+                    </label>
+                </div>
+                <div class="geser" id="geser-jendela">
+                    <button type="button" class="tombol tombol-garis tombol-kecil" id="jendela-mundur" aria-label="Jendela sebelumnya">Sebelumnya</button>
+                    <input type="range" id="jendela" min="0" max="0" value="0" step="1" aria-label="Pilih jendela">
+                    <button type="button" class="tombol tombol-garis tombol-kecil" id="jendela-maju" aria-label="Jendela berikutnya">Berikutnya</button>
+                </div>
+                <p class="keterangan-jendela" id="keterangan-jendela" aria-live="polite">Memuat hasil prediksi...</p>
+            </div>
+
+            <div class="peta peta-tinggi" id="peta-prediksi" tabindex="0" role="application" aria-label="Peta lintasan asli dan prediksi" style="margin-top: 1rem"></div>
+
+            <div class="legenda">
+                <span class="kunci kunci-garis w-konteks">Konteks (6 menit terakhir)</span>
+                <span class="kunci kunci-garis w-asli">Posisi asli</span>
+                                    <span class="kunci kunci-putus w-mds_dtw">Prediksi MDS-DTW</span>
+                                    <span class="kunci kunci-titik w-fda_bfpca">Prediksi FDA-BFPCA</span>
+                                <span class="kunci kunci-putus w-cv">Kecepatan tetap</span>
+            </div>
+
+            <div class="gulir" style="margin-top: 1rem" id="wadah-galat-jendela" hidden>
+                <table class="tabel tabel-rapat">
+                    <thead><tr><th>Jendela ini</th><th class="angka">Galat rata-rata (m)</th><th class="angka">Galat di akhir horizon (m)</th></tr></thead>
+                    <tbody id="galat-jendela"></tbody>
+                </table>
+            </div>
+        </div>
+
+                    <div class="panel">
+                <h3>Galat sepanjang lintasan terpilih</h3>
+                <p>ADE tiap jendela menurut waktu. Klik satu titik untuk menampilkan jendela itu di peta.</p>
+                <div class="grafik"><canvas id="grafik-jendela" role="img" aria-label="ADE tiap jendela sepanjang lintasan terpilih"></canvas></div>
+            </div>
+            </section>
+
+    <section class="bagian" aria-labelledby="judul-lintasan">
+        <h2 id="judul-lintasan">Per lintasan</h2>
+        <p>Klik satu baris untuk menampilkannya di peta. Kolom klaster menunjukkan model klaster yang melayani lintasan itu.</p>
+        <div class="panel">
+            <div class="gulir">
+                <table class="tabel tabel-rapat" id="tabel-lintasan">
+                    <thead>
+                    <tr>
+                        <th>Lintasan</th><th class="angka">Titik</th><th class="angka">Jendela</th><th class="angka">Bergerak</th>
+                         <th>Klaster MDS-DTW</th>  <th>Klaster FDA-BFPCA</th>                          <th class="angka">ADE MDS-DTW</th>  <th class="angka">ADE FDA-BFPCA</th>                         <th class="angka">ADE kecepatan tetap</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <p class="panel-kaki">
+                ADE dalam km. Pengaturan yang dipakai adalah horizon 10 menit (10 langkah, prediksi langsung),
+                jendela bergeser 10 titik,
+                ambang bergerak 50 m per menit
+                (500 m per horizon), interpolasi otomatis.
+            </p>
+        </div>
+    </section>
+</main>
+
+<footer class="kaki-global">
+    <div class="kaki-global-dalam">
+        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
+        
+                                </div>
+</footer>
+
+    <script type="application/json" id="data-halaman">{"koridor":"sunda","url":"https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8M20C3R1R9S74HTF2D04A5Z/data.json","peta":{"bbox":{"lat_min":-6.333333,"lat_max":-5.75,"lon_min":105.5,"lon_max":106.083333},"garis_potong":[[105.93,-5.76],[106.05,-5.9]],"pelabuhan":[{"nama":"Merak","lon":106.005,"lat":-5.93},{"nama":"Bakauheni","lon":105.752,"lat":-5.87}],"label_darat":[{"nama":"Lampung","lon":105.62,"lat":-5.8},{"nama":"Banten","lon":106.03,"lat":-6.2}],"label_laut":[{"nama":"Selat Sunda","lon":105.74,"lat":-6.08}]},"pelaku":["mds_dtw","fda_bfpca"],"nama":{"mds_dtw":"MDS-DTW","fda_bfpca":"FDA-BFPCA","cv":"Kecepatan tetap","diam":"Diam di tempat"}}</script>
+<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/chartjs/chart.umd.min.js?v=1794828061" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
+<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
+<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795930276" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/formulir.js?v=1794846450" defer></script>
+    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/prediksi-tampil.js?v=1795886469" defer></script>
+</body>
+</html>
