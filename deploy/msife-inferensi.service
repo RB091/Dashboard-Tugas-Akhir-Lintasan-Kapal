@@ -1,0 +1,31 @@
+# Layanan systemd untuk API jembatan Python (FastAPI + PyTorch).
+#
+# Pasang:
+#   sudo cp deploy/msife-inferensi.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now msife-inferensi
+#   systemctl status msife-inferensi        # periksa
+#   journalctl -u msife-inferensi -f        # lihat log
+#
+# Token dan folder data dibaca dari /var/www/dashboard-lintasan/python-service/.env
+
+[Unit]
+Description=Layanan inferensi MSIFE untuk dashboard lintasan kapal
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/dashboard-lintasan/python-service
+ExecStart=/var/www/dashboard-lintasan/python-service/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8001 --workers 1
+Restart=on-failure
+RestartSec=3
+
+# Pengerasan: layanan hanya perlu membaca folder project.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

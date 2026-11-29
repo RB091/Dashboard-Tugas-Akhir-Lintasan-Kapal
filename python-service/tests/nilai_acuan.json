@@ -1,0 +1,50 @@
+{
+ "sunda": {
+  "lintasan": {
+   "n_lintasan": 6,
+   "n_jendela": 33,
+   "n_bergerak": 33,
+   "ADE_km": {
+    "mds_dtw": 0.121367,
+    "fda_bfpca": 0.126864,
+    "cv": 0.205171,
+    "diam": 1.907475
+   }
+  },
+  "mentah": {
+   "n_lintasan": 3,
+   "n_jendela": 14,
+   "n_bergerak": 14,
+   "ADE_km": {
+    "mds_dtw": 0.270653,
+    "fda_bfpca": 0.324545,
+    "cv": 0.237097,
+    "diam": 1.836381
+   }
+  }
+ },
+ "madura": {
+  "lintasan": {
+   "n_lintasan": 6,
+   "n_jendela": 29,
+   "n_bergerak": 16,
+   "ADE_km": {
+    "mds_dtw": 0.056734,
+    "fda_bfpca": 0.045207,
+    "cv": 0.069651,
+    "diam": 0.772868
+   }
+  },
+  "mentah": {
+   "n_lintasan": 3,
+   "n_jendela": 16,
+   "n_bergerak": 16,
+   "ADE_km": {
+    "mds_dtw": 0.420501,
+    "fda_bfpca": 0.118259,
+    "cv": 0.10706,
+    "diam": 1.373588
+   }
+  }
+ }
+}
