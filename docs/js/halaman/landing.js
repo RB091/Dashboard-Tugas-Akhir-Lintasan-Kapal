@@ -1,6 +1,6 @@
 /*
- * Beranda bertema laut: kartu perbandingan dengan peta lintasan uji riil dan proyeksi MSIFE
- * (koridor dan horizon bisa diatur), kotak ADE kedua pendekatan, kurva mini ADE menurut horizon,
+ * Beranda bertema laut: kartu perbandingan dengan peta lintasan uji riil dan proyeksi MSIFE di atas
+ * peta dasar Esri (koridor dan horizon bisa diatur), kotak ADE kedua pendekatan, kurva mini ADE menurut horizon,
  * navbar kaca yang berubah terang setelah hero, serta alur riset (scrollytelling) yang berganti
  * adegan mengikuti gulir atau klik tahap.
  */
@@ -13,6 +13,15 @@
   const kunciH = (h) => String(Number(h));
   const NS = 'http://www.w3.org/2000/svg';
 
+  // Peta dasar kartu utama: Esri World Dark Gray Base (geografi aktual, tanpa label ramai). Esri Ocean
+  // tidak dipakai karena di Selat Sunda dan Selat Madura datanya hanya sampai zoom 10, sedangkan peta
+  // ini berada di sekitar zoom 12 ("Map data not yet available"). Warna navy berasal dari filter CSS
+  // .peta-dasar-esri di laut.css, jadi bentuk dan posisi garis pantai tidak berubah.
+  const PETA_DASAR = {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    atribusi: 'Powered by <a href="https://www.esri.com/" rel="noopener">Esri</a> | Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community',
+    zoomAsli: 16,
+  };
   // Warna peta gelap di kartu utama (sama dengan swatch legenda di Blade).
   const PETA = {
     laut: '#0e2440', darat: '#17345a', tepi: '#2a4e78',
@@ -111,15 +120,36 @@
       keyboard: false, touchZoom: false, attributionControl: true, zoomSnap: 0.1, inertia: false, preferCanvas: false,
     });
     peta.attributionControl.setPrefix(false);
+
+    // Peta dasar daring. Tile hanya dimuat untuk area yang terlihat; tidak ada tile tambahan saat animasi
+    // zoom (updateWhenZooming: false) dan penyangga tile di luar layar dibuat minimum (keepBuffer: 1).
+    const petaDasar = L.tileLayer(PETA_DASAR.url, {
+      attribution: PETA_DASAR.atribusi, maxNativeZoom: PETA_DASAR.zoomAsli, maxZoom: 18,
+      className: 'peta-dasar-esri', updateWhenZooming: false, keepBuffer: 1,
+    }).addTo(peta);
+
+    // Cadangan luring: garis pantai Natural Earth (public/geo) bila tile Esri gagal dimuat atau perangkat
+    // sedang luring. Overlay lintasan berupa vektor, jadi tetap tampil selama atau tanpa peta dasar.
     const dasar = (document.querySelector('meta[name="dasar-aset"]') || {}).content || '';
     const darat = L.geoJSON(null, {
       interactive: false, attribution: 'Garis pantai Natural Earth',
       style: { fillColor: PETA.darat, fillOpacity: 1, color: PETA.tepi, weight: 1 },
-    }).addTo(peta);
-    Object.keys(data.koridor).forEach((k) => {
-      fetch(dasar + '/geo/darat_' + k + '.geojson').then((r) => (r.ok ? r.json() : null))
-        .then((g) => { if (g) { darat.addData(g); darat.bringToBack(); } }).catch(() => {});
     });
+    let tileMuat = 0, tileGagal = 0, cadanganAktif = false;
+    function aktifkanCadangan() {
+      if (cadanganAktif) return;
+      cadanganAktif = true;
+      wadah.dataset.petaDasar = 'cadangan';
+      darat.addTo(peta);
+      Object.keys(data.koridor).forEach((k) => {
+        fetch(dasar + '/geo/darat_' + k + '.geojson').then((r) => (r.ok ? r.json() : null))
+          .then((g) => { if (g) { darat.addData(g); darat.bringToBack(); } }).catch(() => {});
+      });
+    }
+    petaDasar.on('tileload', () => { tileMuat++; });
+    petaDasar.on('tileerror', () => { tileGagal++; if (!tileMuat && tileGagal >= 2) aktifkanCadangan(); });
+    if (navigator.onLine === false) aktifkanCadangan();
+    setTimeout(() => { if (!tileMuat) aktifkanCadangan(); }, 8000);
 
     const lapisKoridor = L.layerGroup().addTo(peta);
     const lapisProyeksi = L.layerGroup().addTo(peta);
