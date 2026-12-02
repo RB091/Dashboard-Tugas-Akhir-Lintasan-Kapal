@@ -1,7 +1,6 @@
 # Dashboard Lintasan Kapal
 
-Dashboard web untuk penelitian prediksi lintasan kapal di Selat Sunda dan Selat Madura
-(kerangka IDCMSA-MSIFE, data AIS Agustus 2026). Isinya:
+Dashboard web untuk penelitian prediksi lintasan kapal di Selat Sunda dan Selat Madura menggunakan kerangka kerja IDCMSA-MSIFE yang dikembangkan oleh Li et al. (2026) dengan doi sebagai berikut https://doi.org/10.1016/j.ocecoaman.2026.108160. Dalam penelitian ini, bagian trajectory embedding dengan Multidimensional Scaling - Dynamic Time Warping dalam kerangka kerja tersebut dibandingkan dengan jika trajectory embedding digantikan dengan Functional Data Analysis - Bivariate Principal Component Analysis. Isi pada Dashboard terdiri dari:
 
 - **Beranda** (`/`): peta hero dengan lintasan uji riil dan proyeksi MSIFE per horizon, alur riset (scrollytelling), dan indeks navigasi.
 - **Ringkasan** (`/ringkasan`): KPI uji berpasangan 10 menit per koridor (atau berdampingan), galat menurut horizon, detail uji statistik.
@@ -25,14 +24,9 @@ Model MSIFE kini memprediksi **seluruh horizon sekaligus** (lapisan FC mengeluar
 posisi terakhir + delta.cumsum), dari data berinterval 60 detik. Satu berkas `.pt` = satu horizon; dua pendekatan
 hanya bisa dibandingkan bila horizonnya sama (pembanding utama: 10 menit).
 
-## Cara kerja
+## Alur Kerja Website Dashboard
 
-```
-Browser  -->  Laravel (PHP)  --HTTP + token-->  FastAPI (Python, PyTorch CPU)
-                   |                                   |
-                   +-------- storage/app/private ------+
-                     model/*.pt   masukan/*.csv   hasil/*.json
-```
+<img width="944" height="682" alt="image" src="https://github.com/user-attachments/assets/2660eff7-8ea9-4680-a9ee-4a284bf1ea47" />
 
 Laravel mengurus halaman, akun pengelola, unggahan, dan riwayat prediksi. Model PyTorch dijalankan oleh layanan
 kecil di `python-service/`. Laravel tidak mengirim isi berkas ke layanan itu, hanya **path relatif**; kedua proses
