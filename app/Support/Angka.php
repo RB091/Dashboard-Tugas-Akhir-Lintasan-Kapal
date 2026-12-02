@@ -75,12 +75,12 @@ class Angka
     /** Derajat desimal -> 05°45' LS / 105°30' BT, seperti label peta di notebook. */
     public static function lintang(float $derajat): string
     {
-        return self::dms($derajat, 2).' '.($derajat < 0 ? 'LS' : 'LU');
+        return self::dms($derajat, 2).' '.($derajat < 0 ? 'Lintang Selatan' : 'Lintang Utara');
     }
 
     public static function bujur(float $derajat): string
     {
-        return self::dms($derajat, 3).' '.($derajat < 0 ? 'BB' : 'BT');
+        return self::dms($derajat, 3).' '.($derajat < 0 ? 'Bujur Barat' : 'Bujur Timur');
     }
 
     private static function dms(float $derajat, int $lebar): string

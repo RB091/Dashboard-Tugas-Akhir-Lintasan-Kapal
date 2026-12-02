@@ -1,0 +1,70 @@
+/*
+ * Panel Risiko Tabrakan: peta pasangan kapal (Leaflet), penanda kapal bergaya simbol Automatic Identification
+ * System, informasi titik pendekatan terdekat, dan grafik jarak antarkapal. Memakai token design system di app.css.
+ */
+
+.risiko-ringkas { margin-top: 2rem; }
+.risiko-ringkas .kpi-label { display: block; }   /* ikon keterangan tetap menempel di akhir label yang membungkus */
+.risiko-utama { margin-top: 2rem; }
+.risiko-utama > .panel + .panel { margin-top: 0; }   /* panel bento sejajar di atas */
+
+/* peta menjadi elemen utama panel kiri */
+.peta-risiko { height: 34rem; }
+.risiko-peta-kosong { padding: 4rem 1.5rem; text-align: center; color: var(--tinta-redup); border: 1px dashed var(--garis-kuat); border-radius: var(--sudut-kartu); background: var(--permukaan); }
+
+/* penanda kapal: panah haluan berwarna identitas kapal dengan tepi putih, label di sampingnya */
+.penanda-kapal-ais { background: none; border: 0; }
+.penanda-kapal-ais-isi { position: relative; display: block; width: 26px; height: 26px; }
+.penanda-kapal-ais-isi svg { display: block; fill: var(--k); stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 1px 1px rgba(11, 37, 69, 0.35)); transition: transform 120ms linear; }
+.penanda-kapal-ais-isi b {
+  position: absolute; left: 30px; top: 3px; white-space: nowrap; pointer-events: none;
+  font: var(--weight-semibold) 0.8125rem/1.2 var(--font-body); color: var(--tinta);
+  background: rgba(255, 255, 255, 0.92); border: 1px solid var(--garis-kuat); border-radius: 6px; padding: 0.05rem 0.35rem;
+}
+
+/* legenda di bawah peta dan grafik: nama pendekatan lengkap boleh membungkus */
+.risiko-legenda { margin-top: 0.9rem; }
+.risiko-utama .legenda .kunci { white-space: normal; align-items: flex-start; min-width: 0; }
+.risiko-utama .legenda .kunci::before { margin-top: 0.45em; }
+.risiko-utama .legenda .kunci-garis::before, .risiko-utama .legenda .kunci-putus::before, .risiko-utama .legenda .kunci-titik::before { margin-top: 0.7em; }
+.kunci-kapal { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.kunci-kapal svg { fill: var(--k); flex: none; }
+.kunci-tipis::before { border-top-width: 2px; opacity: 0.55; }
+.kunci-cincin::before { background: none; border: 2px solid var(--w); width: 0.65rem; height: 0.65rem; }
+
+/* panel informasi bergaya daftar samping: label kiri dan nilai kanan; nilai panjang (.lebar) turun ke bawah label */
+.risiko-info .fakta { grid-template-columns: minmax(0, 1fr) auto; }
+.risiko-info .fakta dt { line-height: 1.35; font-size: 0.9375rem; }
+.risiko-info .fakta dd { font-weight: var(--weight-semibold); color: var(--tinta); white-space: nowrap; }
+.risiko-info .fakta dt.lebar { grid-column: 1 / -1; border-bottom: 0; padding-bottom: 0.1rem; }
+.risiko-info .fakta dd.lebar { grid-column: 1 / -1; text-align: left; white-space: normal; padding-top: 0; }
+.risiko-subjudul { margin-top: 1.5rem; }
+.status-risiko { padding-top: 1rem; border-top: 1px solid var(--garis); }
+.status-label { font-weight: var(--weight-semibold); }
+
+/* grafik jarak: kursor waktu dapat digeser dengan penunjuk */
+.grafik-jarak { cursor: ew-resize; touch-action: pan-y; }
+.risiko-baca { margin-top: 0.35rem; min-height: 1.5em; display: flex; flex-wrap: wrap; gap: 0.15rem 1.25rem; font-size: var(--text-caption); color: var(--tinta-redup); font-variant-numeric: tabular-nums; }
+.risiko-baca-waktu { font-weight: var(--weight-semibold); color: var(--tinta); }
+
+/* tabel dengan nama pendekatan lengkap di kepala kolom: boleh membungkus agar tidak melebar */
+.tabel-metode thead th { white-space: normal; vertical-align: bottom; }
+.tabel-metode thead th.angka { min-width: 8.5rem; text-align: right; }
+.tabel-metode thead .kunci { white-space: normal; align-items: flex-start; text-align: left; }
+.tabel-metode thead .kunci::before { margin-top: 0.3em; }
+.tabel-metode tbody th { min-width: 10rem; }
+
+/* tombol pendekatan berlabel panjang di bilah filter */
+.saring-baris .sakelar-bungkus { max-width: 46rem; }
+.saring-baris .sakelar-bungkus .kunci { white-space: normal; align-items: flex-start; }
+.saring-baris .sakelar-bungkus .kunci::before { margin-top: 0.3em; }
+
+@media (max-width: 980px) {
+  .peta-risiko { height: 26rem; }
+  .saring-baris .sakelar-bungkus { max-width: 100%; }
+}
+@media (max-width: 640px) {
+  .peta-risiko { height: 22rem; }
+  .saring-baris { align-items: flex-start; }
+  .saring-baris .label-kecil { width: 100%; }
+}

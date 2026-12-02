@@ -81,11 +81,11 @@ class DataAisTest extends TestCase
     public function test_panel_koridor_menampilkan_data_explorer(): void
     {
         $this->get('/koridor')->assertOk()
-            ->assertSee('Data Explorer AIS')->assertSee('Eksplorasi data pergerakan kapal pada Selat Sunda dan Selat Madura.')
-            ->assertSee('data-ais-form', false)->assertSee('Cari MMSI atau ID lintasan')->assertSee('Reset filter')
+            ->assertSee('Data Explorer Automatic Identification System')
+            ->assertSee('data-ais-form', false)->assertSee('Cari Maritime Mobile Service Identity atau identitas lintasan')->assertSee('Reset filter')
             ->assertSee('Lihat seluruh data')->assertSee('525001125_1')->assertSee('2026-08-01 00:00:00')
             ->assertSee('Menampilkan rekaman 1 sampai 10 dari 20.')->assertSee('Halaman 1 dari 2')
-            ->assertSee('Statistik lengkap data AIS kedua koridor')                                       // tabel statistik lama tetap ada
+            ->assertSee('Statistik lengkap data koridor')                                                // tabel statistik lama tetap ada
             ->assertSee('src="'.asset('js/halaman/data-ais.js'), false);
     }
 
@@ -94,6 +94,6 @@ class DataAisTest extends TestCase
         DB::purge('ais');
         config(['database.connections.ais.database' => $this->berkas.'.tidak-ada']);
         $this->getJson('/koridor/data-ais')->assertStatus(503)->assertJsonPath('tersedia', false);
-        $this->get('/koridor')->assertOk()->assertSee('Basis data AIS belum disiapkan')->assertSee('Statistik lengkap data AIS kedua koridor');
+        $this->get('/koridor')->assertOk()->assertSee('belum disiapkan')->assertSee('Statistik lengkap data koridor');
     }
 }

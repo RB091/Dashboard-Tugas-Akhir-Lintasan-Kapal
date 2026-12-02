@@ -41,22 +41,28 @@ return [
         'maks_data_kb' => (int) env('MSIFE_MAKS_DATA_KB', 51200),
     ],
 
+    // Warna kategori divalidasi untuk pembaca buta warna (skrip validasi palet, permukaan putih).
     'koridor' => [
-        'sunda' => ['nama' => 'Selat Sunda', 'warna' => '#1f4e79'],
-        'madura' => ['nama' => 'Selat Madura', 'warna' => '#d9822b'],
+        'sunda' => ['nama' => 'Selat Sunda', 'warna' => '#6a4ce2'],
+        'madura' => ['nama' => 'Selat Madura', 'warna' => '#e0702e'],
     ],
 
+    // 'nama' adalah nama lengkap yang tampil di antarmuka (istilah ilmiah tidak disingkat).
+    // 'singkatan' hanya untuk identifikasi teknis, ditulis di dalam kurung setelah nama lengkap.
+    // Sumber kepanjangan: Proposal Tugas Akhir subbab 1.5 dan 2.9, BAB 4 subbab 4.3.
     'metode' => [
         'mds_dtw' => [
-            'nama' => 'MDS-DTW',
-            'uraian' => 'Jarak DTW antarlintasan, lalu MDS klasik dua dimensi',
-            'warna' => '#c0392b',
+            'nama' => 'Multidimensional Scaling berbasis Dynamic Time Warping',
+            'singkatan' => 'MDS-DTW',
+            'uraian' => 'Jarak Dynamic Time Warping antarlintasan, lalu Multidimensional Scaling klasik dua dimensi',
+            'warna' => '#1f6fc5',
             'kolom_klaster' => 'cluster_mds',
         ],
         'fda_bfpca' => [
-            'nama' => 'FDA-BFPCA',
-            'uraian' => 'Pemulusan B-spline, lalu bivariate functional PCA',
-            'warna' => '#1b7f6e',
+            'nama' => 'Functional Data Analysis dengan Bivariate Functional Principal Component Analysis',
+            'singkatan' => 'FDA-BFPCA',
+            'uraian' => 'Pemulusan B-spline, lalu Bivariate Functional Principal Component Analysis',
+            'warna' => '#0f9b8e',
             'kolom_klaster' => 'cluster_fda',
         ],
     ],

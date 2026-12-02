@@ -28,7 +28,7 @@ class HeaderKeamanan
                 "default-src 'self'",
                 "script-src 'self'",
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-                "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://server.arcgisonline.com",
+                "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com",
                 "font-src 'self' https://fonts.gstatic.com",
                 "connect-src 'self'",
                 "object-src 'none'",

@@ -1,9 +1,9 @@
 /*
- * Peta Leaflet bergaya lembar peta laut.
+ * Peta Leaflet geografis untuk semua panel.
  *
- * Peta dasar bawaan digambar dari garis pantai Natural Earth 10m (public/geo), sumber
- * yang sama dengan gambar di notebook, sehingga peta tetap tampil tanpa internet.
- * Lapisan daring (Esri Ocean, OpenStreetMap) bisa dipilih lewat kendali lapisan.
+ * Peta dasar bawaan adalah Esri World Ocean Base (geografi dan batimetri asli), dengan pilihan
+ * OpenStreetMap. Garis pantai Natural Earth 10m (public/geo) tetap tersedia sebagai cadangan luring.
+ * Atribusi penyedia ubin selalu tampil sesuai ketentuan lisensinya.
  */
 (function () {
   'use strict';
@@ -12,19 +12,21 @@
   const L = window.L;
   const W = D.W;
 
+  const NAMA_ESRI = 'Esri World Ocean Base';
   const LAPIS_DARING = {
-    'Esri Ocean (daring)': {
+    [NAMA_ESRI]: {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',
-      opsi: { maxNativeZoom: 13, maxZoom: 18, attribution: 'Tiles &copy; Esri, GEBCO, NOAA, National Geographic, Garmin, HERE' },
+      // ubin asli Esri di perairan Indonesia hanya tersedia sampai zoom 10; di atasnya ubin zoom 10 diperbesar
+      opsi: { maxNativeZoom: 10, maxZoom: 18, attribution: 'Tiles &copy; Esri, GEBCO, NOAA, National Geographic, Garmin, HERE, Geonames.org' },
     },
-    'OpenStreetMap (daring)': {
+    OpenStreetMap: {
       url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      opsi: { maxZoom: 19, attribution: '&copy; kontributor OpenStreetMap' },
+      opsi: { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">kontributor OpenStreetMap</a>' },
     },
   };
 
-  const NAMA_LURING = 'Peta laut luring';
-  const KUNCI_PILIHAN = 'dasbor-peta-dasar';
+  const NAMA_LURING = 'Garis pantai Natural Earth (luring)';
+  const KUNCI_PILIHAN = 'dasbor-peta-dasar-v2';
   function bacaPilihan() { try { return window.localStorage.getItem(KUNCI_PILIHAN); } catch (galat) { return null; } }
   function simpanPilihan(nama) { try { window.localStorage.setItem(KUNCI_PILIHAN, nama); } catch (galat) { /* mode privat */ } }
 
@@ -125,24 +127,48 @@
     if (interaktif) {
       L.control.zoom({ position: 'bottomright', zoomInTitle: 'Perbesar', zoomOutTitle: 'Perkecil' }).addTo(peta);
       L.control.scale({ imperial: false, maxWidth: 140, position: 'bottomright' }).addTo(peta);
-      const dasar = { [NAMA_LURING]: luring };
+      const dasar = {};
       Object.entries(LAPIS_DARING).forEach(([nama, l]) => { dasar[nama] = L.tileLayer(l.url, l.opsi); });
+      // Bawaan: Esri sampai zoom 11 (ubin asli hanya sampai zoom 10), lalu OpenStreetMap agar tetap tajam saat diperbesar.
+      dasar[NAMA_ESRI] = L.layerGroup([
+        L.tileLayer(LAPIS_DARING[NAMA_ESRI].url, Object.assign({}, LAPIS_DARING[NAMA_ESRI].opsi, { maxZoom: 11 })),
+        L.tileLayer(LAPIS_DARING.OpenStreetMap.url, Object.assign({}, LAPIS_DARING.OpenStreetMap.opsi, { minZoom: 12 })),
+      ]);
+      dasar[NAMA_LURING] = luring;
       const kendali = L.control.layers(dasar, {}, { collapsed: true }).addTo(peta);
 
-      // Pilihan peta dasar diingat di browser ini, jadi cukup dipilih sekali untuk semua peta.
+      // Bawaan: peta geografis Esri. Pilihan lain diingat di browser ini untuk semua peta.
       const tersimpan = bacaPilihan();
-      if (tersimpan && tersimpan !== NAMA_LURING && dasar[tersimpan]) {
+      const pilihan = tersimpan && dasar[tersimpan] ? tersimpan : NAMA_ESRI;
+      if (pilihan !== NAMA_LURING) {
         peta.removeLayer(luring);
-        dasar[tersimpan].addTo(peta);
+        dasar[pilihan].addTo(peta);
       }
       peta.on('baselayerchange', (e) => simpanPilihan(e.name));
+      if (o.koordinat !== false) koordinat(peta);
       return { peta, anotasi, luring, batas, kendali };
     }
     return { peta, anotasi, luring, batas, kendali: null };
   }
 
+  /** Pembacaan koordinat kursor (lintang dan bujur, derajat dan menit) di pojok kiri bawah peta. */
+  function koordinat(peta) {
+    const Kendali = L.Control.extend({
+      options: { position: 'bottomleft' },
+      onAdd() {
+        const el = L.DomUtil.create('div', 'koordinat-peta');
+        el.setAttribute('aria-live', 'off');
+        el.textContent = 'Arahkan kursor ke peta untuk melihat koordinat';
+        peta.on('mousemove', (e) => { el.textContent = D.lintangLengkap(e.latlng.lat, 2) + ', ' + D.bujurLengkap(e.latlng.lng, 2); });
+        peta.on('mouseout', () => { el.textContent = 'Arahkan kursor ke peta untuk melihat koordinat'; });
+        return el;
+      },
+    });
+    return new Kendali().addTo(peta);
+  }
+
   /** [[lon, lat], ...] -> [[lat, lon], ...] untuk Leaflet. */
   const keLatLng = (titik) => (titik || []).filter((p) => p && p[0] !== null && p[1] !== null).map((p) => [p[1], p[0]]);
 
-  D.peta = { buat, label, keLatLng };
+  D.peta = { buat, label, keLatLng, koordinat };
 })();

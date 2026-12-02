@@ -78,7 +78,7 @@
           y: D.sumbu('Galat rata-rata (km)', { desimal: 2 }),
         },
         plugins: {
-          legend: { labels: { usePointStyle: true } },
+          legend: { display: false },   // legenda HTML di bawah grafik agar nama metode lengkap bisa membungkus
           tooltip: {
             callbacks: {
               title: (b) => 'Menit ke-' + b[0].label,
@@ -189,11 +189,11 @@
           segarkan(true);
         },
         scales: {
-          x: { title: { display: true, text: 'Waktu titik awal prediksi (UTC)' }, ticks: { maxTicksLimit: 10 }, grid: { display: false } },
-          y: D.sumbu('ADE jendela (km)', { desimal: 2 }),
+          x: { title: { display: true, text: 'Waktu titik awal prediksi (Coordinated Universal Time)' }, ticks: { maxTicksLimit: 10 }, grid: { display: false } },
+          y: D.sumbu('Average Displacement Error jendela (km)', { desimal: 2 }),
         },
         plugins: {
-          legend: { labels: { usePointStyle: true } },
+          legend: { display: false },   // legenda HTML di bawah grafik agar nama metode lengkap bisa membungkus
           tooltip: { callbacks: { label: (b) => b.dataset.label + ': ' + D.fmt(b.parsed.y, 4) + ' km' } },
         },
       },
@@ -223,14 +223,14 @@
     L.polyline(D.peta.keLatLng(l.jalur), { color: W.konteks, weight: 1.2, opacity: 0.45, interactive: false }).addTo(lapis);
 
     garis(j.konteks, 'konteks', { weight: 4 }).addTo(lapis);
-    titikTitik(j.konteks, 'konteks', (i) => 'Konteks, ' + keMenit((j.konteks.length - 1 - i) * langkah) + ' sebelum prediksi', 3.5)
+    titikTitik(j.konteks, 'konteks', (i) => 'Riwayat, ' + keMenit((j.konteks.length - 1 - i) * langkah) + ' sebelum prediksi', 3.5)
       .forEach((m) => m.addTo(lapis));
     batas.push(...D.peta.keLatLng(j.konteks));
     const asal = j.konteks[j.konteks.length - 1];
 
     if (j.asli) {
       garis([asal].concat(j.asli), 'asli').addTo(lapis);
-      titikTitik(j.asli, 'asli', (i) => 'Posisi asli, menit ke-' + angkaMenit((i + 1) * langkah)).forEach((m) => m.addTo(lapis));
+      titikTitik(j.asli, 'asli', (i) => 'Posisi aktual, menit ke-' + angkaMenit((i + 1) * langkah)).forEach((m) => m.addTo(lapis));
       batas.push(...D.peta.keLatLng(j.asli));
     }
     const digambar = PELAKU.slice();
@@ -288,7 +288,7 @@
     if (keadaan.mode === 'satu' && n) {
       const j = l.jendela[keadaan.jendela];
       batas = gambarJendela(l, j, false);
-      keterangan = 'Jendela ' + D.fmt(keadaan.jendela + 1) + ' dari ' + D.fmt(n) + '. Prediksi dimulai ' + j.waktu.replace('T', ' ').replace('Z', ' UTC')
+      keterangan = 'Jendela ' + D.fmt(keadaan.jendela + 1) + ' dari ' + D.fmt(n) + '. Prediksi dimulai ' + j.waktu.replace('T', ' ').replace('Z', ' Coordinated Universal Time')
         + '. Kapal berpindah ' + D.fmt(j.pindah_m) + ' m dalam ' + keMenit(hasil.kerangka.horizon_s) + ' (' + (j.bergerak ? 'bergerak' : 'diam')
         + ', ambang ' + D.fmt(hasil.kerangka.ambang_gerak_m) + ' m).';
       PELAKU.concat(['cv', 'diam']).forEach((p) => {
@@ -305,10 +305,10 @@
     } else if (keadaan.mode === 'prakiraan' && l.prakiraan) {
       batas = gambarJendela(l, l.prakiraan, true);
       keterangan = 'Prakiraan ' + keMenit(hasil.kerangka.horizon_s) + ' setelah titik terakhir lintasan ('
-        + l.prakiraan.waktu.replace('T', ' ').replace('Z', ' UTC') + '). Belum ada posisi asli untuk pembanding.';
+        + l.prakiraan.waktu.replace('T', ' ').replace('Z', ' Coordinated Universal Time') + '). Belum ada posisi aktual untuk pembanding.';
     } else {
       batas = gambarSemua(l);
-      keterangan = D.fmt(n) + ' jendela digambar sekaligus: garis biru lintasan asli, garis berwarna prediksi '
+      keterangan = D.fmt(n) + ' jendela digambar sekaligus. Garis navy adalah lintasan aktual dan garis berwarna adalah prediksi '
         + keMenit(hasil.kerangka.horizon_s) + ' dari tiap titik awal.';
     }
     const k = PELAKU.map((p) => { const c = (l.klaster || {})[p]; return c ? nama(p) + ' klaster ' + c.id : null; }).filter(Boolean).join(', ');

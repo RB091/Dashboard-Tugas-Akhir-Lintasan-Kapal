@@ -2,8 +2,13 @@
 
 @section('judul', 'Data notebook')
 
+@push('gaya-akhir')
+    <link rel="stylesheet" href="@aset('css/halaman/prediksi.css')">
+@endpush
+
 @section('isi')
-    <header class="kepala-halaman">
+    <header class="kepala-halaman kepala-panel">
+        <p class="kicker">Pengelola</p>
         <h1>Data notebook</h1>
         <p>
             Halaman Ringkasan, Koridor, dan Perbandingan membaca satu berkas JSON. Bila notebook dijalankan ulang,
@@ -43,7 +48,7 @@
                         @foreach ($tersedia as $t) <td>{{ $t['uji_dm'] ? $t['uji_dm'].' horizon' : 'belum tersedia' }}</td> @endforeach
                     </tr>
                     <tr>
-                        <th>PERMANOVA dan PERMDISP data uji</th>
+                        <th>Permutational Multivariate Analysis of Variance dan of Dispersion pada data uji</th>
                         @foreach ($tersedia as $t) <td>{{ $t['uji_permanova'] ? 'ada' : 'belum tersedia' }}</td> @endforeach
                     </tr>
                     <tr>
@@ -58,8 +63,8 @@
                 </table>
             </div>
             <p class="panel-kaki">
-                Bagian ini dihitung oleh sel ekspor dalam satu sesi (semua horizon, uji berpasangan, CPA), jadi baru lengkap
-                setelah sel ekspor dijalankan. Data lama berinterval 10 detik tidak cocok dengan struktur ini.
+                Bagian ini dihitung oleh sel ekspor dalam satu sesi, meliputi semua horizon, uji berpasangan, dan Closest Point of Approach.
+                Karena itu bagian ini baru lengkap setelah sel ekspor dijalankan. Data lama berinterval 10 detik tidak cocok dengan struktur ini.
             </p>
             <div class="aksi" style="margin-top: 1rem">
                 <a href="{{ route('data.unduh') }}">Unduh data yang sedang dipakai (JSON)</a>
@@ -81,7 +86,7 @@
                 <ol style="margin: 0.6rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.5rem">
                     <li>Buka <code>notebook/ekspor_dashboard.py</code> di folder project, salin isinya ke sel baru di akhir notebook.</li>
                     <li>
-                        Jalankan dulu sel definisi fungsi (Konfigurasi sampai Analisis Lanjutan, fungsi Perbandingan, dan fungsi CPA),
+                        Jalankan dulu sel definisi fungsi (Konfigurasi sampai Analisis Lanjutan, fungsi Perbandingan, dan fungsi Closest Point of Approach),
                         lalu sel ekspor. Sel itu memuat model <code>.pt</code> hasil <code>simpan_hasil()</code> dan data parquet 60 detik,
                         lalu menghitung ulang semua horizon. Atur <code>SUMBER</code>, <code>DIR_MODELLING</code>, dan
                         <code>FOLDER_EKSPOR</code> di awal sel bila lokasinya berbeda.
@@ -89,7 +94,7 @@
                     <li>Unggah <code>hasil_notebook.json</code> di formulir sebelah.</li>
                     <li>Berkas <code>lintasan_uji_*.csv</code> di folder yang sama bisa langsung dipakai di halaman Prediksi baru.</li>
                 </ol>
-                <p class="panel-kaki">Isi berkas boleh sebagian. Bagian yang ada menimpa bawaan; bagian lain tetap memakai bawaan.</p>
+                <p class="panel-kaki">Isi berkas boleh sebagian. Bagian yang ada menimpa bawaan, sedangkan bagian lain tetap memakai bawaan.</p>
             </div>
             <div class="panel">
                 <h3>Unggah hasil ekspor</h3>

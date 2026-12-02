@@ -23,11 +23,17 @@
     $pengaruh = data_get($prediksi->ringkas, 'pengaruh');
     $rentang = fn ($ci) => is_array($ci) && count($ci) === 2 ? Angka::desimal($ci[0], 4).' s.d. '.Angka::desimal($ci[1], 4) : Angka::KOSONG;
     $adaEvaluasi = $prediksi->jumlah_jendela > 0;
+    $gayaKunci = ['mds_dtw' => 'kunci-putus', 'fda_bfpca' => 'kunci-titik', 'cv' => 'kunci-putus', 'diam' => 'kunci-titik'];
 @endphp
 
+@push('gaya-akhir')
+    <link rel="stylesheet" href="@aset('css/halaman/prediksi.css')">
+@endpush
+
 @section('isi')
-    <header class="kepala-baris kepala-laut">
+    <header class="kepala-baris kepala-panel">
         <div class="kepala-halaman">
+            <p class="kicker">Hasil prediksi</p>
             <h1>{{ $prediksi->judul }}</h1>
             <p>
                 <span class="kunci w-{{ $prediksi->koridor }}">{{ $prediksi->namaKoridor() }}</span>,
@@ -61,7 +67,7 @@
             @angka($prediksi->jumlah_lintasan) lintasan, @angka($prediksi->jumlah_jendela) jendela
             (@angka(data_get($prediksi->ringkas, 'n_bergerak')) saat kapal bergerak). Tiap jendela memakai
             {{ $konteks }} menit terakhir sebagai konteks untuk memprediksi {{ $horizon }} menit ke depan sekaligus.
-            Model yang dipakai adalah
+            Model Multi-Source Information Fusion Enhanced Network (MSIFE) yang dipakai adalah
             @foreach ($prediksi->model as $m)
                 {{ $namaPelaku[$m['kunci']] ?? $m['kunci'] }} "{{ $m['nama'] }}"{{ $loop->last ? '.' : ',' }}
             @endforeach
@@ -71,7 +77,7 @@
             <div class="kisi kisi-lebar-sempit rata-atas">
                 <div class="panel">
                     <div class="gulir">
-                        <table class="tabel">
+                        <table class="tabel tabel-bungkus">
                             <thead>
                             <tr>
                                 <th rowspan="2">Prediksi dari</th>
@@ -79,15 +85,15 @@
                                 <th colspan="4" class="angka">Kapal bergerak (km)</th>
                             </tr>
                             <tr>
-                                <th class="angka">ADE</th><th class="angka">FDE</th><th class="angka">MDE</th>
-                                <th class="angka">ADE</th><th class="angka">FDE</th><th class="angka">MDE</th>
-                                <th class="angka">CI 95% ADE</th>
+                                <th class="angka">Average Displacement Error</th><th class="angka">Final Displacement Error</th><th class="angka">Maximum Displacement Error</th>
+                                <th class="angka">Average Displacement Error</th><th class="angka">Final Displacement Error</th><th class="angka">Maximum Displacement Error</th>
+                                <th class="angka">Selang kepercayaan 95% Average Displacement Error</th>
                             </tr>
                             </thead>
                             <tbody>
                             @foreach ($pelaku as $p)
                                 <tr>
-                                    <th><span class="kunci w-{{ $p }}">{{ $namaPelaku[$p] ?? $p }}</span></th>
+                                    <th><span class="kunci kunci-bungkus {{ $gayaKunci[$p] ?? '' }} w-{{ $p }}">{{ $namaPelaku[$p] ?? $p }}</span></th>
                                     <td class="angka">@desimal(data_get($metrik, "semua.{$p}.ADE_km"), 4)</td>
                                     <td class="angka">@desimal(data_get($metrik, "semua.{$p}.FDE_km"), 4)</td>
                                     <td class="angka">@desimal(data_get($metrik, "semua.{$p}.MDE_km"), 4)</td>
@@ -101,34 +107,39 @@
                         </table>
                     </div>
                     <p class="panel-kaki">
-                        Kecepatan tetap dan diam di tempat adalah acuan sederhana tanpa model. CI 95% berasal dari bootstrap
-                        per lintasan ({{ Angka::bulat(data_get($opsi, 'n_bootstrap', 2000)) }} ulangan), seperti <code>ci_bootstrap()</code> di notebook.
+                        Kecepatan tetap dan diam di tempat adalah acuan sederhana tanpa model. Selang kepercayaan 95% berasal dari
+                        bootstrap per lintasan sebanyak {{ Angka::bulat(data_get($opsi, 'n_bootstrap', 2000)) }} ulangan, sama seperti di notebook.
                         @foreach ($dipakai as $p)
                             @if (! empty($ci95Cv[$p]))
-                                CI selisih ADE {{ $namaPelaku[$p] ?? $p }} dan kecepatan tetap saat bergerak adalah {{ $rentang($ci95Cv[$p]) }} km{{ $ci95Cv[$p][0] > 0 ? ', model lebih buruk' : ($ci95Cv[$p][1] < 0 ? ', model lebih baik' : ', tidak berbeda nyata') }}.
+                                Selang kepercayaan selisih Average Displacement Error {{ $namaPelaku[$p] ?? $p }} dan kecepatan tetap saat bergerak adalah {{ $rentang($ci95Cv[$p]) }} km{{ $ci95Cv[$p][0] > 0 ? ', model lebih buruk' : ($ci95Cv[$p][1] < 0 ? ', model lebih baik' : ', tidak berbeda nyata') }}.
                             @endif
                         @endforeach
                         @if ($bp && data_get($bp, 'strata.semua.n_lintasan'))
                             @php $s = $bp['strata']['semua']; @endphp
                             {{ $namaPelaku[$bp['b']] ?? $bp['b'] }} lebih akurat daripada {{ $namaPelaku[$bp['a']] ?? $bp['a'] }} pada
                             @persen($s['b_lebih_baik_persen_lintasan'], 0) dari @angka($s['n_lintasan']) lintasan
-                            dan @persen($s['b_lebih_baik_persen_jendela'], 0) jendela.{{ is_numeric($s['dm_p'] ?? null) && $s['n_lintasan'] >= 6 ? ' Uji Diebold-Mariano memberi DM '.Angka::desimal($s['dm_statistik'], 4).' dan p '.Angka::nilaiP($s['dm_p']).($s['dm_p'] < 0.05 ? ', jadi selisihnya signifikan.' : ', jadi selisihnya tidak signifikan.') : '' }}
+                            dan @persen($s['b_lebih_baik_persen_jendela'], 0) jendela.{{ is_numeric($s['dm_p'] ?? null) && $s['n_lintasan'] >= 6 ? ' Uji Diebold-Mariano memberi statistik '.Angka::desimal($s['dm_statistik'], 4).' dan nilai p '.Angka::nilaiP($s['dm_p']).($s['dm_p'] < 0.05 ? ', jadi selisihnya signifikan.' : ', jadi selisihnya tidak signifikan.') : '' }}
                             @if (! empty(data_get($bp, 'strata.bergerak.ci95_selisih_ADE_km')))
-                                CI 95% selisih ADE kapal bergerak, {{ $namaPelaku[$bp['b']] ?? $bp['b'] }} dikurangi {{ $namaPelaku[$bp['a']] ?? $bp['a'] }},
+                                Selang kepercayaan 95% selisih Average Displacement Error kapal bergerak, {{ $namaPelaku[$bp['b']] ?? $bp['b'] }} dikurangi {{ $namaPelaku[$bp['a']] ?? $bp['a'] }},
                                 adalah {{ $rentang(data_get($bp, 'strata.bergerak.ci95_selisih_ADE_km')) }} km.
                             @endif
                         @endif
                     </p>
                 </div>
                 <div class="panel">
-                    <div class="kepala-baris" style="margin-bottom: 0.85rem">
+                    <div class="panel-kepala">
                         <h3>Galat menurut horizon</h3>
-                        <div class="sakelar" role="group" aria-label="Strata jendela">
+                        <div class="sakelar sakelar-kecil" role="group" aria-label="Strata jendela">
                             <button type="button" data-kurva-strata="semua" aria-pressed="true">Semua</button>
                             <button type="button" data-kurva-strata="bergerak" aria-pressed="false">Bergerak</button>
                         </div>
                     </div>
                     <div class="grafik"><canvas id="grafik-kurva" role="img" aria-label="Galat rata-rata tiap langkah prediksi untuk tiap model dan acuan"></canvas></div>
+                    <div class="legenda prediksi-legenda" aria-hidden="true">
+                        @foreach ($pelaku as $p)
+                            <span class="kunci kunci-bungkus {{ $gayaKunci[$p] ?? '' }} w-{{ $p }}">{{ $namaPelaku[$p] ?? $p }}</span>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         @else
@@ -143,17 +154,17 @@
         <section class="bagian" aria-labelledby="judul-haluan">
             <h2 id="judul-haluan">Galat menurut kondisi haluan</h2>
             <p>
-                Jendela dikelompokkan dari perubahan haluan asli sepanjang horizon, seperti <code>kategori_haluan()</code> di notebook:
-                lurus bila total perubahan arah di bawah {{ Angka::bulat($haluan['lurus_deg'] ?? 5) }}°, manuver bila minimal
-                {{ Angka::bulat($haluan['manuver_deg'] ?? 30) }}°. Jendela dengan segmen terlalu pendek atau di antara keduanya tidak ikut.
+                Jendela dikelompokkan menurut perubahan haluan aktual sepanjang horizon. Jendela disebut lurus bila total perubahan arah
+                di bawah {{ Angka::bulat($haluan['lurus_deg'] ?? 5) }}°, dan manuver bila minimal {{ Angka::bulat($haluan['manuver_deg'] ?? 30) }}°.
+                Jendela dengan segmen terlalu pendek atau di antara keduanya tidak ikut.
             </p>
             <div class="panel">
                 <div class="gulir">
-                    <table class="tabel">
+                    <table class="tabel tabel-bungkus">
                         <thead>
                         <tr>
                             <th>Kondisi</th><th class="angka">Jendela</th><th>Prediksi dari</th>
-                            <th class="angka">ADE (km)</th><th class="angka">FDE (km)</th><th class="angka">MDE (km)</th>
+                            <th class="angka">Average Displacement Error (km)</th><th class="angka">Final Displacement Error (km)</th><th class="angka">Maximum Displacement Error (km)</th>
                             <th class="angka">Lebih baik dari kecepatan tetap</th>
                         </tr>
                         </thead>
@@ -165,7 +176,7 @@
                                         <th rowspan="{{ count($dipakai) + 1 }}">{{ $label }}</th>
                                         <td class="angka" rowspan="{{ count($dipakai) + 1 }}">@angka(data_get($haluan, "jumlah.{$k}"))</td>
                                     @endif
-                                    <td><span class="kunci w-{{ $p }}">{{ $namaPelaku[$p] ?? $p }}</span></td>
+                                    <td><span class="kunci kunci-bungkus {{ $gayaKunci[$p] ?? '' }} w-{{ $p }}">{{ $namaPelaku[$p] ?? $p }}</span></td>
                                     <td class="angka">@desimal(data_get($haluan, "metrik.{$k}.{$p}.ADE_km"), 4)</td>
                                     <td class="angka">@desimal(data_get($haluan, "metrik.{$k}.{$p}.FDE_km"), 4)</td>
                                     <td class="angka">@desimal(data_get($haluan, "metrik.{$k}.{$p}.MDE_km"), 4)</td>
@@ -178,7 +189,7 @@
                 </div>
                 <p class="panel-kaki">
                     @angka(data_get($haluan, 'jumlah.antara')) jendela lain berada di antara keduanya.
-                    Kolom terakhir berisi persentase jendela dengan ADE model lebih kecil daripada ADE kecepatan tetap.
+                    Kolom terakhir berisi persentase jendela dengan Average Displacement Error model lebih kecil daripada kecepatan tetap.
                 </p>
             </div>
         </section>
@@ -188,18 +199,18 @@
         <section class="bagian" aria-labelledby="judul-pengaruh">
             <h2 id="judul-pengaruh">Pengaruh grup fitur</h2>
             <p>
-                Importance permutasi mengikuti <code>importance_permutasi()</code> di notebook. Satu grup fitur diacak antarjendela
-                di dalam tiap klaster, lalu kenaikan ADE dicatat. Makin besar kenaikannya, makin bergantung model pada grup itu.
-                Nilai adalah rata-rata dari {{ Angka::bulat($pengaruh['n_ulang'] ?? 3) }} pengacakan, lengkap dengan simpangan bakunya (±).
+                Pengaruh tiap grup fitur diukur dengan importance permutasi seperti di notebook. Satu grup fitur diacak antarjendela
+                di dalam tiap klaster, lalu kenaikan Average Displacement Error dicatat. Makin besar kenaikannya, makin bergantung model
+                pada grup itu. Nilai adalah rata-rata dari {{ Angka::bulat($pengaruh['n_ulang'] ?? 3) }} pengacakan, lengkap dengan simpangan bakunya (±).
             </p>
             <div class="kisi kisi-2 rata-atas">
                 @foreach ($pengaruh['model'] as $kunci => $isi)
                     <div class="panel">
-                        <h3><span class="kunci w-{{ $kunci }}">{{ $namaPelaku[$kunci] ?? $kunci }}</span></h3>
+                        <h3><span class="kunci kunci-bungkus {{ $gayaKunci[$kunci] ?? '' }} w-{{ $kunci }}">{{ $namaPelaku[$kunci] ?? $kunci }}</span></h3>
                         <div class="gulir">
-                            <table class="tabel tabel-rapat">
+                            <table class="tabel tabel-rapat tabel-bungkus">
                                 <thead>
-                                <tr><th>Grup diacak</th><th class="angka">Naik ADE semua (km)</th><th class="angka">Naik ADE bergerak (km)</th><th class="angka">Naik bergerak</th></tr>
+                                <tr><th>Grup diacak</th><th class="angka">Kenaikan Average Displacement Error, semua jendela (km)</th><th class="angka">Kenaikan Average Displacement Error, kapal bergerak (km)</th><th class="angka">Kenaikan saat bergerak</th></tr>
                                 </thead>
                                 <tbody>
                                 @foreach ($isi['grup'] ?? [] as $g)
@@ -214,7 +225,7 @@
                             </table>
                         </div>
                         <p class="panel-kaki">
-                            ADE dasar sebelum pengacakan adalah @desimal(data_get($isi, 'dasar.ADE_semua_km'), 4) km untuk semua jendela
+                            Average Displacement Error dasar sebelum pengacakan adalah @desimal(data_get($isi, 'dasar.ADE_semua_km'), 4) km untuk semua jendela
                             dan @desimal(data_get($isi, 'dasar.ADE_bergerak_km'), 4) km untuk kapal bergerak.
                         </p>
                     </div>
@@ -226,15 +237,15 @@
     <section class="bagian" aria-labelledby="judul-peta">
         <h2 id="judul-peta">Peta prediksi</h2>
         <p>
-            Abu-abu adalah titik konteks yang dilihat model, biru posisi asli sesudahnya, dan garis putus-putus berwarna
-            adalah prediksi tiap pendekatan.
+            Garis abu-abu adalah riwayat yang dilihat model, garis navy adalah posisi aktual sesudahnya, dan garis putus atau titik
+            berwarna adalah prediksi tiap pendekatan.
         </p>
 
         <div class="panel" id="hasil-prediksi">
             <div class="kendali">
                 <div class="kendali-baris">
                     <div class="kolom" style="min-width: 16rem">
-                        <label for="pilih-lintasan">Lintasan</label>
+                        <label for="pilih-lintasan">Lintasan kapal</label>
                         <select id="pilih-lintasan"></select>
                     </div>
                     <div class="kolom">
@@ -260,10 +271,10 @@
             <div class="peta peta-tinggi" id="peta-prediksi" tabindex="0" role="application" aria-label="Peta lintasan asli dan prediksi" style="margin-top: 1rem"></div>
 
             <div class="legenda">
-                <span class="kunci kunci-garis w-konteks">Konteks ({{ $konteks }} menit terakhir)</span>
-                <span class="kunci kunci-garis w-asli">Posisi asli</span>
+                <span class="kunci kunci-garis w-konteks">Riwayat {{ $konteks }} menit terakhir</span>
+                <span class="kunci kunci-garis w-asli">Posisi aktual</span>
                 @foreach ($dipakai as $p)
-                    <span class="kunci {{ $p === 'mds_dtw' ? 'kunci-putus' : 'kunci-titik' }} w-{{ $p }}">Prediksi {{ $namaPelaku[$p] ?? $p }}</span>
+                    <span class="kunci kunci-bungkus {{ $p === 'mds_dtw' ? 'kunci-putus' : 'kunci-titik' }} w-{{ $p }}">Prediksi {{ $namaPelaku[$p] ?? $p }}</span>
                 @endforeach
                 <span class="kunci kunci-putus w-cv">Kecepatan tetap</span>
             </div>
@@ -279,8 +290,13 @@
         @if ($adaEvaluasi)
             <div class="panel">
                 <h3>Galat sepanjang lintasan terpilih</h3>
-                <p>ADE tiap jendela menurut waktu. Klik satu titik untuk menampilkan jendela itu di peta.</p>
-                <div class="grafik"><canvas id="grafik-jendela" role="img" aria-label="ADE tiap jendela sepanjang lintasan terpilih"></canvas></div>
+                <p>Average Displacement Error tiap jendela menurut waktu. Klik satu titik untuk menampilkan jendela itu di peta.</p>
+                <div class="grafik"><canvas id="grafik-jendela" role="img" aria-label="Average Displacement Error tiap jendela sepanjang lintasan terpilih"></canvas></div>
+                <div class="legenda prediksi-legenda" aria-hidden="true">
+                    @foreach (array_merge($dipakai, ['cv']) as $p)
+                        <span class="kunci kunci-bungkus {{ $gayaKunci[$p] ?? '' }} w-{{ $p }}">{{ $namaPelaku[$p] ?? $p }}</span>
+                    @endforeach
+                </div>
             </div>
         @endif
     </section>
@@ -290,20 +306,20 @@
         <p>Klik satu baris untuk menampilkannya di peta. Kolom klaster menunjukkan model klaster yang melayani lintasan itu.</p>
         <div class="panel">
             <div class="gulir">
-                <table class="tabel tabel-rapat" id="tabel-lintasan">
+                <table class="tabel tabel-rapat tabel-bungkus" id="tabel-lintasan">
                     <thead>
                     <tr>
                         <th>Lintasan</th><th class="angka">Titik</th><th class="angka">Jendela</th><th class="angka">Bergerak</th>
                         @foreach ($dipakai as $p) <th>Klaster {{ $namaPelaku[$p] ?? $p }}</th> @endforeach
-                        @foreach ($dipakai as $p) <th class="angka">ADE {{ $namaPelaku[$p] ?? $p }}</th> @endforeach
-                        <th class="angka">ADE kecepatan tetap</th>
+                        @foreach ($dipakai as $p) <th class="angka">Average Displacement Error {{ $namaPelaku[$p] ?? $p }}</th> @endforeach
+                        <th class="angka">Average Displacement Error kecepatan tetap</th>
                     </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
             </div>
             <p class="panel-kaki">
-                ADE dalam km. Pengaturan yang dipakai adalah horizon {{ $horizon }} menit ({{ $kerangka['n_langkah'] ?? '?' }} langkah, prediksi langsung),
+                Average Displacement Error dalam km. Pengaturan yang dipakai adalah horizon {{ $horizon }} menit ({{ $kerangka['n_langkah'] ?? '?' }} langkah, prediksi langsung),
                 jendela bergeser {{ $opsi['langkah'] ?? ($kerangka['langkah_jendela'] ?? '?') }} titik,
                 ambang bergerak {{ Angka::bulat($opsi['ambang_gerak_m_per_menit'] ?? ($kerangka['ambang_gerak_m_per_menit'] ?? 50)) }} m per menit
                 ({{ Angka::bulat($kerangka['ambang_gerak_m'] ?? null) }} m per horizon), interpolasi {{ $opsi['interpolasi'] ?? 'otomatis' }}.

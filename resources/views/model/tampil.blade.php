@@ -9,13 +9,18 @@
     $fitur = $meta['fitur'] ?? [];
 @endphp
 
+@push('gaya-akhir')
+    <link rel="stylesheet" href="@aset('css/halaman/prediksi.css')">
+@endpush
+
 @section('isi')
-    <header class="kepala-baris">
+    <header class="kepala-baris kepala-panel">
         <div class="kepala-halaman">
+            <p class="kicker">Pengelola, model terlatih</p>
             <h1>{{ $model->nama }}</h1>
             <p>
                 <span class="kunci w-{{ $model->koridor }}">{{ $model->namaKoridor() }}</span>,
-                <span class="kunci w-{{ $model->metode }}">{{ $model->namaMetode() }}</span>
+                <span class="kunci kunci-bungkus w-{{ $model->metode }}">{{ $model->namaMetode() }}</span>
                 @if ($model->aktif) <span class="tanda tanda-aktif">bawaan</span> @endif
                 @if ($model->contoh) <span class="tanda tanda-contoh">contoh sintetis</span> @endif
             </p>
@@ -65,8 +70,8 @@
                         <dt>Stride jendela latih</dt><dd>{{ $model->seragam('langkah_jendela') ?? 'tidak tercatat' }}</dd>
                         <dt>Jumlah fitur</dt><dd>{{ count($fitur) }}</dd>
                         <dt>Fusi fitur</dt><dd>self-attention {{ $model->seragam('n_head') ?? '?' }} head, dimensi {{ $model->seragam('d_model') ?? '?' }}</dd>
-                        <dt>BiLSTM</dt><dd>{{ $model->seragam('n_layer') ?? '?' }} lapis, hidden {{ $model->seragam('hidden_size') ?? '?' }}</dd>
-                        <dt>Keluaran</dt><dd>FC {{ ($model->nLangkah() ?? 0) * 2 ?: '?' }} nilai (Δ bujur dan Δ lintang tiap menit, dijumlah kumulatif)</dd>
+                        <dt>Bidirectional Long Short-Term Memory</dt><dd>{{ $model->seragam('n_layer') ?? '?' }} lapis, hidden {{ $model->seragam('hidden_size') ?? '?' }}</dd>
+                        <dt>Keluaran</dt><dd>Lapisan terhubung penuh dengan {{ ($model->nLangkah() ?? 0) * 2 ?: '?' }} nilai (Δ bujur dan Δ lintang tiap menit, dijumlah kumulatif)</dd>
                         <dt>Optimizer saat dilatih</dt><dd>{{ $model->seragam('optimizer') ?? 'berbeda' }}, laju belajar {{ Angka::desimal($model->seragam('lr'), 4) }}</dd>
                     </dl>
                     <details class="panel-kaki">
@@ -74,7 +79,7 @@
                         <p>{{ implode(', ', $fitur) }}</p>
                     </details>
                 @else
-                    <p class="redup">Metadata belum tersedia. Jalankan layanan inferensi lalu unggah ulang model.</p>
+                    <p>Metadata belum tersedia. Jalankan layanan inferensi lalu unggah ulang model.</p>
                 @endif
             </div>
         </div>
@@ -87,7 +92,7 @@
 
             <div class="panel">
                 <h3>Loss pelatihan</h3>
-                <p>Riwayat loss yang tersimpan di dalam berkas, satu garis per klaster. Skala logaritmik.</p>
+                <p>Riwayat loss yang tersimpan di dalam berkas, satu garis per klaster. Sumbu tegak memakai skala logaritmik.</p>
                 <div class="grafik"><canvas id="grafik-loss" role="img" aria-label="Riwayat loss pelatihan tiap klaster"></canvas></div>
             </div>
 
@@ -96,7 +101,7 @@
                     <table class="tabel tabel-rapat">
                         <thead>
                         <tr>
-                            <th class="angka">Klaster</th><th class="angka">Epoch terpilih</th><th class="angka">ADE validasi (km)</th>
+                            <th class="angka">Klaster</th><th class="angka">Epoch terpilih</th><th class="angka">Average Displacement Error validasi (km)</th>
                             <th class="angka">Parameter</th><th>Rentang bujur data latih</th><th>Rentang lintang data latih</th>
                         </tr>
                         </thead>

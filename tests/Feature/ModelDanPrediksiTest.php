@@ -182,7 +182,7 @@ class ModelDanPrediksiTest extends TestCase
         Http::assertSent(function (Request $r) use ($prediksi) {
             return str_ends_with($r->url(), '/prediksi')
                 && $r['data'] === $prediksi->berkas_masukan
-                && $r['daftar_model'][0] === ['kunci' => 'mds_dtw', 'label' => 'MDS-DTW', 'path' => 'model/a.pt', 'kolom_klaster' => 'cluster_mds', 'klaster_tetap' => 3]
+                && $r['daftar_model'][0] === ['kunci' => 'mds_dtw', 'label' => config('msife.metode.mds_dtw.nama'), 'path' => 'model/a.pt', 'kolom_klaster' => 'cluster_mds', 'klaster_tetap' => 3]
                 && $r['opsi']['langkah'] === null && $r['opsi']['ambang_gerak_m_per_menit'] === 50.0
                 && $r['opsi']['prakiraan_ujung'] === true && $r['opsi']['analisis_pengaruh'] === false
                 && $r['opsi']['n_bootstrap'] === 2000 && $r['opsi']['n_ulang_pengaruh'] === 3

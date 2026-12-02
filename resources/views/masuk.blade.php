@@ -3,7 +3,8 @@
 @section('judul', 'Masuk')
 
 @section('isi')
-    <header class="kepala-halaman">
+    <header class="kepala-halaman kepala-panel">
+        <p class="kicker">Pengelola</p>
         <h1>Masuk sebagai pengelola</h1>
         <p>Pengelola dapat mengunggah model terlatih, menjalankan prediksi, dan memperbarui data notebook. Halaman lain terbuka tanpa masuk.</p>
     </header>

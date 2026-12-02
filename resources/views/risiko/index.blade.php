@@ -1,7 +1,7 @@
 @extends('tata-letak.utama')
 
 @section('judul', 'Risiko tabrakan')
-@section('deskripsi', 'Analisis risiko tabrakan kapal (DCPA dan TCPA) dari prediksi lintasan MDS-DTW dan FDA-BFPCA di Selat Sunda dan Selat Madura.')
+@section('deskripsi', 'Analisis risiko tabrakan kapal dengan Distance to Closest Point of Approach dan Time to Closest Point of Approach dari prediksi posisi kapal di Selat Sunda dan Selat Madura.')
 
 @php
     use App\Support\Angka;
@@ -13,43 +13,30 @@
     $barisBanding = [
         ['Pasangan kapal dinilai', 'n_pasangan', fn ($v) => Angka::bulat($v), null],
         ['Pasangan saling mendekat', 'n_pasangan_mendekat', fn ($v) => Angka::bulat($v), null],
-        ['Galat DCPA rata-rata (m)', 'galat_DCPA_mean_m', fn ($v) => Angka::desimal($v, 1), 'kecil'],
-        ['Galat DCPA median (m)', 'galat_DCPA_median_m', fn ($v) => Angka::desimal($v, 1), 'kecil'],
-        ['Galat TCPA rata-rata, CPA di dalam horizon (detik)', 'galat_TCPA_mean_s_dalam_horizon', fn ($v) => Angka::desimal($v, 1), 'kecil'],
-        ['Korelasi DCPA prediksi dan asli', 'korelasi_DCPA', fn ($v) => Angka::desimal($v, 3), 'besar'],
+        ['Galat Distance to Closest Point of Approach, rata-rata (m)', 'galat_DCPA_mean_m', fn ($v) => Angka::desimal($v, 1), 'kecil'],
+        ['Galat Distance to Closest Point of Approach, median (m)', 'galat_DCPA_median_m', fn ($v) => Angka::desimal($v, 1), 'kecil'],
+        ['Galat Time to Closest Point of Approach, rata-rata bila titik terdekat terjadi dalam horizon (detik)', 'galat_TCPA_mean_s_dalam_horizon', fn ($v) => Angka::desimal($v, 1), 'kecil'],
+        ['Korelasi Distance to Closest Point of Approach prediksi dan aktual', 'korelasi_DCPA', fn ($v) => Angka::desimal($v, 3), 'besar'],
         ['Presisi peringatan', 'presisi_risiko', $persenAtauKosong, 'besar'],
         ['Recall peringatan', 'recall_risiko', $persenAtauKosong, 'besar'],
     ];
+    $radiusTeks = fn ($k) => Angka::desimal(data_get($k, 'bersama.radius_km', 5), 0).' km';
 @endphp
 
-@section('isi')
-    {{-- simbol kapal (diturunkan dari ikon kapal tampak depan yang diberikan), dipakai ulang di adegan dan legenda --}}
-    <svg class="tersembunyi-visual" aria-hidden="true" focusable="false">
-        <symbol id="ikon-kapal" viewBox="0 0 64 64">
-            <rect x="21" y="4" width="1.8" height="7.6" rx="0.4"/>
-            <path d="M24.5 11.8 L25.8 7.4 H29 V6.4 H38.4 V7.4 H39.2 L40.4 11.8 Z"/>
-            <path d="M19.4 11.8 H45 L48.4 17 H15.8 Z"/>
-            <path d="M17.6 17 H46.6 L49.4 31.5 H15 Z"/>
-            <rect x="20.8" y="19.2" width="22.4" height="4" rx="1.3" style="fill: var(--kapal-detail, #0b2034)"/>
-            <rect x="25.2" y="19.2" width="1.2" height="4" />
-            <rect x="37.6" y="19.2" width="1.2" height="4" />
-            <path d="M32 26.2 C38 26.6 47 30.5 53.5 34.6 C55.6 36 55.6 38.5 54.2 40.4 L44 55.6 C41.5 58.6 36.5 59.6 32 59.6 C27.5 59.6 22.5 58.6 20 55.6 L9.8 40.4 C8.4 38.5 8.4 36 10.5 34.6 C17 30.5 26 26.6 32 26.2 Z"/>
-            <g fill="none" style="stroke: var(--kapal-detail, #0b2034)" stroke-width="1" stroke-linecap="round">
-                <path d="M22 13.6 H43"/>
-                <path d="M32 27.2 V58.4"/>
-                <path d="M11.2 37.4 C17.5 32.8 25.2 29 31.2 27.6"/>
-                <path d="M52.8 37.4 C46.5 32.8 38.8 29 32.8 27.6"/>
-            </g>
-        </symbol>
-    </svg>
+@push('gaya-akhir')
+    <link rel="stylesheet" href="@aset('css/halaman/risiko.css')">
+@endpush
 
-    <header class="kepala-baris kepala-laut">
+@section('isi')
+    <header class="kepala-baris kepala-panel">
         <div class="kepala-halaman">
-            <p class="kicker">Analisis DCPA dan TCPA, horizon {{ $utama }}</p>
+            <p class="kicker">Penerapan prediksi posisi, horizon {{ $utama }}</p>
             <h1>Risiko tabrakan kapal</h1>
             <p>
-                DCPA adalah jarak terdekat dua kapal di masa depan. TCPA adalah waktu menuju jarak terdekat itu.
-                Pasangan kapal disebut berisiko bila DCPA di bawah {{ $ambangTeks }}, sama dengan ambang di notebook.
+                Prediksi posisi dari model Multi-Source Information Fusion Enhanced Network (MSIFE) dipakai untuk memperkirakan
+                seberapa dekat dua kapal akan berpapasan. Distance to Closest Point of Approach (DCPA) adalah jarak terdekat kedua
+                kapal di masa depan. Time to Closest Point of Approach (TCPA) adalah waktu menuju jarak terdekat itu.
+                Pasangan kapal disebut berisiko bila Distance to Closest Point of Approach di bawah {{ $ambangTeks }}.
             </p>
         </div>
     </header>
@@ -63,18 +50,18 @@
                     <button type="button" data-risiko-koridor data-nilai="{{ $kunci }}" aria-pressed="{{ $kunci === $kunciAwal ? 'true' : 'false' }}">{{ $k['nama'] }}</button>
                 @endforeach
             </div>
-            <span class="label-kecil">Metode prediksi</span>
-            <div class="sakelar sakelar-kecil" role="group" aria-label="Pilih metode prediksi">
+            <span class="label-kecil">Pendekatan prediksi</span>
+            <div class="sakelar sakelar-kecil sakelar-bungkus" role="group" aria-label="Pilih pendekatan prediksi">
                 @foreach ($metode as $m => $atur)
-                    <button type="button" data-risiko-metode data-nilai="{{ $m }}" aria-pressed="{{ $m === $metodeAwal ? 'true' : 'false' }}">{{ $atur['nama'] }}</button>
+                    <button type="button" data-risiko-metode data-nilai="{{ $m }}" aria-pressed="{{ $m === $metodeAwal ? 'true' : 'false' }}"><span class="kunci w-{{ $m }}">{{ $atur['nama'] }}</span></button>
                 @endforeach
             </div>
         </div>
-        <p class="kecil redup" aria-live="polite" id="risiko-keterangan">Semua visual di bawah mengikuti koridor dan metode terpilih.</p>
+        <p class="kecil" aria-live="polite" id="risiko-keterangan">Semua peta, grafik, dan tabel di bawah mengikuti koridor dan pendekatan terpilih.</p>
     </div>
 
     {{-- ================================================================ 1. ringkasan indikator --}}
-    <section style="margin-top: 2.25rem" aria-labelledby="judul-indikator">
+    <section class="risiko-ringkas" aria-labelledby="judul-indikator">
         <h2 id="judul-indikator" class="tersembunyi-visual">Ringkasan indikator risiko tabrakan</h2>
         @foreach ($koridor as $kunci => $k)
             @foreach ($metode as $m => $atur)
@@ -85,40 +72,43 @@
                 <div class="kpi-deret" data-risiko-blok="{{ $kunci }}-{{ $m }}" @if ($kunci !== $kunciAwal || $m !== $metodeAwal) hidden @endif>
                     @if ($c)
                         <div class="kpi">
-                            <p class="kpi-label">Pasangan kapal dinilai</p>
+                            <p class="kpi-label">Pasangan kapal dinilai
+                                <x-info label="Tentang pasangan kapal">Pasangan kapal yang aktif pada waktu acuan yang sama dan berjarak paling jauh {{ $radiusTeks($k) }}. Pasangan saling mendekat adalah pasangan yang titik terdekatnya masih akan terjadi.</x-info></p>
                             <p class="kpi-angka">{{ Angka::bulat($c['n_pasangan']) }}</p>
-                            <p class="kpi-ket">{{ Angka::bulat($c['n_pasangan_mendekat'] ?? null) }} pasangan saling mendekat, radius {{ Angka::desimal(data_get($k, 'bersama.radius_km', 5), 0) }} km</p>
+                            <p class="kpi-ket">{{ Angka::bulat($c['n_pasangan_mendekat'] ?? null) }} di antaranya saling mendekat</p>
                         </div>
                         <div class="kpi">
-                            <p class="kpi-label">Pasangan berisiko</p>
+                            <p class="kpi-label">Pasangan berisiko
+                                <x-info label="Tentang pasangan berisiko">Pasangan yang Distance to Closest Point of Approach menurut lintasan aktual di bawah {{ $ambangTeks }}.</x-info></p>
                             <p class="kpi-angka">{{ Angka::bulat($berisiko) }}</p>
-                            <p class="kpi-ket">DCPA asli di bawah {{ $ambangTeks }}, {{ Angka::bulat($c['risiko_TP'] ?? null) }} terdeteksi {{ $atur['nama'] }}</p>
+                            <p class="kpi-ket">{{ Angka::bulat($c['risiko_TP'] ?? null) }} di antaranya terdeteksi oleh prediksi pendekatan terpilih</p>
                         </div>
                         <div class="kpi">
-                            <p class="kpi-label">Galat DCPA median</p>
+                            <p class="kpi-label">Galat Distance to Closest Point of Approach, median
+                                <x-info label="Tentang galat jarak terdekat">Selisih jarak terdekat hasil prediksi terhadap jarak terdekat dari lintasan aktual. Median dipakai karena tidak terpengaruh segelintir pasangan bergalat sangat besar.</x-info></p>
                             <p class="kpi-angka">{{ Angka::desimal($c['galat_DCPA_median_m'] ?? null, 1) }}<small>m</small></p>
-                            <p class="kpi-ket">rata-rata <span class="num">{{ Angka::desimal($c['galat_DCPA_mean_m'] ?? null, 1) }} m</span>, prediksi {{ $atur['nama'] }}</p>
+                            <p class="kpi-ket">rata-rata <span class="num">{{ Angka::desimal($c['galat_DCPA_mean_m'] ?? null, 1) }} m</span></p>
                         </div>
                         <div class="kpi">
-                            <p class="kpi-label">Galat TCPA rata-rata</p>
+                            <p class="kpi-label">Galat Time to Closest Point of Approach, rata-rata</p>
                             <p class="kpi-angka">{{ Angka::desimal($c['galat_TCPA_mean_s_dalam_horizon'] ?? null, 0) }}<small>detik</small></p>
-                            <p class="kpi-ket">pasangan dengan CPA di dalam horizon {{ $utama }}</p>
+                            <p class="kpi-ket">untuk pasangan yang titik terdekatnya terjadi dalam {{ $utama }}</p>
                         </div>
                     @else
-                        <p class="redup">Hasil CPA lintasan uji bersama belum tersedia untuk koridor ini.</p>
+                        <p>Hasil Closest Point of Approach pada lintasan uji bersama belum tersedia untuk koridor ini.</p>
                     @endif
                 </div>
             @endforeach
         @endforeach
     </section>
 
-    {{-- ================================================================ 2. adegan dua kapal dan informasi CPA --}}
-    <section class="bento" style="margin-top: 2.25rem" aria-label="Skenario dua kapal">
+    {{-- ================================================================ 2. peta pasangan kapal dan titik pendekatan terdekat --}}
+    <section class="bento risiko-utama" aria-label="Skenario pasangan kapal">
         <div class="panel span-8">
-            <div class="kepala-baris" style="margin-bottom: 0.85rem">
+            <div class="panel-kepala">
                 <div>
-                    <h3>Skenario dua kapal</h3>
-                    <p class="kecil redup">Lintasan asli dan prediksi Kapal A dan Kapal B dari waktu acuan yang sama.</p>
+                    <h3>Peta posisi dan lintasan pasangan kapal</h3>
+                    <p>Lintasan aktual dan hasil prediksi Kapal A dan Kapal B sejak waktu acuan yang sama. Putar simulasi untuk melihat kedua kapal bergerak.</p>
                 </div>
                 <label class="pilih-skenario">
                     <span class="tersembunyi-visual">Pilih skenario</span>
@@ -126,17 +116,17 @@
                 </label>
             </div>
 
-            <div class="adegan-cpa">
-                <svg id="adegan-cpa" viewBox="0 0 640 400" role="img" aria-label="Lintasan Kapal A dan Kapal B, titik CPA, dan posisi kapal pada waktu simulasi"></svg>
-                <p class="adegan-cpa-kosong" id="adegan-cpa-kosong" hidden>Skenario pasangan kapal belum tersedia untuk koridor ini.</p>
-            </div>
+            <div class="peta peta-risiko" id="peta-risiko" tabindex="0" role="application" aria-label="Peta lintasan Kapal A dan Kapal B, titik pendekatan terdekat, dan posisi kapal pada waktu simulasi"></div>
+            <p class="risiko-peta-kosong" id="peta-risiko-kosong" hidden>Skenario pasangan kapal belum tersedia untuk koridor ini.</p>
 
-            <div class="legenda" style="margin-top: 0.85rem">
-                <span class="kunci-kapal" style="--k: var(--kapal-a)"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><use href="#ikon-kapal"/></svg>Kapal A</span>
-                <span class="kunci-kapal" style="--k: var(--kapal-b)"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><use href="#ikon-kapal"/></svg>Kapal B</span>
-                <span class="kunci kunci-garis" style="--w: var(--tinta-redup)">Lintasan asli</span>
-                <span class="kunci kunci-putus" style="--w: var(--tinta-redup)" id="legenda-prediksi">Prediksi MDS-DTW</span>
-                <span class="kunci" style="--w: var(--cpa)">Titik CPA prediksi</span>
+            <div class="legenda risiko-legenda">
+                <span class="kunci-kapal" style="--k: var(--kapal-a)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 3.5L18 10L3 16.5L7 10L3 3.5Z"/></svg>Kapal A</span>
+                <span class="kunci-kapal" style="--k: var(--kapal-b)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 3.5L18 10L3 16.5L7 10L3 3.5Z"/></svg>Kapal B</span>
+                <span class="kunci kunci-garis kunci-tipis" style="--w: var(--tinta-redup)">Riwayat sebelum waktu acuan</span>
+                <span class="kunci kunci-garis" style="--w: var(--tinta-redup)">Lintasan aktual</span>
+                <span class="kunci kunci-putus" style="--w: var(--tinta-redup)" id="legenda-prediksi">Prediksi</span>
+                <span class="kunci kunci-cincin" style="--w: var(--asli)">Closest Point of Approach aktual</span>
+                <span class="kunci" style="--w: var(--cpa)">Closest Point of Approach prediksi</span>
             </div>
 
             <div class="pemutar-cpa" role="group" aria-label="Kontrol simulasi pergerakan kapal">
@@ -147,38 +137,59 @@
                 <input type="range" id="risiko-waktu" min="0" max="600" step="5" value="0" aria-valuetext="0 detik">
                 <output id="risiko-waktu-teks" for="risiko-waktu">0,0 menit</output>
             </div>
+            <p class="panel-kaki">
+                <span id="risiko-dasar-peta">Penempatan peta mengikuti koordinat Automatic Identification System Kapal A.</span>
+                <x-info label="Tentang penempatan peta">Posisi skenario disimpan notebook dalam meter relatif terhadap titik tengah kedua kapal. Peta menempatkannya memakai koordinat Kapal A pada awal jendela prediksi, sehingga bentuk lintasan dan jarak antarkapal tidak berubah. Panah kapal menunjukkan arah gerak menurut prediksi, lingkaran berongga menunjukkan posisi aktual pada waktu yang sama.</x-info>
+            </p>
         </div>
 
-        <div class="panel span-4">
-            <h3>Informasi CPA</h3>
-            <p id="risiko-kapal" class="kecil redup">Pilih skenario untuk melihat pasangan kapal.</p>
+        <div class="panel span-4 risiko-info">
+            <h3>Identitas pasangan kapal</h3>
             <dl class="fakta" style="margin-top: 0.75rem">
-                <dt>DCPA asli</dt><dd id="cpa-dcpa-asli">{{ Angka::KOSONG }}</dd>
-                <dt id="cpa-dcpa-label">DCPA prediksi</dt><dd id="cpa-dcpa-pred">{{ Angka::KOSONG }}</dd>
-                <dt>TCPA asli</dt><dd id="cpa-tcpa-asli">{{ Angka::KOSONG }}</dd>
-                <dt id="cpa-tcpa-label">TCPA prediksi</dt><dd id="cpa-tcpa-pred">{{ Angka::KOSONG }}</dd>
-                <dt>Galat DCPA dan TCPA</dt><dd id="cpa-galat">{{ Angka::KOSONG }}</dd>
-                <dt>Jarak saat ini</dt><dd id="cpa-jarak-kini">{{ Angka::KOSONG }}</dd>
+                <dt>Kapal A, Maritime Mobile Service Identity</dt><dd id="kapal-a-mmsi">{{ Angka::KOSONG }}</dd>
+                <dt>Kapal B, Maritime Mobile Service Identity</dt><dd id="kapal-b-mmsi">{{ Angka::KOSONG }}</dd>
+                <dt>Klaster Kapal A dan Kapal B</dt><dd id="kapal-klaster">{{ Angka::KOSONG }}</dd>
+                <dt class="lebar">Waktu pengamatan</dt><dd class="lebar" id="kapal-waktu">{{ Angka::KOSONG }}</dd>
+                <dt>Horizon prediksi</dt><dd id="kapal-horizon">{{ $utama }}</dd>
+                <dt>Jarak awal kedua kapal</dt><dd id="kapal-jarak-awal">{{ Angka::KOSONG }}</dd>
+                <dt class="lebar">Posisi titik tengah</dt><dd class="lebar" id="kapal-lokasi">{{ Angka::KOSONG }}</dd>
             </dl>
+
+            <h3 class="risiko-subjudul">Titik pendekatan terdekat</h3>
+            <dl class="fakta" style="margin-top: 0.75rem">
+                <dt>Distance to Closest Point of Approach, aktual</dt><dd id="cpa-dcpa-asli">{{ Angka::KOSONG }}</dd>
+                <dt>Distance to Closest Point of Approach, prediksi</dt><dd id="cpa-dcpa-pred">{{ Angka::KOSONG }}</dd>
+                <dt>Time to Closest Point of Approach, aktual</dt><dd id="cpa-tcpa-asli">{{ Angka::KOSONG }}</dd>
+                <dt>Time to Closest Point of Approach, prediksi</dt><dd id="cpa-tcpa-pred">{{ Angka::KOSONG }}</dd>
+                <dt>Galat jarak dan waktu</dt><dd id="cpa-galat">{{ Angka::KOSONG }}</dd>
+                <dt class="lebar">Jarak antarkapal saat ini</dt><dd class="lebar" id="cpa-jarak-kini">{{ Angka::KOSONG }}</dd>
+            </dl>
+
             <div class="status-risiko">
-                <p class="label-kecil">Tingkat risiko</p>
-                <p><span id="status-asli">{{ Angka::KOSONG }}</span> <span class="redup kecil">menurut lintasan asli</span></p>
-                <p><span id="status-pred">{{ Angka::KOSONG }}</span> <span class="redup kecil" id="status-pred-ket">menurut prediksi</span></p>
+                <p class="label-kecil">Klasifikasi kondisi risiko</p>
+                <p><span id="status-asli">{{ Angka::KOSONG }}</span> <span class="kecil">menurut lintasan aktual</span></p>
+                <p><span id="status-pred">{{ Angka::KOSONG }}</span> <span class="kecil" id="status-pred-ket">menurut prediksi</span></p>
             </div>
             <p class="panel-kaki">
-                DCPA dan TCPA berasal dari fungsi cpa_lintasan() di notebook. Ambang risiko {{ $ambangTeks }}.
+                Berisiko bila Distance to Closest Point of Approach di bawah {{ $ambangTeks }}. Galat yang kecil berarti prediksi dapat diandalkan untuk peringatan dini.
             </p>
         </div>
 
         <div class="panel span-12">
-            <h3>Jarak antarkapal terhadap waktu</h3>
-            <p>Jarak Kapal A dan Kapal B sepanjang horizon. Titik terendah tiap kurva adalah DCPA, posisinya pada sumbu waktu adalah TCPA.</p>
-            <svg id="grafik-jarak" class="grafik-jarak" viewBox="0 0 960 260" role="img" aria-label="Jarak antarkapal menurut waktu untuk lintasan asli dan kedua prediksi"></svg>
+            <div class="panel-kepala">
+                <div>
+                    <h3>Perubahan jarak antarkapal</h3>
+                    <p>Titik terendah tiap kurva adalah Distance to Closest Point of Approach. Posisinya pada sumbu waktu adalah Time to Closest Point of Approach. Arahkan kursor ke grafik untuk menggeser waktu simulasi.</p>
+                </div>
+            </div>
+            <svg id="grafik-jarak" class="grafik-jarak" viewBox="0 0 960 260" role="img" aria-label="Jarak antarkapal menurut waktu untuk lintasan aktual dan kedua prediksi"></svg>
+            <p class="risiko-baca" id="grafik-jarak-baca" aria-live="polite"></p>
             <div class="legenda" style="margin-top: 0.6rem">
-                <span class="kunci kunci-garis" style="--w: var(--tinta)">Lintasan asli</span>
-                <span class="kunci kunci-putus w-mds_dtw">Prediksi MDS-DTW</span>
-                <span class="kunci kunci-titik w-fda_bfpca">Prediksi FDA-BFPCA</span>
-                <span class="kunci kunci-putus" style="--w: var(--galat)">Ambang {{ $ambangTeks }}</span>
+                <span class="kunci kunci-garis w-asli">Lintasan aktual</span>
+                @foreach ($metode as $m => $atur)
+                    <span class="kunci {{ $m === 'fda_bfpca' ? 'kunci-titik' : 'kunci-putus' }} w-{{ $m }}">Prediksi {{ $atur['nama'] }}</span>
+                @endforeach
+                <span class="kunci kunci-putus" style="--w: var(--galat)">Ambang risiko {{ $ambangTeks }}</span>
             </div>
         </div>
     </section>
@@ -186,18 +197,19 @@
     {{-- ================================================================ 3. klasifikasi tingkat risiko --}}
     <section class="bagian" aria-labelledby="judul-klasifikasi">
         <p class="kicker">Klasifikasi</p>
-        <h2 id="judul-klasifikasi">Tingkat risiko dan ketepatan peringatan</h2>
+        <h2 id="judul-klasifikasi">Klasifikasi risiko dan ketepatan peringatan</h2>
         <p>
-            Pasangan berisiko bila DCPA di bawah {{ $ambangTeks }}. Peringatan benar terjadi ketika lintasan asli dan prediksi sama-sama berisiko.
-            Peringatan terlewat terjadi ketika hanya lintasan asli yang berisiko.
+            Tiap pasangan dikelompokkan dengan membandingkan status risiko dari lintasan aktual dan dari prediksi.
+            Peringatan benar terjadi bila keduanya sama-sama berisiko. Peringatan palsu muncul bila hanya prediksi yang berisiko,
+            sedangkan peringatan terlewat terjadi bila hanya lintasan aktual yang berisiko.
         </p>
         @foreach ($koridor as $kunci => $k)
             <div class="kisi kisi-2 rata-atas" data-risiko-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif>
                 <div class="panel">
                     <h3>Matriks peringatan {{ $k['nama'] }}</h3>
-                    <p>Lintasan uji bersama, {{ $utama }}, radius {{ Angka::desimal(data_get($k, 'bersama.radius_km', 5), 0) }} km.</p>
+                    <p>Lintasan uji bersama, horizon {{ $utama }}, dengan radius pasangan {{ $radiusTeks($k) }}.</p>
                     <div class="gulir">
-                        <table class="tabel tabel-rapat">
+                        <table class="tabel tabel-rapat tabel-metode">
                             <thead><tr><th>Kategori</th>@foreach ($metode as $m => $atur)<th class="angka"><span class="kunci w-{{ $m }}">{{ $atur['nama'] }}</span></th>@endforeach</tr></thead>
                             <tbody>
                             @foreach ([['Peringatan benar', 'risiko_TP'], ['Peringatan palsu', 'risiko_FP'], ['Peringatan terlewat', 'risiko_FN'], ['Aman, tanpa peringatan', 'risiko_TN']] as [$label, $kolom])
@@ -209,29 +221,29 @@
                 </div>
                 <div class="panel">
                     <h3>Klasifikasi tiap skenario</h3>
-                    <p>Status risiko pasangan contoh menurut lintasan asli dan tiap prediksi.</p>
+                    <p>Distance to Closest Point of Approach pasangan contoh menurut lintasan aktual dan tiap prediksi.</p>
                     <div class="gulir">
-                        <table class="tabel tabel-rapat">
-                            <thead><tr><th>Skenario</th><th class="angka">DCPA asli</th>@foreach ($metode as $m => $atur)<th class="angka">{{ $atur['nama'] }}</th>@endforeach</tr></thead>
+                        <table class="tabel tabel-rapat tabel-metode">
+                            <thead><tr><th>Skenario</th><th class="angka">Lintasan aktual</th>@foreach ($metode as $m => $atur)<th class="angka"><span class="kunci w-{{ $m }}">{{ $atur['nama'] }}</span></th>@endforeach</tr></thead>
                             <tbody>
                             @forelse (data_get($k, 'skenario.skenario', []) as $i => $s)
                                 @php $status = fn ($v) => is_numeric($v) && $v < $ambang; @endphp
                                 <tr>
-                                    <th>{{ $i + 1 }}{{ $s['dari_notebook'] ? ', notebook' : '' }}</th>
+                                    <th>{{ $i + 1 }}{{ $s['dari_notebook'] ? ', pilihan notebook' : '' }}</th>
                                     <td class="angka"><span class="{{ $status(data_get($s, 'cpa.asli.dcpa_m')) ? 'teks-risiko' : '' }}">{{ Angka::bulat(data_get($s, 'cpa.asli.dcpa_m')) }} m</span></td>
                                     @foreach ($metode as $m => $atur)
                                         <td class="angka"><span class="{{ $status(data_get($s, "cpa.{$m}.dcpa_m")) ? 'teks-risiko' : '' }}">{{ Angka::bulat(data_get($s, "cpa.{$m}.dcpa_m")) }} m</span></td>
                                     @endforeach
                                 </tr>
                             @empty
-                                <tr><td colspan="{{ 2 + count($metode) }}" class="redup">Skenario belum tersedia.</td></tr>
+                                <tr><td colspan="{{ 2 + count($metode) }}">Skenario belum tersedia.</td></tr>
                             @endforelse
                             </tbody>
                         </table>
                     </div>
                     <p class="panel-kaki">
-                        Angka berwarna merah menandai DCPA di bawah {{ $ambangTeks }} (berisiko). Skenario diambil dari semua waktu acuan,
-                        sedangkan matriks peringatan memakai 500 waktu acuan acak. Karena itu skenario berisiko bisa muncul walau matriksnya nol.
+                        Angka merah menandai jarak terdekat di bawah {{ $ambangTeks }}, yaitu berisiko.
+                        <x-info label="Mengapa skenario dan matriks bisa berbeda">Skenario diambil dari semua waktu acuan, sedangkan matriks peringatan memakai 500 waktu acuan acak. Karena itu skenario berisiko bisa muncul walau matriksnya nol.</x-info>
                     </p>
                 </div>
             </div>
@@ -241,14 +253,18 @@
     {{-- ================================================================ 4. perbandingan kedua pendekatan --}}
     <section class="bagian" aria-labelledby="judul-banding-cpa">
         <p class="kicker">Perbandingan</p>
-        <h2 id="judul-banding-cpa">MDS-DTW dan FDA-BFPCA dalam kerangka IDCMSA-MSIFE</h2>
-        <p>Kedua pendekatan dinilai pada lintasan uji dan waktu acuan yang sama. Angka tebal menandai hasil yang lebih baik.</p>
+        <h2 id="judul-banding-cpa">Kedua pendekatan pengelompokan pada analisis risiko</h2>
+        <p>
+            Kedua pendekatan bekerja dalam kerangka Improved Density Clustering with Mapping and Spatial Accessibility dan
+            Multi-Source Information Fusion Enhanced Network (IDCMSA-MSIFE). Tabel kiri menilai keduanya pada lintasan uji dan waktu acuan
+            yang sama, sehingga dapat dibandingkan langsung. Angka tebal menandai hasil yang lebih baik.
+        </p>
         @foreach ($koridor as $kunci => $k)
             <div class="kisi kisi-2 rata-atas" data-risiko-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif>
                 <div class="panel">
                     <h3>Lintasan uji bersama {{ $k['nama'] }}</h3>
                     <div class="gulir" style="margin-top: 0.75rem">
-                        <table class="tabel tabel-rapat">
+                        <table class="tabel tabel-rapat tabel-metode">
                             <thead><tr><th>Ukuran</th>@foreach ($metode as $m => $atur)<th class="angka"><span class="kunci w-{{ $m }}">{{ $atur['nama'] }}</span></th>@endforeach</tr></thead>
                             <tbody>
                             @foreach ($barisBanding as [$label, $kolom, $f, $arah])
@@ -271,25 +287,26 @@
                 </div>
                 <div class="panel">
                     <h3>Seluruh subset uji tiap pendekatan</h3>
-                    <p>Tiap pendekatan pada subset ujinya sendiri, radius {{ Angka::desimal(data_get($k, 'subset.mds_dtw.jarak_maks_km', 3), 0) }} km. Jumlah pasangannya berbeda, jadi angka ini bukan perbandingan setara.</p>
+                    <p>Tiap pendekatan dinilai pada subset ujinya sendiri dengan radius {{ Angka::desimal(data_get($k, 'subset.mds_dtw.jarak_maks_km', 3), 0) }} km. Jumlah pasangannya berbeda, jadi angka ini bukan perbandingan setara.</p>
                     <div class="gulir">
-                        <table class="tabel tabel-rapat">
+                        <table class="tabel tabel-rapat tabel-metode">
                             <thead><tr><th>Ukuran</th>@foreach ($metode as $m => $atur)<th class="angka"><span class="kunci w-{{ $m }}">{{ $atur['nama'] }}</span></th>@endforeach</tr></thead>
                             <tbody>
                             @foreach (array_slice($barisBanding, 0, 4) as [$label, $kolom, $f])
                                 <tr><th>{{ $label }}</th>@foreach ($metode as $m => $atur)<td class="angka">{{ $f(data_get($k, "subset.{$m}.{$kolom}")) }}</td>@endforeach</tr>
                             @endforeach
-                            <tr><th>Peringatan benar / terlewat</th>@foreach ($metode as $m => $atur)<td class="angka">{{ Angka::bulat(data_get($k, "subset.{$m}.risiko_TP")) }} / {{ Angka::bulat(data_get($k, "subset.{$m}.risiko_FN")) }}</td>@endforeach</tr>
+                            <tr><th>Peringatan benar dan terlewat</th>@foreach ($metode as $m => $atur)<td class="angka">{{ Angka::bulat(data_get($k, "subset.{$m}.risiko_TP")) }} dan {{ Angka::bulat(data_get($k, "subset.{$m}.risiko_FN")) }}</td>@endforeach</tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
         @endforeach
-        <p class="panel-kaki">Angka CPA disalin dari keluaran sel jalankan_cpa() di notebook. Skenario berasal dari siapkan_skenario_cpa() dan kandidat_skenario_cpa().</p>
+        <p class="panel-kaki">Seluruh angka Closest Point of Approach dan skenario berasal dari hasil perhitungan di notebook penelitian.</p>
     </section>
 @endsection
 
+@include('komponen.pustaka-peta')
 @include('komponen.data', ['data' => $dataHalaman])
 
 @push('skrip')

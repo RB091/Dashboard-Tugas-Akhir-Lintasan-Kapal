@@ -10,10 +10,12 @@
 @endphp
 
 @section('isi')
-    <header class="kepala-halaman kepala-laut">
+    <header class="kepala-halaman kepala-panel">
+        <p class="kicker">Pengelola</p>
         <h1>Prediksi baru</h1>
         <p>
-            Model terlatih memprediksi seluruh horizon sekaligus (misalnya 10 posisi tiap menit untuk model 10 menit)
+            Model Multi-Source Information Fusion Enhanced Network (MSIFE) terlatih memprediksi seluruh horizon sekaligus,
+            misalnya 10 posisi tiap menit untuk model 10 menit,
             dari {{ data_get($model->first()?->metadata, 'seragam.panjang_sekuens', 6) }} titik terakhir berinterval 1 menit.
             Tidak ada pelatihan ulang. Satu kali jalan biasanya selesai dalam hitungan detik.
         </p>
@@ -54,7 +56,7 @@
                     <div class="kisi kisi-2">
                         @foreach ($metode as $km => $atur)
                             <div class="kolom">
-                                <label for="model-{{ $km }}"><span class="kunci w-{{ $km }}">Model {{ $atur['nama'] }}</span></label>
+                                <label for="model-{{ $km }}"><span class="kunci kunci-bungkus w-{{ $km }}">Model {{ $atur['nama'] }}</span></label>
                                 <select id="model-{{ $km }}" name="model[{{ $km }}]" data-pilih-model="{{ $km }}" @error("model.{$km}") aria-invalid="true" @enderror>
                                     <option value="">Tidak dipakai</option>
                                     @foreach ($model->where('metode', $km) as $m)
@@ -75,16 +77,17 @@
                             </div>
                         @endforeach
                     </div>
-                    <p class="kecil redup" data-info-horizon hidden></p>
+                    <p class="kecil" data-info-horizon hidden></p>
                 </div>
             </section>
 
             <section class="bagian" aria-labelledby="judul-data">
-                <h2 id="judul-data">2. Data AIS</h2>
+                <h2 id="judul-data">2. Data Automatic Identification System</h2>
                 <p>
-                    CSV dengan kolom <code>TimeStamp</code>, <code>Longitude</code>, <code>Latitude</code>, dan sebaiknya
-                    <code>trajectory_id</code>, <code>SOG</code>, <code>COG</code>, serta 13 kolom meteo seperti di notebook.
-                    Nama umum seperti <code>lat</code>, <code>lon</code>, <code>created_at</code>, dan <code>mmsi</code> dikenali otomatis.
+                    Berkas CSV dengan kolom <code>TimeStamp</code>, <code>Longitude</code>, dan <code>Latitude</code>. Sebaiknya sertakan juga
+                    <code>trajectory_id</code>, Speed Over Ground (<code>SOG</code>), Course Over Ground (<code>COG</code>), serta 13 kolom
+                    meteorologi dan oseanografi seperti di notebook. Nama umum seperti <code>lat</code>, <code>lon</code>, <code>created_at</code>,
+                    dan <code>mmsi</code> untuk Maritime Mobile Service Identity dikenali otomatis.
                 </p>
                 <div class="panel formulir">
                     <fieldset>
@@ -163,12 +166,12 @@
                     </div>
                     <label class="centang">
                         <input type="checkbox" name="prakiraan_ujung" value="1" @checked(old('prakiraan_ujung', true))>
-                        <span>Tambahkan prakiraan ke depan dari titik terakhir tiap lintasan (tanpa posisi asli sebagai pembanding)</span>
+                        <span>Tambahkan prakiraan ke depan dari titik terakhir tiap lintasan (tanpa posisi aktual sebagai pembanding)</span>
                     </label>
                     <label class="centang">
                         <input type="checkbox" name="analisis_pengaruh" value="1" @checked(old('analisis_pengaruh'))>
                         <span>
-                            Hitung pengaruh grup fitur (COG, SOG, meteo-oseanografi) dengan importance permutasi seperti di notebook.
+                            Hitung pengaruh grup fitur (Course Over Ground, Speed Over Ground, serta meteorologi dan oseanografi) dengan importance permutasi seperti di notebook.
                             Model dijalankan ulang {{ $bawaan['n_ulang_pengaruh'] }} kali per grup, jadi prediksi lebih lama.
                         </span>
                     </label>

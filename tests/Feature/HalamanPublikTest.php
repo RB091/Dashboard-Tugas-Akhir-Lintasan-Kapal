@@ -20,9 +20,9 @@ class HalamanPublikTest extends TestCase
     public function test_halaman_publik_tampil_dengan_angka_notebook(): void
     {
         // Sunda 10 menit, kapal bergerak: MDS-DTW unggul di 62,5% lintasan walau rata-rata FDA lebih kecil (uji DM p 0,5287).
-        $this->get('/ringkasan')->assertOk()->assertSee('Hasil uji berpasangan')->assertSee('62,5%')->assertSee('Tidak signifikan')
+        $this->get('/ringkasan')->assertOk()->assertSee('Ringkasan hasil kedua pendekatan')->assertSee('62,5%')->assertSee('Tidak signifikan')
             ->assertSee('88,9%')->assertSee('10 menit');
-        $this->get('/koridor')->assertOk()->assertSee('2.373.385')->assertSee("06°20' LS");
+        $this->get('/koridor')->assertOk()->assertSee('2.373.385')->assertSee("06°20' Lintang Selatan");
         $this->get('/perbandingan/sunda')->assertOk()->assertSee('adam + 6 layer')->assertSee('0,3098')
             ->assertSee('Stride jendela latih')->assertSee('Lurus dan manuver')->assertSee('Lintasan uji bersama');
         $this->get('/perbandingan/madura')->assertOk()->assertSee('11,1%')->assertDontSee('Uji berpasangan belum tersedia');
@@ -30,46 +30,47 @@ class HalamanPublikTest extends TestCase
         $this->get('/perbandingan/tidak-ada')->assertNotFound();
     }
 
-    public function test_beranda_peta_hero_alur_riset_dan_indeks(): void
+    public function test_beranda_pengantar_indikator_peta_dan_navigasi(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('Memetakan pergerakan kapal hingga')
-            ->assertSee('id="peta-hero"', false)->assertSee('data-hero-koridor', false)->assertSee('id="hero-horizon"', false)
-            ->assertSee('4,17 juta titik AIS mentah')
-            ->assertSee('2,37 jt')->assertSee('1.687 kapal')->assertSee('1,80 jt')->assertSee('1.369 kapal')
-            ->assertSee('10 vs 12')->assertSee('6 vs 5')                                   // klaster MDS vs FDA tiap koridor
-            ->assertSee('0,268 / 0,310 km')
-            ->assertSee('data-adegan="4"', false)
+            ->assertSee('Analisis Pergerakan dan Prediksi Lintasan Kapal')
+            // indikator utama dari data notebook
+            ->assertSee('4,17')->assertSee('1.687')->assertSee('1.369')->assertSee('6.824')->assertSee('Horizon prediksi maksimum')
+            // peta geografis interaktif dengan pilihan wilayah, lapisan, dan horizon
+            ->assertSee('id="peta-beranda"', false)->assertSee('data-wilayah="sunda"', false)->assertSee('data-wilayah="madura"', false)
+            ->assertSee('data-lapis="uji"', false)->assertSee('data-lapis="klaster"', false)->assertSee('data-horizon-peta', false)
+            ->assertSee('vendor/leaflet/leaflet.js', false)
+            // alur penelitian lima tahap dalam tab
+            ->assertSee('role="tablist"', false)->assertSee('id="alur-5"', false)
+            ->assertSee('Hermite Cubic Spline Interpolation')->assertSee('10 kelompok dengan Multidimensional Scaling berbasis Dynamic Time Warping', false)
+            // hasil utama pada lintasan uji bersama
+            ->assertSee('id="grafik-hasil-sunda"', false)->assertSee('0,310 km')->assertSee('0,268 km')->assertSee('62,5%')
+            // navigasi ke kelima panel
             ->assertSee('href="'.route('beranda').'"', false)->assertSee('href="'.route('koridor').'"', false)
             ->assertSee('href="'.route('perbandingan').'"', false)->assertSee('href="'.route('prediksi.index').'"', false)
+            ->assertSee('href="'.route('risiko').'"', false)
             ->assertSee('Masuk sebagai pengelola')
-            ->assertSee('data-pil-nav', false)->assertSee('Visualisasi Lintasan Kapal')->assertSee('Data AIS')->assertDontSee('AIS Agt 2026')
-            ->assertDontSee('Kerangka IDCMSA-MSIFE, data AIS Agustus 2026')
-            ->assertDontSee('class="rel"', false);                         // sidebar lama sudah tidak ada
+            ->assertSee('data-pil-nav', false)->assertSee('Dashboard Analisis')->assertSee('Data Automatic Identification System')
+            ->assertDontSee('class="rel"', false);
     }
 
-    public function test_beranda_tema_laut_dengan_kartu_perbandingan_dan_banner(): void
+    public function test_beranda_terang_tanpa_foto_dan_istilah_lengkap(): void
     {
         $html = $this->get('/')->assertOk()
-            ->assertSee('class="tema-laut"', false)->assertSee('css/laut.css', false)
-            ->assertSee('class="hero-ocean-svg"', false)->assertSee('class="hero-wave-divider"', false)
-            ->assertSee('id="hero-ade-mds"', false)->assertSee('id="hero-ade-fda"', false)->assertSee('id="hero-ade"', false)
-            ->assertSee('0,310')->assertSee('0,268')                                     // ADE 10 menit Sunda, kotak awal
+            ->assertDontSee('tema-laut', false)->assertDontSee('css/laut.css', false)->assertDontSee('hero-laut', false)
+            ->assertSee('css/halaman/beranda.css', false)
             ->assertSee('Dua selat, dua aturan navigasi')->assertSee('145 kapal per hari')->assertSee('53.068 kapal per tahun')
-            ->assertSee('4.843 GT')->assertSee('6.106 GT')->assertSee('Perairan dangkal dan semi tertutup.')
-            ->assertSee('data-babak-ke="4"', false)->assertSee('1,57 jt')->assertSee('class="ikon-haluan"', false)
-            ->assertSee('Telusuri hasil lengkap dua koridor')
-            ->assertSee('Bandingkan karakteristik perairan, evaluasi uji statistik, dan simulasi lintasan kapal pada halaman dashboard.')
+            ->assertSee('4.843 Gross Tonnage')->assertSee('6.106 Gross Tonnage')
             ->getContent();
-        // foto latar hero (Pexels) tersedia dalam WebP dan JPEG, besar dan kecil, dan dipakai laut.css
-        foreach (['hero-laut.webp', 'hero-laut.jpg', 'hero-laut-kecil.webp', 'hero-laut-kecil.jpg'] as $berkas) {
-            $this->assertFileExists(public_path('gambar/'.$berkas));
-        }
-        $this->assertStringContainsString('../gambar/hero-laut.webp', file_get_contents(public_path('css/laut.css')));
-        // entitas HTML (&nbsp; dan sejenisnya) didekode dulu agar titik komanya tidak ikut terhitung
-        $teks = html_entity_decode(strip_tags(preg_replace('#<(script|style|svg).*?</>#si', '', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // entitas HTML didekode dulu agar titik komanya tidak ikut terhitung
+        $teks = html_entity_decode(strip_tags(preg_replace('#<(script|style|svg).*?</\1>#si', '', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         foreach (['—', ';', '|', '→', '·'] as $tanda) {
             $this->assertStringNotContainsString($tanda, $teks, "Tanda {$tanda} masih muncul di Beranda");
+        }
+        // istilah ilmiah ditulis lengkap; singkatan hanya boleh di dalam kurung setelah nama lengkapnya
+        $tanpaKurung = preg_replace('/\([A-Z][A-Za-z-]*\)/', '', $teks);
+        foreach (['AIS', 'ADE', 'DCPA', 'TCPA', 'MMSI', 'MDS-DTW', 'FDA-BFPCA', 'IDCMSA', 'MSIFE', 'TSS', 'GT'] as $singkatan) {
+            $this->assertDoesNotMatchRegularExpression('/(?<![\w-])'.preg_quote($singkatan, '/').'(?![\w-])/', $tanpaKurung, "Singkatan {$singkatan} masih tampil di Beranda");
         }
     }
 
@@ -77,7 +78,7 @@ class HalamanPublikTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('family=Manrope:wght@400..800&family=Source+Sans+3:wght@400..700&display=swap', $html);
-        $berkas = ['css/app.css', 'css/laut.css', 'js/inti.js', 'js/halaman/landing.js', 'js/halaman/risiko.js'];
+        $berkas = ['css/app.css', 'css/halaman/beranda.css', 'js/inti.js', 'js/halaman/landing.js', 'js/halaman/risiko.js'];
         $kode = collect($berkas)->map(fn ($b) => file_get_contents(public_path($b)))->implode("\n")
             .collect(glob(resource_path('views/**/*.blade.php')) ?: [])->merge(glob(resource_path('views/*.blade.php')))
                 ->map(fn ($b) => file_get_contents($b))->implode("\n");
@@ -90,7 +91,7 @@ class HalamanPublikTest extends TestCase
         $this->assertStringContainsString('--font-body: "Source Sans 3"', $css);
         $this->assertStringNotContainsString('font-stretch', $css);
         $this->assertStringNotContainsString('scaleX', $css);
-        $this->assertStringNotContainsString('text-transform: uppercase', $css.file_get_contents(public_path('css/laut.css')));
+        $this->assertStringNotContainsString('text-transform: uppercase', $css.file_get_contents(public_path('css/halaman/beranda.css')));
     }
 
     public function test_navigasi_atas_menandai_halaman_aktif(): void
@@ -103,26 +104,26 @@ class HalamanPublikTest extends TestCase
     public function test_ringkasan_kpi_dan_detail_uji_statistik(): void
     {
         $this->get('/ringkasan')->assertOk()
-            ->assertSee('data-tampil-koridor', false)->assertSee('Side-by-Side')
+            ->assertSee('data-tampil-koridor', false)->assertSee('Berdampingan')
             ->assertSee('0,268')->assertSee('0,310')->assertSee('0,231')           // ADE 10 menit FDA, MDS, acuan CV
-            ->assertSee('Detail Uji Statistik')->assertSee('694')
-            ->assertSee('Uji Diebold-Mariano')->assertSee('DM = 0,6347')->assertSee('p = 0,5287')     // sel dm_test Sunda
-            ->assertSee('DM = -3,8504')->assertSee('p = 0,0013')                                  // sel dm_test Madura
-            ->assertSee('MDS-DTW lebih akurat secara signifikan')->assertSee('Selisih galat tidak signifikan')
+            ->assertSee('Kesimpulan utama')->assertSee('694')
+            ->assertSee('Uji Diebold-Mariano')->assertSee('0,6347')->assertSee('0,5287')     // sel dm_test Sunda
+            ->assertSee('-3,8504')->assertSee('0,0013')                                      // sel dm_test Madura
+            ->assertSee('Selisih galat signifikan secara statistik.')->assertSee('Selisih galat tidak signifikan secara statistik.')
             ->assertSee('Kesetaraan data uji')->assertSee('PERMANOVA')->assertSee('PERMDISP')
-            ->assertSee('Kedua data uji setara pada pusat maupun dispersi sebarannya.')
+            ->assertSee('Kedua data uji setara pada pusat maupun keragaman sebarannya.')
             ->assertSee('0,5924')->assertSee('0,7894')->assertSee('0,8082')->assertSee('0,4772')   // p PERMANOVA/PERMDISP
             ->assertDontSee('Belum diuji')
             ->assertDontSee('Wilcoxon')
-            ->assertSee('-0,147 s.d. 0,040')
-            ->assertSee('id="grafik-horizon"', false);
+            ->assertSee('-0,147 sampai 0,040')
+            ->assertSee('id="grafik-horizon-sunda"', false)->assertSee('id="grafik-horizon-madura"', false);
     }
 
     public function test_ringkasan_inferensi_dua_panel_dan_satu_akses_login(): void
     {
         $html = $this->get('/ringkasan')->assertOk()
             ->assertSee('Prediksi dengan model terlatih')
-            ->assertSee('Model hasil notebook digunakan untuk memprediksi data AIS baru tanpa pelatihan ulang.')
+            ->assertSee('Model hasil notebook digunakan untuk memprediksi data Automatic Identification System baru tanpa pelatihan ulang.')
             ->assertSee('Model bawaan per koridor')->assertSee('Prediksi terbaru')
             ->assertSee('Belum ada prediksi')->assertSee('Jalankan prediksi untuk melihat hasil terbaru di sini.')
             ->assertSee('href="'.route('prediksi.index').'">Buka panel Prediksi</a>', false)
@@ -135,8 +136,8 @@ class HalamanPublikTest extends TestCase
     public function test_koridor_penjelajah_bertab_dengan_navstatus_dan_smi(): void
     {
         $this->get('/koridor')->assertOk()
-            ->assertSee('role="tablist"', false)->assertSee('Navstatus &amp; SMI', false)
-            ->assertSee('2,37 Jt')->assertSee('74,5%')->assertSee('1,80 Jt')->assertSee('38,7%')
+            ->assertSee('role="tablist"', false)->assertSee('id="tab-kualitas"', false)->assertSee('Navigation Status')
+            ->assertSee('2,37 juta')->assertSee('74,5%')->assertSee('1,80 juta')->assertSee('38,7%')
             ->assertSee('13,4%')->assertSee('5,8%')                                    // missing Navstatus/ROT/SMI
             ->assertSee('id="grafik-navstatus"', false)->assertSee('id="grafik-smi"', false)
             ->assertSee('2.234.795');                                                  // titik Kelas A Sunda yang mengirim Navstatus
@@ -146,7 +147,7 @@ class HalamanPublikTest extends TestCase
     {
         $respons = $this->get('/perbandingan/sunda')->assertOk()
             ->assertSee('data-horizon data-nilai="1 menit"', false)->assertSee('data-horizon data-nilai="10 menit"', false)
-            ->assertSee('id="grafik-sebaran"', false)->assertSee('Rasio menang/kalah')
+            ->assertSee('id="grafik-sebaran"', false)->assertSee('Lintasan yang lebih akurat')
             ->assertSee('62,5%')->assertSee('Deret waktu atau fungsi kontinu');
         $this->assertSame(4, substr_count($respons->getContent(), 'data-h-blok="10 menit"'));
     }
@@ -155,22 +156,22 @@ class HalamanPublikTest extends TestCase
     {
         $this->get('/perbandingan/sunda')->assertOk()
             ->assertSee('Uji Diebold-Mariano')->assertSee('0,6347')->assertSee('0,5287')
-            ->assertSee('Tidak signifikan')->assertSee('koreksi Harvey-Leybourne-Newbold (HLN)')
-            ->assertSee('Belum diuji')->assertSee('Notebook baru menjalankan uji DM untuk horizon 10 menit.')
+            ->assertSee('Tidak signifikan')->assertSee('Harvey-Leybourne-Newbold')
+            ->assertSee('Belum diuji')->assertSee('baru menjalankan')
             ->assertDontSee('Wilcoxon');
         $this->get('/perbandingan/madura')->assertOk()
             ->assertSee('-3,8504')->assertSee('0,0013')->assertSee('tanda-signifikan', false)
             ->assertDontSee('Wilcoxon');
-        $this->get('/')->assertOk()->assertSee('uji DM p 0,5287')->assertSee('uji DM p 0,0013')->assertDontSee('Wilcoxon');
+        $this->get('/')->assertOk()->assertSee('0,5287')->assertSee('0,0013')->assertSee('uji Diebold-Mariano')->assertDontSee('Wilcoxon');
     }
 
     public function test_koridor_menampilkan_permanova_dan_permdisp(): void
     {
         $this->get('/koridor')->assertOk()
-            ->assertSee('Verifikasi distribusi data uji')->assertSee('PERMANOVA')->assertSee('PERMDISP')
+            ->assertSee('Kesetaraan data uji kedua pendekatan')->assertSee('Permutational Multivariate Analysis of Variance')->assertSee('Permutational Multivariate Analysis of Dispersion')
             ->assertSee('0,611')->assertSee('0,069')->assertSee('-3,051')->assertSee('-0,528')->assertSee('-6,665')
             ->assertSee('0,7683')->assertSee('0,1752')->assertSee('9.999')->assertSee('911')->assertSee('456')
-            ->assertSee('Nilai pseudo-F negatif muncul karena jarak DTW bukan jarak Euclidean.')
+            ->assertSee('jarak Dynamic Time Warping bukan jarak Euclidean.')
             ->assertDontSee('Hasil uji belum tersedia untuk koridor ini.')
             ->assertDontSee('Wilcoxon');
 
@@ -188,9 +189,9 @@ class HalamanPublikTest extends TestCase
         $berkas = \Illuminate\Http\UploadedFile::fake()->createWithContent('hasil_notebook.json', $ekspor);
         $this->actingAs($akun)->post('/data', ['berkas' => $berkas])->assertSessionHasNoErrors();
         $this->get('/koridor')->assertOk()
-            ->assertSee('Pusat sebaran kedua data uji berbeda, sedangkan dispersinya setara.')
-            ->assertSee('Perbedaan terutama berasal dari pergeseran pusat.')
-            ->assertSee('4,500')->assertSee('0,0020')->assertSee('911')->assertSee('DTW mentah');
+            ->assertSee('Pusat sebaran kedua data uji berbeda, sedangkan keragamannya setara.')
+            ->assertSee('Perbedaan terutama berasal dari pergeseran pusat, jadi selisih galat antarpendekatan perlu ditafsirkan hati-hati.')
+            ->assertSee('4,500')->assertSee('0,0020')->assertSee('911')->assertSee('Dynamic Time Warping mentah');
     }
 
     public function test_panel_risiko_tabrakan_terintegrasi_di_dashboard(): void
@@ -199,9 +200,9 @@ class HalamanPublikTest extends TestCase
             ->assertSee('Risiko tabrakan kapal')->assertSee('data-pil-nav', false)              // header dan navigasi utama yang sama
             ->assertSee('href="'.route('risiko').'"', false)
             ->assertSee('data-risiko-koridor', false)->assertSee('data-risiko-metode', false)
-            ->assertSee('id="adegan-cpa"', false)->assertSee('id="ikon-kapal"', false)->assertSee('id="grafik-jarak"', false)
+            ->assertSee('id="peta-risiko"', false)->assertSee('vendor/leaflet/leaflet.js', false)->assertSee('id="grafik-jarak"', false)
             ->assertSee('id="risiko-putar"', false)->assertSee('id="risiko-waktu"', false)
-            ->assertSee('Tingkat risiko dan ketepatan peringatan')->assertSee('MDS-DTW dan FDA-BFPCA dalam kerangka IDCMSA-MSIFE')
+            ->assertSee('Klasifikasi risiko dan ketepatan peringatan')->assertSee('Distance to Closest Point of Approach')
             // angka CPA lintasan uji bersama, keluaran sel jalankan_cpa notebook (Selat Sunda)
             ->assertSee('75,6')->assertSee('85,7')->assertSee('10,9')->assertSee('13,4');
         $html = $respons->getContent();
@@ -214,7 +215,8 @@ class HalamanPublikTest extends TestCase
     {
         $this->get('/prediksi')->assertOk()
             ->assertSee('id="peta-kanvas"', false)->assertSee('data-putar', false)->assertSee('id="laci-telemetri"', false)
-            ->assertSee('Prediksi MDS-DTW')->assertSee('Kecepatan tetap')->assertSee('Belum ada prediksi');
+            ->assertSee('Multidimensional Scaling berbasis Dynamic Time Warping')->assertSee('Kecepatan tetap')->assertSee('Belum ada prediksi')
+            ->assertSee('Perubahan galat tiap menit');
 
         $json = $this->get('/prediksi/contoh/sunda')->assertOk()->json();
         $this->assertSame(['1 menit', '3 menit', '5 menit', '10 menit'], $json['horizon']);
@@ -231,7 +233,7 @@ class HalamanPublikTest extends TestCase
             ->assertSee('Lokasi kajian')
             ->assertSee('145')
             ->assertSee('26,1%')
-            ->assertSee('Jalur terpisah formal (TSS)')
+            ->assertSee('Jalur terpisah formal (Traffic Separation Scheme)')
             ->assertSee('Perairan terbuka tanpa alur formal');
 
         $this->get('/koridor')->assertOk()
@@ -239,8 +241,8 @@ class HalamanPublikTest extends TestCase
             ->assertSee('Lalu lintas')
             ->assertSee('Regulasi')
             ->assertSee('Tren armada 2020-2024')
-            ->assertSee('132,92 juta GT')
-            ->assertSee('6.106 GT')
+            ->assertSee('132,92 juta Gross Tonnage')
+            ->assertSee('6.106 Gross Tonnage')
             ->assertSee('Ashari dkk. (2024)');
     }
 

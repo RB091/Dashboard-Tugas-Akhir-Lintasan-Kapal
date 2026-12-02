@@ -29,7 +29,8 @@
 # Keluaran di FOLDER_EKSPOR:
 #   hasil_notebook.json      -> unggah di dashboard, halaman "Data notebook"
 #   lintasan_uji_sunda.csv   -> data masukan untuk halaman "Prediksi baru"
-#   lintasan_uji_madura.csv     (lintasan uji bersama, lengkap dengan klasternya)
+#   lintasan_uji_madura.csv     (semua lintasan uji bersama kedua pendekatan, lengkap dengan klasternya;
+#                                salin ke storage/app/private/masukan/, bukan contoh/, agar tidak ditandai sintetis)
 #
 # hasil_notebook.json juga memuat "contoh_prediksi": beberapa lintasan uji bersama dengan
 # prediksi kedua pendekatan untuk tiap horizon (1, 3, 5, 10 menit) dari konteks yang sama.
@@ -77,7 +78,7 @@ LURUS_DEG, MANUVER_DEG = 5, 30     # kategori_haluan(J, lurus_deg=5, manuver_deg
 JARAK_CPA_KM, RADIUS_BERSAMA_KM, AMBANG_DCPA_M = 3.0, 5.0, 500.0
 N_LINTASAN_PETA = 20       # cuplikan lintasan per klaster untuk peta klaster
 N_TITIK_PETA = 50          # jumlah titik per lintasan pada peta klaster
-N_LINTASAN_UJI = 8         # lintasan uji bersama yang ditulis ke CSV masukan prediksi
+N_LINTASAN_UJI = None      # None = semua lintasan uji bersama (ada di subset uji MDS-DTW dan FDA-BFPCA)
 N_CONTOH_LINTASAN = 6      # lintasan uji bersama untuk contoh prediksi multi-horizon
 MAKS_JENDELA_CONTOH = 24   # jendela (titik awal prediksi) per lintasan contoh
 MAKS_TITIK_JALUR = 300     # titik jalur penuh per lintasan contoh (diperjarang)
@@ -377,6 +378,9 @@ def bagian_skenario_cpa(kunci, df, mk):
         pilihan.append((k["kapal_a"], k["kapal_b"], float(k["t_ref"]), False))
 
     df_asal = hasil["IDCMSA"]["df"]
+    # titik asal proyeksi ke_meter yang sama dengan _ambil_skenario(), untuk georeferensi pusat skenario di peta
+    J_ref = hasil["IDCMSA"]["J"]
+    lon_ref, lat_ref = float(J_ref["asli"][:, 0, 0].mean()), float(J_ref["asli"][:, 0, 1].mean())
     keluar = []
     for a, b, t_ref, dari_notebook in pilihan:
         try:
@@ -404,6 +408,11 @@ def bagian_skenario_cpa(kunci, df, mk):
             "waktu_acuan": pd.Timestamp(t_ref, unit="s", tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
             "lokasi": [round(float(s0["lonlat_A"][0]), 5), round(float(s0["lonlat_A"][1]), 5)],
             "jarak_awal_m": _bersih(s0["row"]["jarak_awal_m"], 1),
+            # lon/lat titik tengah kedua kapal (asal koordinat meter skenario), kebalikan ke_meter dengan R 6371000 m
+            "pusat_lonlat": [
+                round(lon_ref + float(np.degrees(pusat["IDCMSA"][0] / (6371000.0 * np.cos(np.radians(lat_ref))))), 6),
+                round(lat_ref + float(np.degrees(pusat["IDCMSA"][1] / 6371000.0)), 6),
+            ],
             "klaster": {"mds_dtw": [int(S["IDCMSA"]["klaster_A"]), int(S["IDCMSA"]["klaster_B"])],
                         "fda_bfpca": [int(S["FDA"]["klaster_A"]), int(S["FDA"]["klaster_B"])]},
             "riwayat": {k: bulat(v, pusat["IDCMSA"]) for k, v in riwayat.items()},

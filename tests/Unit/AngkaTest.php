@@ -28,9 +28,9 @@ class AngkaTest extends TestCase
 
     public function test_koordinat_derajat_menit(): void
     {
-        $this->assertSame("06°20' LS", Angka::lintang(-(6 + 20 / 60)));
-        $this->assertSame("105°30' BT", Angka::bujur(105.5));
-        $this->assertSame("106°00' BT", Angka::bujur(105.99999));
+        $this->assertSame("06°20' Lintang Selatan", Angka::lintang(-(6 + 20 / 60)));
+        $this->assertSame("105°30' Bujur Timur", Angka::bujur(105.5));
+        $this->assertSame("106°00' Bujur Timur", Angka::bujur(105.99999));
     }
 
     public function test_gabung_mengganti_daftar_secara_utuh(): void

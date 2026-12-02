@@ -34,7 +34,7 @@
     }));
     if (!hasil.baris.length) {
       const tr = document.createElement('tr');
-      tr.append(D.el('td', { colspan: '8', class: 'redup ais-kosong', text: 'Tidak ada rekaman AIS yang cocok dengan filter ini.' }));
+      tr.append(D.el('td', { colspan: '8', class: 'redup ais-kosong', text: 'Tidak ada rekaman Automatic Identification System yang cocok dengan filter ini.' }));
       isi.append(tr);
     }
     akar.querySelector('[data-ais-rekaman]').textContent = D.fmt(hasil.rekaman, 0);
@@ -63,7 +63,7 @@
     fetch(url + '?' + p.toString(), { headers: { Accept: 'application/json' }, signal: pengendali.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
       .then(gambar)
-      .catch((galat) => { if (galat.name !== 'AbortError') info.textContent = 'Data AIS gagal dimuat. Coba lagi beberapa saat.'; })
+      .catch((galat) => { if (galat.name !== 'AbortError') info.textContent = 'Data Automatic Identification System gagal dimuat. Coba lagi beberapa saat.'; })
       .finally(() => { akar.removeAttribute('aria-busy'); bingkai.classList.remove('memuat'); });
   }
 

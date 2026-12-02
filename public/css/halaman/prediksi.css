@@ -1,0 +1,96 @@
+/*
+ * Panel Prediksi dan halaman pengelola prediksi.
+ *
+ * Ruang kerja: bilah pengaturan di atas, peta geografis dominan di kiri, kolom galat dan karakteristik
+ * prediksi di kanan. Tidak ada panel melayang di atas peta, sehingga di layar ponsel peta tetap utuh dan
+ * kolom samping turun ke bawah peta.
+ */
+
+.prediksi-kepala { margin-top: 2.25rem; }
+
+/* ------------------------------------------------------------------ bilah pengaturan */
+.prediksi-ruang { margin-top: 1.5rem; }
+.prediksi-alat {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.75rem;
+  padding: 1rem 1.25rem; background: var(--lembar); border: 1px solid var(--garis); border-radius: var(--sudut-kartu);
+}
+.alat-grup { display: grid; gap: 0.4rem; min-width: 0; }
+.alat-grup .label-kecil { font: var(--weight-semibold) var(--text-label)/1.3 var(--font-body); color: var(--tinta-redup); }
+.alat-lintasan { flex: 1 1 15rem; }
+.alat-lintasan select { min-height: 2.35rem; padding: 0.35rem 0.65rem; font-size: 0.9375rem; }
+.alat-jendela .navigasi-jendela { min-width: 15rem; }
+.alat-jendela .navigasi-jendela p { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alat-jendela .tombol { min-height: 2.35rem; padding: 0.35rem 0.6rem; }
+.alat-horizon { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.alat-horizon .tombol { min-height: 2.15rem; gap: 0.4rem; }
+
+/* ------------------------------------------------------------------ peta dan kolom samping */
+.prediksi-kisi {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 23rem); gap: 1.5rem;
+  align-items: start; margin-top: 1.25rem;
+}
+.prediksi-peta-blok { min-width: 0; }
+.prediksi-peta { height: clamp(28rem, calc(100vh - var(--tinggi-atas) - 12rem), 46rem); }
+.prediksi-lapis { margin-top: 0.85rem; }
+.prediksi-lapis legend { font: var(--weight-semibold) var(--text-label)/1.3 var(--font-body); color: var(--tinta-redup); margin-bottom: 0.45rem; }
+.prediksi-lapis-daftar { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; }
+.prediksi-lapis-daftar label {
+  display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer;
+  padding: 0.4rem 0.7rem; border: 1px solid var(--garis); border-radius: var(--sudut); background: var(--lembar);
+  font-size: 0.9375rem; line-height: 1.35; transition: border-color var(--cepat), background-color var(--cepat);
+}
+.prediksi-lapis-daftar label:hover { border-color: var(--garis-kuat); }
+.prediksi-lapis-daftar label:has(input:checked) { border-color: var(--garis-kuat); background: var(--permukaan); }
+.prediksi-lapis-daftar input { accent-color: var(--aksen); width: 1rem; height: 1rem; margin: 0; flex: none; }
+.prediksi-lapis-daftar .kunci { white-space: normal; }
+.prediksi-lapis-tetap { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 0.6rem; font-size: var(--text-caption); color: var(--tinta-redup); }
+.kunci-titik-awal::before {
+  width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--tinta);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--tinta);
+}
+
+.prediksi-samping { display: grid; gap: 1.25rem; min-width: 0; }
+.prediksi-samping .panel { padding: 1.15rem 1.2rem 1.1rem; }
+.prediksi-samping .panel + .panel { margin-top: 0; }
+.prediksi-judul-panel { font: var(--weight-semibold) var(--text-card)/1.35 var(--font-heading); letter-spacing: -0.005em; }
+.prediksi-samping .panel-kepala { margin-bottom: 0.75rem; }
+.prediksi-samping .kunci { white-space: normal; align-items: flex-start; line-height: 1.35; font-weight: var(--weight-semibold); font-size: 0.9375rem; }
+.prediksi-samping .kunci::before { margin-top: 0.55em; }
+.telemetri-judul { font: var(--weight-semibold) var(--text-label)/1.3 var(--font-body); color: var(--tinta-redup); display: flex; align-items: center; }
+.telemetri-baris.redam { opacity: 0.45; }
+.prediksi-grafik { height: 14rem; margin-top: 0.85rem; }
+.prediksi-legenda { margin-top: 0.75rem; display: grid; gap: 0.35rem; }
+.prediksi-legenda .kunci { font-weight: var(--weight-regular); font-size: var(--text-caption); }
+.prediksi-fakta { margin-top: 0.65rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.prediksi-fakta dt { font-size: 0.9375rem; line-height: 1.4; }
+.prediksi-fakta dd { font-size: 0.9375rem; line-height: 1.4; overflow-wrap: normal; }
+
+/* penanda warna dengan nama metode lengkap: teks boleh membungkus, garis tetap sejajar baris pertama */
+.kunci-bungkus { white-space: normal; align-items: flex-start; line-height: 1.35; }
+.kunci-bungkus::before { margin-top: 0.6em; }
+.kunci.kunci-bungkus:not(.kunci-garis):not(.kunci-putus):not(.kunci-titik)::before { margin-top: 0.3em; }
+
+/* tabel dengan nama metode lengkap di kepala kolom: teks kepala boleh membungkus */
+.tabel-bungkus thead th { white-space: normal; min-width: 7.5rem; line-height: 1.35; }
+.tabel-bungkus thead th:first-child { min-width: 0; }
+
+@media (max-width: 1180px) {
+  .prediksi-kisi { grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem); }
+}
+
+@media (max-width: 980px) {
+  .prediksi-kepala { margin-top: 1.75rem; }
+  .prediksi-kisi { grid-template-columns: minmax(0, 1fr); }
+  .prediksi-peta { height: clamp(22rem, 62vh, 32rem); }
+  .prediksi-samping { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prediksi-samping > .panel:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .prediksi-alat { padding: 0.9rem 1rem; gap: 0.85rem; }
+  .alat-grup, .alat-lintasan { flex: 1 1 100%; }
+  .alat-jendela .navigasi-jendela { min-width: 0; }
+  .alat-horizon .sakelar { flex: 1 1 auto; }
+  .prediksi-samping { grid-template-columns: minmax(0, 1fr); }
+  .prediksi-lapis-daftar label { flex: 1 1 100%; }
+}

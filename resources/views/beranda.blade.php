@@ -8,35 +8,59 @@
     use App\Support\UjiStatistik;
 
     $metode = config('msife.metode');
+    $nama = fn ($m) => $metode[$m]['nama'] ?? $m;
     $kerangka = $meta['kerangka'] ?? [];
+    $periode = $meta['periode'] ?? [];
     $adaPasangan = collect($ringkasan)->contains(fn ($r) => filled(data_get($r, 'pasangan.strata.bergerak')));
     $adaHorizon = collect($ringkasan)->contains(fn ($r) => collect($r['uji_horizon'])->contains(fn ($u) => filled($u)));
-    $rentang = fn ($ci, $d = 3) => is_array($ci) && count($ci) === 2 ? Angka::desimal($ci[0], $d).' s.d. '.Angka::desimal($ci[1], $d) : Angka::KOSONG;
+    $rentang = fn ($ci, $d = 3) => is_array($ci) && count($ci) === 2 ? Angka::desimal($ci[0], $d).' sampai '.Angka::desimal($ci[1], $d) : Angka::KOSONG;
     $kunciAwal = array_key_first($ringkasan);
+    $daftarHorizon = collect($kerangka['horizon_menit'] ?? config('msife.horizon_menit'))->map(fn ($m) => Angka::bulat($m))->implode(', ');
+    // sel tabel per koridor: disembunyikan saat hanya satu koridor dipilih
+    $sel = fn ($kunci) => 'data-koridor-sel="'.$kunci.'"'.($kunci !== $kunciAwal ? ' hidden' : '');
 @endphp
 
 @section('isi')
-    <header class="kepala-baris kepala-laut">
+    <header class="kepala-baris kepala-panel">
         <div class="kepala-halaman">
-            <p class="kicker">Ringkasan hasil horizon {{ $utama }}</p>
-            <h1>Hasil uji berpasangan kedua pendekatan</h1>
+            <p class="kicker">Ringkasan hasil penelitian, horizon {{ $utama }}</p>
+            <h1>Ringkasan hasil kedua pendekatan</h1>
             <p>
-                MDS-DTW dan FDA-BFPCA diuji pada lintasan uji dan titik awal prediksi yang sama. Galat yang dipakai adalah ADE,
-                yaitu jarak rata-rata posisi prediksi ke posisi asli sepanjang horizon saat kapal bergerak.
-                Signifikansinya diuji dalam dua tahap, yaitu PERMANOVA dengan PERMDISP lalu Diebold-Mariano.
+                Model Multi-Source Information Fusion Enhanced Network (MSIFE) memprediksi posisi kapal hingga {{ $utama }} ke depan.
+                Sebelum dimodelkan, lintasan kapal dikelompokkan dengan dua pendekatan berikut. Halaman ini merangkum akurasi,
+                uji statistik, dan kesimpulan keduanya.
             </p>
+            <ul class="legenda-metode" aria-label="Pendekatan yang dibandingkan">
+                @foreach ($metode as $km => $m)
+                    <li><span class="kunci w-{{ $km }}">{{ $m['nama'] }} ({{ $m['singkatan'] }})</span></li>
+                @endforeach
+            </ul>
         </div>
-        <div class="sakelar" role="group" aria-label="Tampilan koridor">
+        <div class="sakelar" role="group" aria-label="Koridor yang ditampilkan">
             @foreach ($ringkasan as $kunci => $r)
                 <button type="button" data-tampil-koridor data-nilai="{{ $kunci }}" aria-pressed="{{ $kunci === $kunciAwal ? 'true' : 'false' }}">{{ $r['nama'] }}</button>
             @endforeach
-            <button type="button" data-tampil-koridor data-nilai="dua" aria-pressed="false">Side-by-Side</button>
+            <button type="button" data-tampil-koridor data-nilai="dua" aria-pressed="false">Berdampingan</button>
         </div>
     </header>
 
-    {{-- ================================================================ KPI --}}
-    <section class="bagian" aria-labelledby="judul-kpi" style="border-top: 0; margin-top: 2.25rem; padding-top: 0">
-        <h2 id="judul-kpi" class="tersembunyi-visual">Angka utama</h2>
+    <nav class="navigasi-bagian" aria-label="Bagian halaman Ringkasan">
+        <a href="#judul-kpi">Indikator utama</a>
+        <a href="#judul-karakteristik">Karakteristik data</a>
+        <a href="#judul-horizon">Galat per horizon</a>
+        <a href="#judul-banding">Perbandingan pendekatan</a>
+        <a href="#judul-uji">Uji statistik</a>
+        <a href="#judul-kesimpulan">Kesimpulan</a>
+        <a href="#judul-prediksi">Model terlatih</a>
+    </nav>
+
+    {{-- ================================================================ 1. indikator utama --}}
+    <section class="bagian bagian-awal" aria-labelledby="judul-kpi">
+        <h2 id="judul-kpi">Indikator utama pada horizon {{ $utama }}</h2>
+        <p>
+            Average Displacement Error (ADE) adalah rata-rata jarak antara posisi prediksi dan posisi sebenarnya sepanjang horizon.
+            Nilainya dihitung saat kapal bergerak, pada lintasan uji yang sama untuk kedua pendekatan.
+        </p>
         @if ($adaPasangan)
             @foreach ($ringkasan as $kunci => $r)
                 @php
@@ -45,33 +69,32 @@
                     $fdaPersen = data_get($b, 'fda_lebih_baik_persen');
                     $fdaUnggul = is_numeric($fdaPersen) && $fdaPersen > 50;
                 @endphp
-                <div class="kpi-blok" data-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif style="margin-top: 1.5rem">
-                    <p class="kunci w-{{ $kunci }}" style="font-weight: 600; margin-bottom: 0.9rem">{{ $r['nama'] }}</p>
+                <div class="kpi-blok" data-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif>
+                    <p class="kpi-koridor"><span class="kunci w-{{ $kunci }}">{{ $r['nama'] }}</span></p>
                     @if ($b)
                         <div class="kpi-deret">
+                            @foreach (['fda_bfpca' => $b['ADE_fda'], 'mds_dtw' => $b['ADE_mds']] as $km => $nilai)
+                                <div class="kpi">
+                                    <p class="kpi-label"><span class="kunci w-{{ $km }} kunci-bungkus">{{ $nama($km) }}</span></p>
+                                    <p class="kpi-angka">{{ Angka::desimal($nilai, 3) }}<small>km</small></p>
+                                    <p class="kpi-ket">Average Displacement Error pada {{ Angka::bulat($b['n_lintasan']) }} lintasan uji bersama</p>
+                                </div>
+                            @endforeach
                             <div class="kpi">
-                                <p class="kpi-label"><span class="kunci w-fda_bfpca">ADE {{ $utama }} FDA-BFPCA</span></p>
-                                <p class="kpi-angka">{{ Angka::desimal($b['ADE_fda'], 3) }}<small>km</small></p>
-                                <p class="kpi-ket">kapal bergerak, {{ Angka::bulat($b['n_lintasan']) }} lintasan uji bersama</p>
-                            </div>
-                            <div class="kpi">
-                                <p class="kpi-label"><span class="kunci w-mds_dtw">ADE {{ $utama }} MDS-DTW</span></p>
-                                <p class="kpi-angka">{{ Angka::desimal($b['ADE_mds'], 3) }}<small>km</small></p>
-                                <p class="kpi-ket">jendela dan titik awal identik</p>
-                            </div>
-                            <div class="kpi">
-                                <p class="kpi-label">Keunggulan per lintasan</p>
+                                <p class="kpi-label">Lintasan dengan galat lebih kecil
+                                    <x-info label="Tentang keunggulan per lintasan">Persentase lintasan uji yang galatnya lebih kecil untuk pendekatan ini. Arahnya bisa berbeda dengan rata-rata karena segelintir lintasan bergalat besar ikut menggeser rata-rata.</x-info></p>
                                 <p class="kpi-angka">{{ Angka::persen($fdaUnggul ? $fdaPersen : 100 - $fdaPersen, 1) }}</p>
-                                <p class="kpi-ket">dari {{ Angka::bulat($b['n_lintasan']) }} lintasan, galat {{ $fdaUnggul ? 'FDA-BFPCA' : 'MDS-DTW' }} lebih kecil</p>
+                                <p class="kpi-ket">dicapai {{ $nama($fdaUnggul ? 'fda_bfpca' : 'mds_dtw') }}</p>
                             </div>
                             <div class="kpi">
-                                <p class="kpi-label"><span class="kunci w-cv">Acuan kecepatan tetap</span></p>
+                                <p class="kpi-label"><span class="kunci w-cv">Acuan kecepatan tetap</span>
+                                    <x-info label="Tentang acuan kecepatan tetap">Prediksi pembanding tanpa model yang meneruskan kecepatan dan arah terakhir kapal. Nilainya dihitung pada jendela uji Functional Data Analysis dengan Bivariate Functional Principal Component Analysis. Acuan ini sulit dikalahkan saat kapal melaju lurus, tetapi gagal saat kapal bermanuver.</x-info></p>
                                 <p class="kpi-angka">{{ Angka::desimal($cv, 3) }}<small>km</small></p>
-                                <p class="kpi-ket">ekstrapolasi tanpa model, jendela uji FDA-BFPCA</p>
+                                <p class="kpi-ket">Average Displacement Error tanpa model, sebagai pembanding</p>
                             </div>
                         </div>
                     @else
-                        <p class="redup">Uji berpasangan {{ $utama }} belum tersedia untuk koridor ini.</p>
+                        <p>Uji berpasangan {{ $utama }} belum tersedia untuk koridor ini.</p>
                     @endif
                 </div>
             @endforeach
@@ -83,211 +106,376 @@
         @endif
     </section>
 
-    {{-- ================================================================ uji tahap 1: PERMANOVA dan PERMDISP --}}
-    <section class="bagian" aria-labelledby="judul-uji-sebaran">
-        <p class="kicker">Uji statistik tahap 1</p>
-        <h2 id="judul-uji-sebaran">Kesetaraan data uji</h2>
+    {{-- ================================================================ 2. karakteristik data --}}
+    <section class="bagian" aria-labelledby="judul-karakteristik">
+        <p class="kicker">Data penelitian</p>
+        <h2 id="judul-karakteristik">Ringkasan karakteristik data</h2>
         <p>
-            PERMANOVA memeriksa pergeseran pusat sebaran lintasan uji. PERMDISP memeriksa kesamaan dispersinya.
-            Keduanya membandingkan subset uji MDS-DTW dan FDA-BFPCA di tiap selat pada taraf α 0,05.
+            @if (! empty($periode['mulai']) && ! empty($periode['selesai']))
+                Kedua koridor diamati pada periode yang sama,
+                {{ \Illuminate\Support\Carbon::parse($periode['mulai'])->translatedFormat('j F Y') }} sampai
+                {{ \Illuminate\Support\Carbon::parse($periode['selesai'])->translatedFormat('j F Y') }}.
+            @endif
+            Selat Sunda adalah jalur pelayaran internasional Alur Laut Kepulauan Indonesia I, sedangkan Selat Madura menjadi gerbang Pelabuhan Tanjung Perak.
         </p>
-        <div class="kisi kisi-2 rata-atas">
-            @foreach ($ringkasan as $kunci => $r)
-                @include('komponen.uji-sebaran', ['kunci' => $kunci, 'nama' => $r['nama'], 'uji' => $r['uji_statistik']])
-            @endforeach
+        <div class="panel">
+            <div class="gulir">
+                <table class="tabel tabel-koridor">
+                    <thead>
+                    <tr>
+                        <th scope="col">Ukuran</th>
+                        @foreach ($ringkasan as $kunci => $r)
+                            <th scope="col" class="angka" {!! $sel($kunci) !!}><span class="kunci w-{{ $kunci }}">{{ $r['nama'] }}</span></th>
+                        @endforeach
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <th scope="row">Titik Automatic Identification System di dalam batas koridor</th>
+                        @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>@angka(data_get($r, 'mentah.titik'))</td>@endforeach
+                    </tr>
+                    <tr>
+                        <th scope="row">Kapal unik menurut Maritime Mobile Service Identity</th>
+                        @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>@angka(data_get($r, 'mentah.mmsi'))</td>@endforeach
+                    </tr>
+                    <tr>
+                        <th scope="row">Lintasan untuk pemodelan</th>
+                        @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>@angka(data_get($r, 'lintasan.untuk_model'))</td>@endforeach
+                    </tr>
+                    <tr>
+                        <th scope="row">Titik setelah interpolasi {{ Angka::bulat(data_get($ringkasan[$kunciAwal], 'lintasan.interval_s', 60) / 60) }} menit</th>
+                        @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>@angka(data_get($r, 'lintasan.titik_interpolasi'))</td>@endforeach
+                    </tr>
+                    @foreach ($metode as $km => $m)
+                        <tr>
+                            <th scope="row">Kelompok lintasan, <span class="kunci w-{{ $km }} kunci-bungkus">{{ $m['nama'] }}</span></th>
+                            @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>@angka(data_get($r, "embedding.{$km}.n_klaster") ?? data_get($r, "embedding.{$km}.akhir.n_klaster"))</td>@endforeach
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <p class="panel-kaki"><a href="{{ route('koridor') }}#judul-uji-sebaran" class="panah">Rincian uji di halaman Koridor </a></p>
+        <p class="panel-kaki"><a href="{{ route('koridor') }}" class="panah">Lihat peta dan karakteristik lengkap tiap koridor</a></p>
     </section>
 
-    {{-- ================================================================ bento: grafik + temuan --}}
-    @if ($adaPasangan || $adaHorizon)
-        <section class="bento" style="margin-top: 2.5rem" aria-label="Galat menurut horizon dan temuan uji berpasangan">
-            <div class="panel span-7">
-                <h3>Galat menurut horizon (ADE)</h3>
-                <p>ADE kapal bergerak pada data uji tiap pendekatan, horizon {{ collect($kerangka['horizon_menit'] ?? config('msife.horizon_menit'))->map(fn ($m) => Angka::bulat($m))->implode(', ') }} menit. Klik legenda untuk menyembunyikan seri.</p>
-                <div class="grafik grafik-tinggi"><canvas id="grafik-horizon" role="img"
-                    aria-label="ADE kapal bergerak MDS-DTW, FDA-BFPCA, dan kecepatan tetap menurut horizon prediksi"></canvas></div>
-            </div>
-
-            <div class="span-5" style="min-width: 0">
+    {{-- ================================================================ 3. galat menurut horizon --}}
+    @if ($adaHorizon)
+        <section class="bagian" aria-labelledby="judul-horizon">
+            <p class="kicker">Perubahan galat</p>
+            <h2 id="judul-horizon">Galat menurut horizon prediksi
+                <x-info label="Cara membaca grafik">Average Displacement Error kapal bergerak pada data uji tiap pendekatan untuk horizon {{ $daftarHorizon }} menit. Kedua grafik memakai skala sumbu yang sama agar bisa dibandingkan langsung.</x-info></h2>
+            <p>Galat bertambah hampir sebanding dengan panjang horizon. Galat yang tidak melonjak pada horizon panjang menandakan model cukup stabil.</p>
+            <ul class="legenda legenda-grafik" aria-label="Keterangan garis grafik">
+                <li><span class="kunci kunci-putus w-mds_dtw">{{ $nama('mds_dtw') }}</span></li>
+                <li><span class="kunci kunci-titik w-fda_bfpca">{{ $nama('fda_bfpca') }}</span></li>
+                <li><span class="kunci kunci-garis w-cv">Acuan kecepatan tetap</span></li>
+            </ul>
+            <div class="kisi-koridor">
                 @foreach ($ringkasan as $kunci => $r)
-                    @php
-                        $b = data_get($r, 'pasangan.strata.bergerak');
-                        $s = data_get($r, 'pasangan.strata.semua');
-                        $cv = data_get($r, 'uji.fda_bfpca.metrik.bergerak.cv.ADE_km');
-                        $dm = UjiStatistik::dm($r['uji_statistik'], $utama);
-                        $aturDm = UjiStatistik::aturanDm($r['uji_statistik']);
-                        $namaDm = fn ($m) => $m === 'fda_bfpca' ? 'FDA-BFPCA' : 'MDS-DTW';
-                        $fdaPersen = (float) data_get($b, 'fda_lebih_baik_persen', 0);
-                        $rataFda = $b && $b['ADE_fda'] < $b['ADE_mds'];
-                        $maks = $b ? max($b['ADE_fda'], $b['ADE_mds'], (float) $cv, 0.0001) * 1.08 : 1;
-                    @endphp
-                    <div class="panel panel-rona" data-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif style="margin-bottom: 1.5rem">
-                        <h3 class="kunci w-{{ $kunci }}">{{ $r['nama'] }} <span class="tanda tanda-netral" style="margin-left: 0.4rem">{{ $utama }}</span></h3>
-                        @if ($b)
-                            <ul class="temuan" style="margin-top: 1rem">
-                                <li>
-                                    <span class="temuan-ikon" style="--w: var(--{{ $rataFda ? 'fda' : 'mds' }})">Ø</span>
-                                    <div>
-                                        <p class="temuan-judul">{{ $rataFda ? 'FDA-BFPCA' : 'MDS-DTW' }} unggul pada rata-rata galat</p>
-                                        <p class="temuan-ket"><span class="num">{{ Angka::desimal($rataFda ? $b['ADE_fda'] : $b['ADE_mds'], 3) }} km</span> vs <span class="num">{{ Angka::desimal($rataFda ? $b['ADE_mds'] : $b['ADE_fda'], 3) }} km</span></p>
-                                    </div>
-                                </li>
-                                <li>
-                                    <span class="temuan-ikon" style="--w: var(--{{ $fdaPersen > 50 ? 'fda' : 'mds' }})">%</span>
-                                    <div>
-                                        <p class="temuan-judul">{{ $fdaPersen > 50 ? 'FDA-BFPCA' : 'MDS-DTW' }} unggul di sebagian besar lintasan</p>
-                                        <p class="temuan-ket">{{ Angka::persen($fdaPersen > 50 ? $fdaPersen : 100 - $fdaPersen, 1) }} dari {{ Angka::bulat($b['n_lintasan']) }} lintasan</p>
-                                    </div>
-                                </li>
-                                <li>
-                                    <span class="temuan-ikon" style="--w: var(--{{ $dm && $dm['signifikan'] ? 'aksen' : 'tinta-samar' }})">DM</span>
-                                    <div>
-                                        @if ($dm)
-                                            <p class="temuan-judul">
-                                                {{ $dm['signifikan'] ? $namaDm($dm['unggul']).' lebih akurat secara signifikan' : 'Selisih galat tidak signifikan' }}
-                                                <span class="tanda {{ $dm['signifikan'] ? 'tanda-signifikan' : 'tanda-tidak' }}" style="margin-left: 0.3rem">{{ $dm['signifikan'] ? 'Signifikan' : 'Tidak signifikan' }}</span>
-                                            </p>
-                                            <p class="temuan-ket">
-                                                Uji Diebold-Mariano <span class="num">DM = {{ Angka::desimal($dm['statistik'], 4) }}</span>, <span class="num">p = {{ Angka::nilaiP($dm['p']) }}</span>.
-                                                {{ $dm['signifikan'] ? '' : 'Galat '.$namaDm($dm['unggul']).' lebih rendah, tetapi belum bermakna pada α 0,05.' }}
-                                                {{ $rataFda !== ($fdaPersen > 50) ? 'Rata-rata galat dan mayoritas lintasan menunjuk arah yang berbeda.' : '' }}
-                                            </p>
-                                        @else
-                                            <p class="temuan-judul">Uji Diebold-Mariano belum tersedia</p>
-                                            <p class="temuan-ket">Notebook belum menguji horizon {{ $utama }} untuk koridor ini.</p>
-                                        @endif
-                                    </div>
-                                </li>
-                            </ul>
-
-                            <div class="bar-banding" style="margin-top: 1.1rem" aria-label="Perbandingan ADE">
-                                @foreach ([['fda_bfpca', 'FDA-BFPCA', $b['ADE_fda']], ['mds_dtw', 'MDS-DTW', $b['ADE_mds']], ['cv', 'Kec. tetap', $cv]] as [$w, $nama, $v])
-                                    <div class="bar-baris">
-                                        <span class="kunci w-{{ $w }}">{{ $nama }}</span>
-                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--{{ $w === 'fda_bfpca' ? 'fda' : ($w === 'mds_dtw' ? 'mds' : 'cv') }}); width: {{ is_numeric($v) ? round($v / $maks * 100, 1) : 0 }}%"></span></span>
-                                        <span class="angka">{{ Angka::desimal($v, 3) }}</span>
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            <div style="margin-top: 1.1rem">
-                                <div class="menang-kalah" role="img" aria-label="Persentase lintasan yang dimenangkan tiap pendekatan">
-                                    <span style="width: {{ round($fdaPersen, 2) }}%; background: var(--fda)"></span>
-                                    <span style="width: {{ round(100 - $fdaPersen, 2) }}%; background: var(--mds)"></span>
-                                </div>
-                                <div class="menang-kalah-ket">
-                                    <span>FDA-BFPCA {{ Angka::persen($fdaPersen, 1) }}</span>
-                                    <span>MDS-DTW {{ Angka::persen(100 - $fdaPersen, 1) }}</span>
-                                </div>
-                            </div>
-
-                            <details class="rincian" style="margin-top: 1.25rem">
-                                <summary>Detail Uji Statistik</summary>
-                                <div class="rincian-isi">
-                                    <dl class="fakta">
-                                        <dt>Jendela bergerak</dt><dd>{{ Angka::bulat($b['n_jendela']) }}</dd>
-                                        <dt>Lintasan uji bersama</dt><dd>{{ Angka::bulat($b['n_lintasan']) }}</dd>
-                                        @if ($dm)
-                                            <dt>Statistik Diebold-Mariano</dt><dd>{{ Angka::desimal($dm['statistik'], 4) }}</dd>
-                                            <dt>p Diebold-Mariano</dt><dd>{{ Angka::nilaiP($dm['p']) }}</dd>
-                                            <dt>Pengaturan uji DM, {{ $aturDm['sisi'] }}</dt><dd>{{ $aturDm['hln'] ? 'HLN, ' : '' }}h = {{ $aturDm['h'] }}</dd>
-                                        @endif
-                                        <dt>CI 95% selisih ADE (FDA − MDS)</dt><dd>{{ $rentang(data_get($b, 'ci95_selisih_ADE_km')) }} km</dd>
-                                        <dt>Median selisih ADE per lintasan</dt><dd>{{ Angka::desimal(data_get($b, 'median_selisih_ADE'), 4) }} km</dd>
-                                        <dt>FDE FDA-BFPCA / MDS-DTW</dt><dd>{{ Angka::desimal(data_get($b, 'FDE_fda'), 3) }} / {{ Angka::desimal(data_get($b, 'FDE_mds'), 3) }} km</dd>
-                                        @if ($s)
-                                            <dt>ADE FDA-BFPCA / MDS-DTW, semua jendela</dt><dd>{{ Angka::desimal($s['ADE_fda'], 3) }} / {{ Angka::desimal($s['ADE_mds'], 3) }} km</dd>
-                                        @endif
-                                        @if ($cv !== null)
-                                            <dt>Kecepatan tetap (jendela uji FDA-BFPCA)</dt><dd>{{ Angka::desimal($cv, 3) }} km</dd>
-                                        @endif
-                                    </dl>
-                                    <p class="panel-kaki">
-                                        CI dihitung dengan bootstrap per lintasan. Selisih negatif berarti FDA-BFPCA lebih akurat.
-                                        Statistik DM positif berarti galat MDS-DTW lebih besar.
-                                    </p>
-                                </div>
-                            </details>
-                        @else
-                            <p class="redup" style="margin-top: 0.75rem">Uji berpasangan {{ $utama }} belum tersedia untuk koridor ini.</p>
-                        @endif
+                    <div class="panel" data-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif>
+                        <h3><span class="kunci w-{{ $kunci }}">{{ $r['nama'] }}</span></h3>
+                        <div class="grafik"><canvas id="grafik-horizon-{{ $kunci }}" role="img"
+                            aria-label="Average Displacement Error kapal bergerak kedua pendekatan dan acuan kecepatan tetap menurut horizon, {{ $r['nama'] }}"></canvas></div>
                     </div>
                 @endforeach
-                <p class="kecil"><a href="{{ route('perbandingan') }}" class="panah">Rincian perbandingan per horizon </a></p>
             </div>
         </section>
     @endif
 
-    {{-- ================================================================ dua koridor --}}
-    <section class="bagian" aria-labelledby="judul-koridor">
-        <p class="kicker">Wilayah studi</p>
-        <h2 id="judul-koridor">Dua koridor</h2>
-        <p>Kotak putus-putus biru menandai batas wilayah studi. Garis pantai dari Natural Earth 10m, sama dengan gambar di notebook.</p>
-
-        <div class="kisi kisi-2">
-            @foreach ($ringkasan as $kunci => $r)
-                <div class="panel">
-                    <h3 class="kunci w-{{ $kunci }}">{{ $r['nama'] }}</h3>
-                    <div class="peta peta-kecil" data-peta-kecil="{{ $kunci }}" role="img" aria-label="Peta batas koridor {{ $r['nama'] }}" style="margin-top: 1rem"></div>
-                    <dl class="fakta" style="margin-top: 1rem">
-                        <dt>Titik AIS di dalam batas koridor</dt><dd>@angka(data_get($r, 'mentah.titik'))</dd>
-                        <dt>Kapal (MMSI unik)</dt><dd>@angka(data_get($r, 'mentah.mmsi'))</dd>
-                        <dt>Lintasan untuk pemodelan</dt><dd>@angka(data_get($r, 'lintasan.untuk_model'))</dd>
-                        <dt>Titik setelah interpolasi {{ data_get($r, 'lintasan.interval_s', 60) }} detik</dt><dd>@angka(data_get($r, 'lintasan.titik_interpolasi'))</dd>
-                        @foreach ($metode as $km => $m)
-                            <dt>Klaster {{ $m['nama'] }}</dt><dd>@angka(data_get($r, "embedding.{$km}.n_klaster") ?? data_get($r, "embedding.{$km}.akhir.n_klaster"))</dd>
-                        @endforeach
-                    </dl>
-                </div>
-            @endforeach
-        </div>
-        <p class="panel-kaki"><a href="{{ route('koridor') }}" class="panah">Karakteristik data tiap koridor </a></p>
-    </section>
-
-    {{-- ================================================================ waktu embedding --}}
-    <section class="bagian" aria-labelledby="judul-waktu">
-        <p class="kicker">Biaya komputasi</p>
-        <h2 id="judul-waktu">Waktu embedding</h2>
+    {{-- ================================================================ 4. perbandingan kedua pendekatan --}}
+    <section class="bagian" aria-labelledby="judul-banding">
+        <p class="kicker">Perbandingan hasil</p>
+        <h2 id="judul-banding">Perbandingan hasil kedua pendekatan</h2>
         <p>
-            MDS-DTW harus menghitung jarak DTW untuk setiap pasangan lintasan. FDA-BFPCA cukup memuluskan tiap lintasan
-            dengan B-spline lalu menghitung komponen utama fungsional.
+            Galat dibandingkan pada lintasan dan titik awal prediksi yang sama, sehingga selisihnya murni berasal dari cara pengelompokan.
+            Biaya komputasi pengelompokan ikut ditampilkan karena menentukan kelayakan pada koridor yang ramai.
         </p>
         <div class="bento">
-            <div class="panel span-7">
-                <div class="grafik grafik-pendek"><canvas id="grafik-waktu" role="img"
-                    aria-label="Waktu komputasi embedding MDS-DTW dan FDA-BFPCA per koridor, skala logaritmik"></canvas></div>
-                <p class="panel-kaki">Skala logaritmik. Waktu MDS-DTW adalah waktu perhitungan DTW di notebook, belum termasuk langkah MDS.</p>
+            <div class="span-7 tumpuk-koridor">
+                @foreach ($ringkasan as $kunci => $r)
+                    @php
+                        $b = data_get($r, 'pasangan.strata.bergerak');
+                        $cv = data_get($r, 'uji.fda_bfpca.metrik.bergerak.cv.ADE_km');
+                        $fdaPersen = (float) data_get($b, 'fda_lebih_baik_persen', 0);
+                        $maks = $b ? max($b['ADE_fda'], $b['ADE_mds'], (float) $cv, 0.0001) * 1.08 : 1;
+                    @endphp
+                    <div class="panel" data-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif>
+                        <div class="panel-kepala">
+                            <div>
+                                <h3><span class="kunci w-{{ $kunci }}">{{ $r['nama'] }}</span></h3>
+                                <p>Average Displacement Error kapal bergerak, horizon {{ $utama }}</p>
+                            </div>
+                        </div>
+                        @if ($b)
+                            <div class="bar-susun" aria-label="Perbandingan Average Displacement Error">
+                                @foreach ([['fda_bfpca', 'fda', $nama('fda_bfpca'), $b['ADE_fda']], ['mds_dtw', 'mds', $nama('mds_dtw'), $b['ADE_mds']], ['cv', 'cv', 'Acuan kecepatan tetap', $cv]] as [$w, $var, $label, $v])
+                                    <div class="bar-susun-baris">
+                                        <span class="kunci w-{{ $w }} kunci-bungkus">{{ $label }}</span>
+                                        <span class="bar-jalur"><span class="bar-isi" style="--w: var(--{{ $var }}); width: {{ is_numeric($v) ? round($v / $maks * 100, 1) : 0 }}%"></span></span>
+                                        <span class="angka">{{ Angka::desimal($v, 3) }} km</span>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <h4 class="sub-judul">Porsi lintasan dengan galat lebih kecil</h4>
+                            <div class="menang-kalah" role="img" aria-label="Porsi lintasan dengan galat lebih kecil: {{ $nama('fda_bfpca') }} {{ Angka::persen($fdaPersen, 1) }}, {{ $nama('mds_dtw') }} {{ Angka::persen(100 - $fdaPersen, 1) }}">
+                                <span style="width: {{ round($fdaPersen, 2) }}%; background: var(--fda)"></span>
+                                <span style="width: {{ round(100 - $fdaPersen, 2) }}%; background: var(--mds)"></span>
+                            </div>
+                            <div class="menang-kalah-ket menang-kalah-bungkus">
+                                <span class="kunci w-fda_bfpca kunci-bungkus">{{ Angka::persen($fdaPersen, 1) }} lintasan</span>
+                                <span class="kunci w-mds_dtw kunci-bungkus">{{ Angka::persen(100 - $fdaPersen, 1) }} lintasan</span>
+                            </div>
+                        @else
+                            <p>Uji berpasangan {{ $utama }} belum tersedia untuk koridor ini.</p>
+                        @endif
+                    </div>
+                @endforeach
             </div>
-            <div class="span-5">
-                <div class="gulir">
-                    <table class="tabel">
-                        <thead><tr><th>Koridor</th><th class="angka">MDS-DTW</th><th class="angka">FDA-BFPCA</th><th class="angka">Rasio</th></tr></thead>
+
+            <div class="panel span-5">
+                <div class="panel-kepala">
+                    <div>
+                        <h3>Waktu komputasi pengelompokan</h3>
+                        <p>Sumbu waktu memakai skala logaritmik.
+                            <x-info label="Tentang waktu Multidimensional Scaling berbasis Dynamic Time Warping">Waktunya hanya mencakup perhitungan jarak Dynamic Time Warping di notebook, belum termasuk langkah Multidimensional Scaling. Perhitungan ini membandingkan setiap pasangan lintasan, sehingga tumbuh kuadratik terhadap jumlah lintasan.</x-info></p>
+                    </div>
+                </div>
+                <div class="grafik grafik-pendek"><canvas id="grafik-waktu" role="img"
+                    aria-label="Waktu komputasi kedua pendekatan per koridor, skala logaritmik"></canvas></div>
+                <ul class="legenda legenda-grafik" style="margin-top: 0.75rem" aria-label="Keterangan warna batang">
+                    @foreach ($metode as $km => $m)
+                        <li><span class="kunci w-{{ $km }} kunci-bungkus">{{ $m['nama'] }}</span></li>
+                    @endforeach
+                </ul>
+                <div class="gulir" style="margin-top: 0.5rem">
+                    <table class="tabel tabel-rapat tabel-koridor">
+                        <thead>
+                        <tr>
+                            <th scope="col">Pendekatan</th>
+                            @foreach ($ringkasan as $kunci => $r)<th scope="col" class="angka" {!! $sel($kunci) !!}>{{ $r['nama'] }}</th>@endforeach
+                        </tr>
+                        </thead>
                         <tbody>
-                        @foreach ($ringkasan as $kunci => $r)
-                            @php
-                                $tm = data_get($r, 'embedding.mds_dtw.waktu_detik');
-                                $tf = data_get($r, 'embedding.fda_bfpca.waktu_detik');
-                            @endphp
+                        @foreach ($metode as $km => $m)
                             <tr>
-                                <th>{{ $r['nama'] }}</th>
-                                <td class="angka">{{ Angka::durasi($tm) }}</td>
-                                <td class="angka">{{ Angka::durasi($tf) }}</td>
-                                <td class="angka">{{ $tm && $tf ? Angka::bulat($tm / $tf).' kali' : Angka::KOSONG }}</td>
+                                <th scope="row"><span class="kunci w-{{ $km }} kunci-bungkus">{{ $m['nama'] }}</span></th>
+                                @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>{{ Angka::durasi(data_get($r, "embedding.{$km}.waktu_detik")) }}</td>@endforeach
                             </tr>
                         @endforeach
+                        <tr>
+                            <th scope="row">Perbandingan waktu</th>
+                            @foreach ($ringkasan as $kunci => $r)
+                                @php
+                                    $tm = data_get($r, 'embedding.mds_dtw.waktu_detik');
+                                    $tf = data_get($r, 'embedding.fda_bfpca.waktu_detik');
+                                @endphp
+                                <td class="angka" {!! $sel($kunci) !!}>{{ $tm && $tf ? Angka::bulat($tm / $tf).' kali' : Angka::KOSONG }}</td>
+                            @endforeach
+                        </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
+        <p class="panel-kaki"><a href="{{ route('perbandingan') }}" class="panah">Lihat perbandingan lengkap per horizon</a></p>
     </section>
 
-    {{-- ================================================================ prediksi --}}
+    {{-- ================================================================ 5. uji statistik --}}
+    <section class="bagian" aria-labelledby="judul-uji">
+        <p class="kicker">Uji statistik</p>
+        <h2 id="judul-uji">Ringkasan uji statistik</h2>
+        <p>
+            Pengujian berlangsung dua tahap. Tahap pertama memastikan data uji kedua pendekatan setara, karena tiap pendekatan
+            membagi lintasan menurut kelompoknya sendiri. Tahap kedua menguji apakah selisih galat kedua pendekatan berbeda nyata.
+        </p>
+
+        <h3 class="judul-tahap">Tahap 1. Kesetaraan data uji
+            <x-info label="Tentang uji tahap 1">Permutational Multivariate Analysis of Variance (PERMANOVA) memeriksa apakah pusat sebaran lintasan uji bergeser. Permutational Multivariate Analysis of Dispersion (PERMDISP) memeriksa apakah keragamannya sama.</x-info></h3>
+        <div class="kisi-koridor">
+            @foreach ($ringkasan as $kunci => $r)
+                <div class="kisi-koridor-isi" data-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif>
+                    @include('komponen.uji-sebaran', ['kunci' => $kunci, 'nama' => $r['nama'], 'uji' => $r['uji_statistik']])
+                </div>
+            @endforeach
+        </div>
+        <p class="panel-kaki"><a href="{{ route('koridor') }}#judul-uji-sebaran" class="panah">Lihat rincian uji kesetaraan di halaman Koridor</a></p>
+
+        <h3 class="judul-tahap">Tahap 2. Uji Diebold-Mariano pada horizon {{ $utama }}
+            <x-info label="Tentang uji Diebold-Mariano">Uji ini membandingkan Average Displacement Error per lintasan kedua pendekatan. Statistik positif berarti galat Multidimensional Scaling berbasis Dynamic Time Warping lebih besar. Taraf signifikansi 5%.</x-info></h3>
+        <div class="panel">
+            <div class="gulir">
+                <table class="tabel tabel-koridor">
+                    <thead>
+                    <tr>
+                        <th scope="col">Ukuran</th>
+                        @foreach ($ringkasan as $kunci => $r)<th scope="col" class="angka" {!! $sel($kunci) !!}><span class="kunci w-{{ $kunci }}">{{ $r['nama'] }}</span></th>@endforeach
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @php
+                        $dmSemua = collect($ringkasan)->map(fn ($r) => UjiStatistik::dm($r['uji_statistik'], $utama));
+                        $aturSemua = collect($ringkasan)->map(fn ($r) => UjiStatistik::aturanDm($r['uji_statistik']));
+                    @endphp
+                    <tr>
+                        <th scope="row">Statistik Diebold-Mariano</th>
+                        @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>{{ $dmSemua[$kunci] ? Angka::desimal($dmSemua[$kunci]['statistik'], 4) : Angka::KOSONG }}</td>@endforeach
+                    </tr>
+                    <tr>
+                        <th scope="row">Nilai p</th>
+                        @foreach ($ringkasan as $kunci => $r)<td class="angka" {!! $sel($kunci) !!}>{{ $dmSemua[$kunci] ? Angka::nilaiP($dmSemua[$kunci]['p']) : Angka::KOSONG }}</td>@endforeach
+                    </tr>
+                    <tr>
+                        <th scope="row">Status pada taraf 5%</th>
+                        @foreach ($ringkasan as $kunci => $r)
+                            <td class="angka" {!! $sel($kunci) !!}>
+                                @if ($dmSemua[$kunci])
+                                    <span class="tanda {{ $dmSemua[$kunci]['signifikan'] ? 'tanda-signifikan' : 'tanda-tidak' }}">{{ $dmSemua[$kunci]['signifikan'] ? 'Signifikan' : 'Tidak signifikan' }}</span>
+                                @else
+                                    Belum diuji
+                                @endif
+                            </td>
+                        @endforeach
+                    </tr>
+                    <tr>
+                        <th scope="row">Galat lebih rendah</th>
+                        @foreach ($ringkasan as $kunci => $r)
+                            <td class="angka sel-teks" {!! $sel($kunci) !!}>{{ $dmSemua[$kunci] ? $nama($dmSemua[$kunci]['unggul']) : Angka::KOSONG }}</td>
+                        @endforeach
+                    </tr>
+                    <tr>
+                        <th scope="row">Pengaturan uji</th>
+                        @foreach ($ringkasan as $kunci => $r)
+                            <td class="angka sel-teks" {!! $sel($kunci) !!}>Uji {{ $aturSemua[$kunci]['sisi'] }}, h = {{ $aturSemua[$kunci]['h'] }}{{ $aturSemua[$kunci]['hln'] ? ', koreksi Harvey-Leybourne-Newbold' : '' }}</td>
+                        @endforeach
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <details class="rincian" style="margin-top: 1.25rem">
+                <summary>Rincian uji berpasangan</summary>
+                <div class="rincian-isi">
+                    <div class="gulir">
+                        <table class="tabel tabel-rapat tabel-koridor">
+                            <thead>
+                            <tr>
+                                <th scope="col">Ukuran</th>
+                                @foreach ($ringkasan as $kunci => $r)<th scope="col" class="angka" {!! $sel($kunci) !!}>{{ $r['nama'] }}</th>@endforeach
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @php
+                                $rinci = [
+                                    ['Jendela prediksi kapal bergerak', fn ($b, $s, $cv) => Angka::bulat(data_get($b, 'n_jendela'))],
+                                    ['Lintasan uji bersama', fn ($b, $s, $cv) => Angka::bulat(data_get($b, 'n_lintasan'))],
+                                    ['Selang kepercayaan 95% selisih Average Displacement Error', fn ($b, $s, $cv) => $rentang(data_get($b, 'ci95_selisih_ADE_km')).' km'],
+                                    ['Median selisih Average Displacement Error per lintasan', fn ($b, $s, $cv) => Angka::desimal(data_get($b, 'median_selisih_ADE'), 4).' km'],
+                                    ['Final Displacement Error, '.$nama('fda_bfpca'), fn ($b, $s, $cv) => Angka::desimal(data_get($b, 'FDE_fda'), 3).' km'],
+                                    ['Final Displacement Error, '.$nama('mds_dtw'), fn ($b, $s, $cv) => Angka::desimal(data_get($b, 'FDE_mds'), 3).' km'],
+                                    ['Average Displacement Error semua jendela, '.$nama('fda_bfpca'), fn ($b, $s, $cv) => Angka::desimal(data_get($s, 'ADE_fda'), 3).' km'],
+                                    ['Average Displacement Error semua jendela, '.$nama('mds_dtw'), fn ($b, $s, $cv) => Angka::desimal(data_get($s, 'ADE_mds'), 3).' km'],
+                                    ['Acuan kecepatan tetap pada jendela uji '.$nama('fda_bfpca'), fn ($b, $s, $cv) => Angka::desimal($cv, 3).' km'],
+                                ];
+                            @endphp
+                            @foreach ($rinci as [$label, $nilai])
+                                <tr>
+                                    <th scope="row">{{ $label }}</th>
+                                    @foreach ($ringkasan as $kunci => $r)
+                                        <td class="angka" {!! $sel($kunci) !!}>{{ $nilai(data_get($r, 'pasangan.strata.bergerak'), data_get($r, 'pasangan.strata.semua'), data_get($r, 'uji.fda_bfpca.metrik.bergerak.cv.ADE_km')) }}</td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="panel-kaki">
+                        Selang kepercayaan dihitung dengan bootstrap per lintasan. Selisih adalah galat Functional Data Analysis dengan
+                        Bivariate Functional Principal Component Analysis dikurangi galat pendekatan lainnya.
+                        Selisih negatif berarti Functional Data Analysis dengan Bivariate Functional Principal Component Analysis lebih akurat.
+                    </p>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    {{-- ================================================================ 6. kesimpulan utama --}}
+    <section class="bagian" aria-labelledby="judul-kesimpulan">
+        <p class="kicker">Kesimpulan</p>
+        <h2 id="judul-kesimpulan">Kesimpulan utama</h2>
+        <p>Kesimpulan berikut hanya merangkum angka yang sudah ditampilkan di bagian sebelumnya.</p>
+        <div class="kisi-koridor">
+            @foreach ($ringkasan as $kunci => $r)
+                @php
+                    $b = data_get($r, 'pasangan.strata.bergerak');
+                    $dm = UjiStatistik::dm($r['uji_statistik'], $utama);
+                    $sb = UjiStatistik::sebaran($r['uji_statistik']);
+                    $fdaPersen = (float) data_get($b, 'fda_lebih_baik_persen', 0);
+                    $rataFda = $b && $b['ADE_fda'] < $b['ADE_mds'];
+                    $mayoritasFda = $fdaPersen > 50;
+                    $tm = data_get($r, 'embedding.mds_dtw.waktu_detik');
+                    $tf = data_get($r, 'embedding.fda_bfpca.waktu_detik');
+                    // galat bertambah seiring horizon untuk kedua pendekatan (dibaca dari titik grafik)
+                    $naik = collect($r['uji_horizon'])->every(function ($u) {
+                        $titik = collect((array) $u)->sortBy('menit')->map(fn ($h) => data_get($h, 'metrik.bergerak.model.ADE_km'))->filter(fn ($v) => is_numeric($v))->values();
+                        return $titik->count() > 1 && $titik->last() > $titik->first();
+                    });
+                @endphp
+                <article class="panel kesimpulan" data-koridor-blok="{{ $kunci }}" @if ($kunci !== $kunciAwal) hidden @endif aria-label="Kesimpulan {{ $r['nama'] }}">
+                    <h3><span class="kunci w-{{ $kunci }}">{{ $r['nama'] }}</span></h3>
+                    @if ($b)
+                        <ol class="kesimpulan-daftar">
+                            <li>
+                                <strong>Rata-rata galat {{ $nama($rataFda ? 'fda_bfpca' : 'mds_dtw') }} lebih kecil.</strong>
+                                Nilainya {{ Angka::desimal($rataFda ? $b['ADE_fda'] : $b['ADE_mds'], 3) }} km, dibanding
+                                {{ Angka::desimal($rataFda ? $b['ADE_mds'] : $b['ADE_fda'], 3) }} km pada pendekatan lainnya.
+                            </li>
+                            <li>
+                                <strong>{{ $nama($mayoritasFda ? 'fda_bfpca' : 'mds_dtw') }} lebih akurat pada {{ Angka::persen($mayoritasFda ? $fdaPersen : 100 - $fdaPersen, 1) }} lintasan.</strong>
+                                @if ($rataFda !== $mayoritasFda)
+                                    Arahnya berbeda dengan rata-rata karena segelintir lintasan bergalat besar ikut menggeser rata-rata.
+                                @else
+                                    Arahnya sejalan dengan rata-rata galat.
+                                @endif
+                            </li>
+                            @if ($dm)
+                                <li>
+                                    @if ($dm['signifikan'])
+                                        <strong>Selisih galat signifikan secara statistik.</strong>
+                                        Uji Diebold-Mariano memberi nilai p {{ Angka::nilaiP($dm['p']) }}, jadi {{ $nama($dm['unggul']) }} lebih akurat.
+                                    @else
+                                        <strong>Selisih galat tidak signifikan secara statistik.</strong>
+                                        Uji Diebold-Mariano memberi nilai p {{ Angka::nilaiP($dm['p']) }}, jadi akurasi kedua pendekatan setara pada horizon {{ $utama }}.
+                                    @endif
+                                </li>
+                            @endif
+                            @if ($sb['tersedia'])
+                                <li><strong>{{ UjiStatistik::kesimpulanSebaran($sb['utama'])[0] }}</strong> {{ UjiStatistik::kesimpulanSebaran($sb['utama'])[1] }}</li>
+                            @endif
+                            @if ($naik)
+                                <li><strong>Galat kedua pendekatan bertambah seiring panjang horizon.</strong> Makin jauh posisi yang diprediksi, makin besar galatnya.</li>
+                            @endif
+                            @if ($tm && $tf && $tf < $tm)
+                                <li>
+                                    <strong>Pengelompokan {{ $nama('fda_bfpca') }} {{ Angka::bulat($tm / $tf) }} kali lebih cepat.</strong>
+                                    Selisih ini makin penting pada koridor yang ramai.
+                                </li>
+                            @endif
+                        </ol>
+                    @else
+                        <p>Kesimpulan belum tersedia karena uji berpasangan {{ $utama }} belum ada untuk koridor ini.</p>
+                    @endif
+                </article>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- ================================================================ 7. prediksi dengan model terlatih --}}
     <section class="bagian bagian-inferensi" aria-labelledby="judul-prediksi">
         <p class="kicker">Inferensi</p>
         <h2 id="judul-prediksi">Prediksi dengan model terlatih</h2>
-        <p>Model hasil notebook digunakan untuk memprediksi data AIS baru tanpa pelatihan ulang.</p>
+        <p>Model hasil notebook digunakan untuk memprediksi data Automatic Identification System baru tanpa pelatihan ulang.</p>
 
         <div class="kisi-inferensi">
             {{-- kolom kiri: model bawaan tiap koridor --}}
@@ -304,10 +492,10 @@
                                     @php $aktif = optional($modelAktif->get($kunci))->firstWhere('metode', $km); @endphp
                                     <td>
                                         @if ($aktif)
-                                            <span class="model-isi">{{ $aktif->labelHorizon() }}, {{ $aktif->jumlah_klaster }} klaster</span>
+                                            <span class="model-isi">{{ $aktif->labelHorizon() }}, {{ $aktif->jumlah_klaster }} kelompok</span>
                                             @if ($aktif->contoh) <span class="model-status">Contoh sintetis</span> @endif
                                         @else
-                                            <span class="redup">Belum ada</span>
+                                            <span class="model-status model-status-netral">Belum ada</span>
                                         @endif
                                     </td>
                                 @endforeach
@@ -329,13 +517,13 @@
                             <path d="M17 34V28M23.5 34V22M30 34V25.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
                         </svg>
                         <p class="kosong-prediksi-judul">Belum ada prediksi</p>
-                        <p class="redup">Jalankan prediksi untuk melihat hasil terbaru di sini.</p>
+                        <p>Jalankan prediksi untuk melihat hasil terbaru di sini.</p>
                         <a class="panah" href="{{ route('prediksi.index') }}">Buka panel Prediksi</a>
                     </div>
                 @else
                     <div class="gulir" style="margin-top: 1rem">
                         <table class="tabel tabel-model">
-                            <thead><tr><th scope="col">Data</th>@foreach ($metode as $m)<th scope="col" class="angka">ADE {{ $m['nama'] }}</th>@endforeach</tr></thead>
+                            <thead><tr><th scope="col">Data</th>@foreach ($metode as $m)<th scope="col" class="angka">Average Displacement Error, {{ $m['nama'] }}</th>@endforeach</tr></thead>
                             <tbody>
                             @foreach ($prediksiTerbaru as $p)
                                 <tr>
@@ -367,7 +555,9 @@
     </section>
 @endsection
 
-@include('komponen.pustaka-peta')
+@push('gaya-akhir')
+    <link rel="stylesheet" href="@aset('css/halaman/ringkasan.css')">
+@endpush
 
 @include('komponen.data', ['data' => $dataHalaman])
 

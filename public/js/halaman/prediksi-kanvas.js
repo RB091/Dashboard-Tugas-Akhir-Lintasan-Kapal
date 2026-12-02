@@ -1,7 +1,10 @@
 /*
- * Kanvas peta halaman Prediksi: lintasan uji riil dengan prediksi MDS-DTW, FDA-BFPCA, dan kecepatan
- * tetap untuk tiap horizon (model 1, 3, 5, 10 menit dari konteks yang sama), pemutar horizon, dan
- * laci telemetri galat. Data contoh dimuat per koridor dari /prediksi/contoh/{koridor}.
+ * Ruang kerja halaman Prediksi: lintasan uji bersama dengan prediksi kedua pendekatan dan acuan kecepatan
+ * tetap untuk tiap horizon (model 1, 3, 5, 10 menit dari riwayat enam menit yang sama), grafik galat tiap
+ * menit, dan karakteristik prediksi. Data contoh dimuat per koridor dari /prediksi/contoh/{koridor}.
+ *
+ * Galat dihitung di sini dengan jarak haversine dari koordinat prediksi dan posisi aktual yang sudah
+ * diekspor notebook, sama seperti Average Displacement Error dan Final Displacement Error di notebook.
  */
 (function () {
   'use strict';
@@ -11,24 +14,31 @@
   if (!data || !wadah || !D.peta || !window.L) return;
   const L = window.L;
   const W = D.W;
+  const N = D.NAMA || {};
   const $ = (id) => document.getElementById(id);
   const HORIZON = data.horizon || [];
   const label = (h) => (Number.isInteger(Number(h)) ? String(Number(h)) : String(h).replace('.', ',')) + ' menit';
+  const namaPelaku = (p) => (p === 'cv' ? 'Kecepatan tetap' : (data.metode || {})[p] || N[p] || p);
+
+  // Gaya garis sama dengan legenda dan grafik: aktual garis penuh navy, metode putus biru dan titik teal, acuan putus abu.
   const GAYA = {
     asli: { color: W.asli, weight: 3.5, opacity: 0.95 },
     mds_dtw: { color: W.mds_dtw, weight: 3, dashArray: '9 6' },
-    fda_bfpca: { color: W.fda_bfpca, weight: 3, dashArray: '2 6' },
-    cv: { color: W.cv, weight: 2, dashArray: '10 4 2 4', opacity: 0.85 },
+    fda_bfpca: { color: W.fda_bfpca, weight: 3.2, dashArray: '1 6', lineCap: 'round' },
+    cv: { color: W.cv, weight: 2.2, dashArray: '10 4 2 4', opacity: 0.9 },
   };
+  const PELAKU = ['mds_dtw', 'fda_bfpca', 'cv'];
 
   const keadaan = {
     koridor: data.koridor_awal, lintasan: 0, jendela: 0, hIdx: HORIZON.length - 1,
     lapis: { asli: true, mds_dtw: true, fda_bfpca: true, cv: false }, putar: null,
   };
+  document.querySelectorAll('[data-lapis]').forEach((c) => { keadaan.lapis[c.dataset.lapis] = c.checked; });
   const cache = {};
   let peta = null;
   let lapis = null;
   let contoh = null;
+  let grafik = null;
 
   // ------------------------------------------------------------------ galat
   function jarakM(a, b) {
@@ -39,18 +49,27 @@
     const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
-  function galat(pred, asli, n) {
-    if (!pred || !asli) return null;
+  /** Galat tiap menit (meter) antara prediksi dan posisi aktual sampai n menit. */
+  function galatMenit(pred, asli, n) {
+    if (!pred || !asli) return [];
     const g = [];
     for (let i = 0; i < n && i < pred.length && i < asli.length; i++) g.push(jarakM(pred[i], asli[i]));
+    return g;
+  }
+  function galat(pred, asli, n) {
+    const g = galatMenit(pred, asli, n);
     if (!g.length) return null;
     return { ade: g.reduce((s, v) => s + v, 0) / g.length, fde: g[g.length - 1] };
   }
   const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  /** "2026-08-08T13:54:00Z" -> "8 Agustus 2026, 13.54 UTC" */
+  /** "2026-08-08T13:54:00Z" -> "8 Agustus 2026, 13.54 Coordinated Universal Time" */
   const waktuID = (iso) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
-    return m ? Number(m[3]) + ' ' + BULAN[Number(m[2]) - 1] + ' ' + m[1] + ', ' + m[4] + '.' + m[5] + ' UTC' : (iso || '');
+    return m ? Number(m[3]) + ' ' + BULAN[Number(m[2]) - 1] + ' ' + m[1] + ', ' + m[4] + '.' + m[5] + ' Coordinated Universal Time' : (iso || '');
+  };
+  const waktuSingkat = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+    return m ? Number(m[3]) + ' ' + BULAN[Number(m[2]) - 1].slice(0, 3) + ', ' + m[4] + '.' + m[5] : (iso || '');
   };
   const prediksiDari = (j, p, h) => (p === 'cv' ? (j.cv || []).slice(0, Number(h)) : ((j.prediksi || {})[p] || {})[label(h)]);
 
@@ -69,17 +88,6 @@
     return L.latLngBounds(D.peta.keLatLng(titik));
   }
 
-  function arahkan(j) {
-    const lebar = wadah.clientWidth;
-    const sempit = lebar < 980;
-    const panel = $('panel-kendali');
-    const opsi = sempit
-      ? { paddingTopLeft: [24, panel && !panel.classList.contains('terlipat') ? panel.offsetHeight + 24 : 90], paddingBottomRight: [24, 170] }
-      : { paddingTopLeft: [(panel ? panel.offsetWidth : 320) + 48, 40], paddingBottomRight: [lacaTerbuka() ? 360 : 70, 120] };
-    peta.fitBounds(batasJendela(j), Object.assign({ maxZoom: 16 }, opsi));
-  }
-  const lacaTerbuka = () => { const l = $('laci-telemetri'); return l && !l.classList.contains('terlipat'); };
-
   function gambar(sesuaikan) {
     if (!contoh || !peta) return;
     lapis.clearLayers();
@@ -90,53 +98,97 @@
     const n = Number(h);
     const warnaKoridor = (data.koridor[keadaan.koridor] || {}).warna || W.tinta;
 
-    L.polyline(D.peta.keLatLng(l.jalur), { color: warnaKoridor, weight: 1.5, opacity: 0.35, interactive: false }).addTo(lapis);
-    L.polyline(D.peta.keLatLng(j.konteks), { color: W.konteks, weight: 4.5, opacity: 0.95, interactive: false })
-      .bindTooltip('Konteks enam menit terakhir').addTo(lapis);
+    L.polyline(D.peta.keLatLng(l.jalur), { color: warnaKoridor, weight: 1.5, opacity: 0.45, interactive: false }).addTo(lapis);
+    L.polyline(D.peta.keLatLng(j.konteks), { color: W.konteks, weight: 4.5, opacity: 0.95 })
+      .bindTooltip('Riwayat enam menit sebelum titik awal').addTo(lapis);
     const asal = j.konteks[j.konteks.length - 1];
 
     if (keadaan.lapis.asli) {
       const asli = j.asli.slice(0, n);
-      L.polyline(D.peta.keLatLng([asal].concat(asli)), GAYA.asli).addTo(lapis);
-      asli.forEach((p, i) => L.circleMarker([p[1], p[0]], { radius: i === asli.length - 1 ? 5.5 : 3, color: '#fff', weight: 1.5, fillColor: W.asli, fillOpacity: 1 })
-        .bindTooltip('Posisi asli, menit ke-' + (i + 1)).addTo(lapis));
+      L.polyline(D.peta.keLatLng([asal].concat(asli)), Object.assign({ interactive: false }, GAYA.asli)).addTo(lapis);
+      asli.forEach((p, i) => L.circleMarker([p[1], p[0]], { radius: i === asli.length - 1 ? 5.5 : 3.5, color: '#fff', weight: 1.5, fillColor: W.asli, fillOpacity: 1 })
+        .bindTooltip('Posisi aktual, menit ke-' + (i + 1)).addTo(lapis));
     }
-    ['cv', 'mds_dtw', 'fda_bfpca'].forEach((p) => {
+    PELAKU.forEach((p) => {
       if (!keadaan.lapis[p]) return;
       const pred = prediksiDari(j, p, h);
       if (!pred || !pred.length) return;
-      const nama = p === 'cv' ? 'Kecepatan tetap' : data.metode[p];
+      const g = galatMenit(pred, j.asli, n);
       L.polyline(D.peta.keLatLng([asal].concat(pred)), Object.assign({ lineCap: 'round', interactive: false }, GAYA[p])).addTo(lapis);
-      const ujung = pred[pred.length - 1];
-      const g = galat(pred, j.asli, n);
-      L.circleMarker([ujung[1], ujung[0]], { radius: 6, color: GAYA[p].color, weight: 2.5, fillColor: '#fff', fillOpacity: 1 })
-        .bindTooltip(nama + ', menit ke-' + pred.length + (g ? ', galat ' + D.fmt(g.fde, 0) + ' m' : '')).addTo(lapis);
+      pred.forEach((q, i) => {
+        const ujung = i === pred.length - 1;
+        L.circleMarker([q[1], q[0]], {
+          radius: ujung ? 6 : 3, color: GAYA[p].color, weight: ujung ? 2.5 : 1.5, fillColor: '#fff', fillOpacity: 1,
+        }).bindTooltip(namaPelaku(p) + ', menit ke-' + (i + 1) + (g[i] !== undefined ? ', galat ' + D.fmt(g[i], 0) + ' m' : '')).addTo(lapis);
+      });
     });
     L.circleMarker([asal[1], asal[0]], { radius: 7, color: '#fff', weight: 2.5, fillColor: W.tinta, fillOpacity: 1 })
       .bindTooltip('Titik awal prediksi, ' + waktuID(j.waktu)).addTo(lapis);
 
-    if (sesuaikan) arahkan(j);
+    if (sesuaikan) peta.fitBounds(batasJendela(j), { maxZoom: 16, padding: [36, 36] });
     telemetri(l, j, h);
+    gambarGrafik(j, h);
   }
 
-  // ------------------------------------------------------------------ telemetri
+  // ------------------------------------------------------------------ galat, grafik, dan karakteristik
   function telemetri(l, j, h) {
     const n = Number(h);
     $('tel-horizon').textContent = label(h);
     $('tel-ket').replaceChildren('Lintasan ', D.el('span', { class: 'num', text: l.id }),
-      ', jendela ' + (keadaan.jendela + 1) + ' dari ' + l.jendela.length + ' (' + (j.bergerak ? 'kapal bergerak' : 'kapal nyaris diam') + ').');
-    ['mds_dtw', 'fda_bfpca', 'cv'].forEach((p) => {
+      ', titik awal ' + (keadaan.jendela + 1) + ' dari ' + l.jendela.length + '.');
+    PELAKU.forEach((p) => {
       const g = galat(prediksiDari(j, p, h), j.asli, n);
       document.querySelector('[data-tel-ade="' + p + '"]').textContent = g ? D.fmt(g.ade, 0) : '-';
       document.querySelector('[data-tel-fde="' + p + '"]').textContent = g ? D.fmt(g.fde, 0) + ' m' : '-';
       const semua = l.jendela.map((x) => galat(prediksiDari(x, p, h), x.asli, n)).filter(Boolean);
       document.querySelector('[data-tel-rerata="' + p + '"]').textContent = semua.length
         ? D.fmt(semua.reduce((s, x) => s + x.ade, 0) / semua.length, 0) + ' m' : '-';
+      const baris = document.querySelector('[data-tel-baris="' + p + '"]');
+      if (baris) baris.classList.toggle('redam', !keadaan.lapis[p]);
     });
-    $('tel-klaster').textContent = (l.klaster || {}).mds_dtw + ' / ' + (l.klaster || {}).fda_bfpca;
+    $('tel-waktu').textContent = waktuID(j.waktu);
+    $('tel-kondisi').textContent = j.bergerak ? 'Bergerak' : 'Nyaris diam';
     $('tel-pindah').textContent = D.fmt(j.pindah_m, 0) + ' m';
+    $('tel-klaster-mds').textContent = (l.klaster || {}).mds_dtw ?? '-';
+    $('tel-klaster-fda').textContent = (l.klaster || {}).fda_bfpca ?? '-';
     $('tel-n').textContent = D.fmt(l.jendela.length);
-    $('kanvas-jendela').textContent = 'Jendela ' + (keadaan.jendela + 1) + ' dari ' + l.jendela.length + ', ' + waktuID(j.waktu);
+    $('tel-titik').textContent = D.ada(l.n_titik) ? D.fmt(l.n_titik) : '-';
+    $('kanvas-jendela').textContent = (keadaan.jendela + 1) + ' dari ' + l.jendela.length + ', ' + waktuSingkat(j.waktu);
+  }
+
+  function gambarGrafik(j, h) {
+    const n = Number(h);
+    const menit = Array.from({ length: n }, (_, i) => i + 1);
+    const set = PELAKU.map((p) => D.setGaris(p, namaPelaku(p), galatMenit(prediksiDari(j, p, h), j.asli, n), {
+      hidden: !keadaan.lapis[p], pointRadius: n > 5 ? 3 : 4, borderWidth: p === 'cv' ? 1.8 : 2.2,
+    }));
+    if (grafik) {
+      grafik.data.labels = menit;
+      grafik.data.datasets = set;
+      grafik.update('none');
+      return;
+    }
+    grafik = D.grafik('grafik-galat-menit', {
+      type: 'line',
+      data: { labels: menit, datasets: set },
+      options: {
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 4, right: 6 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (b) => 'Menit ke-' + b[0].label,
+              label: (c) => ' ' + c.dataset.label + ': ' + D.fmt(c.parsed.y, 0) + ' m',
+            },
+          },
+        },
+        scales: {
+          x: { title: { display: true, text: 'Menit setelah titik awal' }, grid: { display: false } },
+          y: D.sumbu('Galat (m)', { desimal: 0 }),
+        },
+      },
+    });
   }
 
   // ------------------------------------------------------------------ kendali
@@ -144,7 +196,7 @@
     const select = $('kanvas-lintasan');
     select.replaceChildren(...contoh.lintasan.map((l, i) => {
       const bergerak = l.jendela.filter((j) => j.bergerak).length;
-      return D.el('option', { value: String(i), text: l.id + ' (' + l.jendela.length + ' jendela, ' + bergerak + ' bergerak)' });
+      return D.el('option', { value: String(i), text: l.id + ' (' + l.jendela.length + ' titik awal, ' + bergerak + ' bergerak)' });
     }));
     select.value = String(keadaan.lintasan);
   }
@@ -168,7 +220,7 @@
     contoh = cache[k];
     buatPeta();
     if (!contoh || !(contoh.lintasan || []).length) {
-      $('kanvas-jendela').textContent = 'Contoh belum tersedia untuk koridor ini.';
+      $('kanvas-jendela').textContent = 'Contoh belum tersedia untuk wilayah ini.';
       return;
     }
     keadaan.lintasan = 0;
@@ -176,29 +228,30 @@
     pilihLintasan(0);
   }
 
-  const geser = $('kanvas-horizon');
-  const keluaran = $('kanvas-horizon-nilai');
+  const tombolH = Array.from(document.querySelectorAll('[data-kanvas-h]'));
   function setH(i, sesuaikan) {
     keadaan.hIdx = Math.max(0, Math.min(HORIZON.length - 1, i));
-    geser.value = String(keadaan.hIdx);
-    const lbl = label(HORIZON[keadaan.hIdx]);
-    keluaran.textContent = lbl;
-    geser.setAttribute('aria-valuetext', lbl);
-    document.querySelectorAll('[data-skala]').forEach((s) => s.classList.toggle('aktif', Number(s.dataset.skala) === keadaan.hIdx));
+    tombolH.forEach((t) => t.setAttribute('aria-pressed', String(Number(t.dataset.nilai) === keadaan.hIdx)));
     gambar(sesuaikan);
   }
-  geser.addEventListener('input', () => { hentikan(); setH(Number(geser.value), false); });
+  tombolH.forEach((t) => t.addEventListener('click', () => { hentikan(); setH(Number(t.dataset.nilai), false); }));
 
   const tombolPutar = document.querySelector('[data-putar]');
+  const IKON_PUTAR = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5 L13 8 L4 13.5 Z" fill="currentColor"/></svg>';
+  const IKON_JEDA = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>';
+  function setTombolPutar(main) {
+    if (!tombolPutar) return;
+    tombolPutar.innerHTML = (main ? IKON_JEDA : IKON_PUTAR) + '<span>' + (main ? 'Jeda' : 'Putar') + '</span>';
+    tombolPutar.setAttribute('aria-label', main ? 'Jeda pemutaran horizon' : 'Putar semua horizon berurutan');
+  }
   function hentikan() {
     if (keadaan.putar) clearInterval(keadaan.putar);
     keadaan.putar = null;
-    if (tombolPutar) { tombolPutar.textContent = '▶'; tombolPutar.setAttribute('aria-label', 'Putar proyeksi'); }
+    setTombolPutar(false);
   }
   function putar() {
     if (keadaan.putar) { hentikan(); return; }
-    tombolPutar.textContent = '❚❚';
-    tombolPutar.setAttribute('aria-label', 'Jeda proyeksi');
+    setTombolPutar(true);
     if (keadaan.hIdx >= HORIZON.length - 1) setH(0, false);
     keadaan.putar = setInterval(() => {
       if (keadaan.hIdx >= HORIZON.length - 1) { hentikan(); return; }
@@ -219,32 +272,6 @@
     gambar(false);
   }));
   D.pilihan('[data-kanvas-koridor]', (k) => muatKoridor(k));
-
-  // laci telemetri dan panel kendali yang bisa dilipat
-  const tombolLaci = document.querySelector('[data-laci-tombol]');
-  if (tombolLaci) {
-    tombolLaci.addEventListener('click', () => {
-      const laci = $('laci-telemetri');
-      const buka = laci.classList.toggle('terlipat') === false;
-      tombolLaci.setAttribute('aria-expanded', String(buka));
-      tombolLaci.setAttribute('aria-label', buka ? 'Lipat telemetri' : 'Buka telemetri');
-      tombolLaci.firstElementChild.textContent = buka ? '›' : '‹';
-    });
-  }
-  const tombolLipat = document.querySelector('[data-lipat-kendali]');
-  if (tombolLipat) {
-    tombolLipat.addEventListener('click', () => {
-      const panel = $('panel-kendali');
-      const lipat = panel.classList.toggle('terlipat');
-      tombolLipat.setAttribute('aria-expanded', String(!lipat));
-      tombolLipat.textContent = lipat ? 'Buka' : 'Lipat';
-    });
-  }
-  // di layar sempit, laci telemetri mulai terlipat agar peta terlihat
-  if (window.matchMedia('(max-width: 980px)').matches) {
-    if (tombolLaci) tombolLaci.click();
-    if (tombolLipat) tombolLipat.click();        // panel kendali juga mulai terlipat agar peta terlihat
-  }
 
   setH(keadaan.hIdx, false);
   muatKoridor(keadaan.koridor);

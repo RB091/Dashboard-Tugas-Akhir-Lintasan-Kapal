@@ -8,12 +8,17 @@ use App\Support\UjiStatistik;
 use Illuminate\View\View;
 
 /**
- * Beranda: peta hero penuh layar, alur riset (scrollytelling), dan indeks navigasi.
- * Semua angka dibaca dari hasil_notebook.json yang sama dengan halaman lain.
+ * Beranda: pengantar penelitian, indikator utama, peta geografis interaktif, karakteristik dua perairan,
+ * alur penelitian, hasil utama, dan navigasi panel. Semua angka dibaca dari hasil_notebook.json yang sama
+ * dengan panel lain. Data peta adalah cuplikan koordinat aktual (diperjarang agar halaman tetap ringan).
  */
 class LandingController extends Controller
 {
-    private const MAKS_KAPAL_HERO = 4;
+    /** Cuplikan lintasan hasil pengelompokan per pendekatan per koridor (diambil merata dari tiap klaster). */
+    private const MAKS_LINTASAN_KLASTER = 60;
+
+    /** Titik maksimal per cuplikan lintasan klaster. */
+    private const MAKS_TITIK_KLASTER = 25;
 
     public function __invoke(HasilNotebook $hasil): View
     {
@@ -24,6 +29,7 @@ class LandingController extends Controller
         $koridor = [];
         foreach (config('msife.koridor') as $kunci => $atur) {
             $k = (array) $hasil->ambil("koridor.{$kunci}", []);
+            $pasangan = (array) $hasil->ambil("perbandingan.{$kunci}", []);
             $koridor[$kunci] = $atur + StatistikKoridor::ringkas($k) + [
                 'kelas_titik_persen' => (array) data_get($k, 'kelas_titik_persen', []),
                 'lintasan' => (array) data_get($k, 'lintasan', []),
@@ -35,12 +41,10 @@ class LandingController extends Controller
                         ->pluck('total')->filter()->sortDesc()->values()->all(),
                 ]])->all(),
                 'pasangan' => $hasil->ambil("perbandingan.{$kunci}.horizon.{$utama}.strata.bergerak"),
-                'dm' => UjiStatistik::dm((array) $hasil->ambil("perbandingan.{$kunci}", []), $utama),
-                'horizon' => collect(config('msife.metode'))->mapWithKeys(fn ($m, $km) => [
-                    $km => collect($horizon)->mapWithKeys(fn ($h) => [
-                        (string) $h => $hasil->ambil("model.{$kunci}.{$km}.uji.".$label($h).'.metrik.bergerak.model.ADE_km'),
-                    ])->filter(fn ($v) => is_numeric($v))->all(),
-                ])->all(),
+                'dm' => UjiStatistik::dm($pasangan, $utama),
+                'sebaran' => UjiStatistik::sebaran($pasangan),
+                'cpa' => (array) data_get($pasangan, 'cpa_bersama', []),
+                'contoh' => $this->jendelaContoh($hasil, $kunci),
             ];
         }
 
@@ -49,100 +53,102 @@ class LandingController extends Controller
             'meta' => $hasil->ambil('meta', []),
             'horizon' => $horizon,
             'utama' => $utama,
-            'grafik' => $this->grafikHorizon($koridor, $horizon),
             'dataHalaman' => [
+                'horizon' => $horizon,
+                'utama' => $utama,
+                'nama' => collect(config('msife.metode'))->map(fn ($m) => $m['nama'])->all(),
                 'koridor' => collect($koridor)->map(fn ($k, $kunci) => [
                     'nama' => $k['nama'],
                     'warna' => $k['warna'],
                     'peta' => collect((array) $hasil->ambil("koridor.{$kunci}", []))->only(['bbox', 'garis_potong', 'pelabuhan'])->all(),
-                    'jejak' => $this->jejakLatar($hasil, $kunci),
-                    'kapal' => $this->kapalHero($hasil, $kunci),
+                    'klaster' => collect(config('msife.metode'))->mapWithKeys(fn ($m, $km) => [$km => $this->cuplikanKlaster($hasil, $kunci, $km)])->all(),
+                    'uji' => $this->lintasanUji($hasil, $kunci),
                     'ade' => collect($horizon)->mapWithKeys(fn ($h) => [(string) $h => [
-                        'mds' => $hasil->ambil("perbandingan.{$kunci}.horizon.".$label($h).'.strata.bergerak.ADE_mds'),
-                        'fda' => $hasil->ambil("perbandingan.{$kunci}.horizon.".$label($h).'.strata.bergerak.ADE_fda'),
+                        'mds_dtw' => $hasil->ambil("perbandingan.{$kunci}.horizon.".$label($h).'.strata.bergerak.ADE_mds'),
+                        'fda_bfpca' => $hasil->ambil("perbandingan.{$kunci}.horizon.".$label($h).'.strata.bergerak.ADE_fda'),
                     ]])->all(),
                 ])->all(),
-                'horizon' => $horizon,
-                'metode' => collect(config('msife.metode'))->map(fn ($m) => $m['nama'])->all(),
             ],
         ]);
     }
 
-    /** Cuplikan lintasan klaster (latar peta hero), diperjarang agar halaman tetap ringan. */
-    private function jejakLatar(HasilNotebook $hasil, string $kunci): array
+    /** Cuplikan lintasan klaster, diambil bergiliran dari tiap klaster lalu diperjarang. */
+    private function cuplikanKlaster(HasilNotebook $hasil, string $kunci, string $metode): array
     {
-        return collect((array) $hasil->ambil("lintasan_klaster.{$kunci}.mds_dtw", []))
-            ->take(90)
-            ->map(fn ($l) => collect($l['jalur'] ?? [])->filter(fn ($p, $i) => $i % 2 === 0)->values()->all())
-            ->filter(fn ($j) => count($j) > 2)->values()->all();
-    }
-
-    /**
-     * Kapal contoh untuk animasi hero: satu jendela bergerak per lintasan uji bersama, dengan
-     * prediksi MSIFE kedua pendekatan untuk tiap horizon (dari bagian contoh_prediksi).
-     */
-    private function kapalHero(HasilNotebook $hasil, string $kunci): array
-    {
-        $kapal = [];
-        foreach ((array) $hasil->ambil("contoh_prediksi.{$kunci}.lintasan", []) as $l) {
-            $jendela = collect($l['jendela'] ?? []);
-            $j = $jendela->where('bergerak', true)->sortByDesc('pindah_m')->first();
-            if (! $j) {
-                continue;
+        $perKlaster = collect((array) $hasil->ambil("lintasan_klaster.{$kunci}.{$metode}", []))
+            ->groupBy('cluster')->sortKeys()->map->values();
+        $pilih = [];
+        for ($i = 0; count($pilih) < self::MAKS_LINTASAN_KLASTER; $i++) {
+            $tambah = false;
+            foreach ($perKlaster as $klaster => $daftar) {
+                if (isset($daftar[$i]) && count($pilih) < self::MAKS_LINTASAN_KLASTER) {
+                    $pilih[] = ['k' => (int) $klaster, 'j' => $this->perjarang($daftar[$i]['jalur'] ?? [], self::MAKS_TITIK_KLASTER, 4)];
+                    $tambah = true;
+                }
             }
-            $kapal[] = [
-                'id' => $l['id'],
-                'jalur' => $l['jalur'] ?? [],
-                'konteks' => $j['konteks'],
-                'asli' => $j['asli'],
-                'prediksi' => $j['prediksi'],
-            ];
-            if (count($kapal) >= self::MAKS_KAPAL_HERO) {
+            if (! $tambah) {
                 break;
             }
         }
 
-        return $kapal;
+        return array_values(array_filter($pilih, fn ($l) => count($l['j']) > 1));
     }
 
     /**
-     * Koordinat SVG grafik mini "ADE kapal bergerak menurut horizon" (babak 4 alur riset).
-     * Dihitung di server agar tidak butuh JavaScript.
+     * Lintasan uji bersama untuk peta: jalur aktual dan satu jendela kapal bergerak (perpindahan terbesar)
+     * berisi riwayat enam menit, posisi aktual, serta prediksi kedua pendekatan untuk tiap horizon.
      */
-    private function grafikHorizon(array $koridor, array $horizon): array
+    private function lintasanUji(HasilNotebook $hasil, string $kunci): array
     {
-        // kanan 36 px: label "10 mnt" di ujung sumbu X rata tengah, jadi butuh ruang setengah lebar teksnya
-        [$lebar, $tinggi, $kiri, $kanan, $atas, $bawah] = [460, 280, 44, 36, 16, 34];
-        $nilai = collect($koridor)->flatMap(fn ($k) => collect($k['horizon'])->flatten())->filter(fn ($v) => is_numeric($v));
-        if ($nilai->isEmpty() || ! $horizon) {
-            return [];
+        $keluar = [];
+        foreach ((array) $hasil->ambil("contoh_prediksi.{$kunci}.lintasan", []) as $l) {
+            $j = collect($l['jendela'] ?? [])->where('bergerak', true)->sortByDesc('pindah_m')->first();
+            $keluar[] = [
+                'id' => $l['id'],
+                'klaster' => $l['klaster'] ?? null,
+                'jalur' => $this->perjarang($l['jalur'] ?? [], 120, 5),
+                'jendela' => $j ? [
+                    'waktu' => $j['waktu'] ?? null,
+                    'konteks' => $j['konteks'] ?? [],
+                    'asli' => $j['asli'] ?? [],
+                    'prediksi' => $j['prediksi'] ?? [],
+                ] : null,
+            ];
         }
-        $maksX = max($horizon);
-        $maksY = max(0.1, ceil($nilai->max() * 10) / 10);
-        $x = fn ($m) => round($kiri + ($m / $maksX) * ($lebar - $kiri - $kanan), 1);
-        $y = fn ($v) => round($tinggi - $bawah - ($v / $maksY) * ($tinggi - $atas - $bawah), 1);
 
-        $garis = [];
-        foreach ($koridor as $kunci => $k) {
-            foreach ($k['horizon'] as $metode => $titik) {
-                if (! $titik) {
-                    continue;
+        return $keluar;
+    }
+
+    /** Jendela contoh untuk tahap pemodelan di alur penelitian: lintasan uji pertama dengan perpindahan terbesar. */
+    private function jendelaContoh(HasilNotebook $hasil, string $kunci): ?array
+    {
+        $terbaik = null;
+        foreach ((array) $hasil->ambil("contoh_prediksi.{$kunci}.lintasan", []) as $l) {
+            foreach ((array) ($l['jendela'] ?? []) as $j) {
+                if (($j['bergerak'] ?? false) && (! $terbaik || ($j['pindah_m'] ?? 0) > $terbaik['pindah_m'])) {
+                    $terbaik = $j + ['id' => $l['id']];
                 }
-                $garis[] = [
-                    'warna' => $k['warna'],
-                    'putus' => $metode === 'fda_bfpca',
-                    'label' => $k['nama'].', '.config("msife.metode.{$metode}.nama"),
-                    'titik' => collect($titik)->map(fn ($v, $m) => ['x' => $x((float) $m), 'y' => $y($v), 'menit' => (float) $m, 'nilai' => $v])->values()->all(),
-                ];
             }
         }
-        $langkahY = $maksY <= 0.4 ? 0.1 : 0.2;
 
-        return [
-            'lebar' => $lebar, 'tinggi' => $tinggi, 'kiri' => $kiri, 'kanan' => $kanan, 'atas' => $atas, 'bawah' => $bawah,
-            'garis' => $garis,
-            'sumbuX' => array_map(fn ($m) => ['x' => $x($m), 'label' => $m], $horizon),
-            'sumbuY' => array_map(fn ($v) => ['y' => $y($v), 'label' => $v], range(0, $maksY + 1e-9, $langkahY)),
-        ];
+        return $terbaik;
+    }
+
+    /** Ambil paling banyak $maks titik secara merata (titik awal dan akhir tetap), dibulatkan $desimal angka. */
+    private function perjarang(array $jalur, int $maks, int $desimal): array
+    {
+        $n = count($jalur);
+        if ($n === 0) {
+            return [];
+        }
+        $langkah = max(1, (int) ceil($n / $maks));
+        $hasil = [];
+        foreach ($jalur as $i => $p) {
+            if ($i % $langkah === 0 || $i === $n - 1) {
+                $hasil[] = [round((float) $p[0], $desimal), round((float) $p[1], $desimal)];
+            }
+        }
+
+        return $hasil;
     }
 }

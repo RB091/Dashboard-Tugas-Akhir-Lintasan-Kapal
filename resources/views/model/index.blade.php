@@ -9,12 +9,17 @@
     $ekstensi = '.'.implode(', .', config('msife.unggah.ekstensi_model'));
 @endphp
 
+@push('gaya-akhir')
+    <link rel="stylesheet" href="@aset('css/halaman/prediksi.css')">
+@endpush
+
 @section('isi')
-    <header class="kepala-halaman">
+    <header class="kepala-halaman kepala-panel">
+        <p class="kicker">Pengelola</p>
         <h1>Model terlatih</h1>
         <p>
-            Berkas model hasil notebook dipakai apa adanya untuk inferensi; tidak ada pelatihan ulang di sini.
-            Satu berkas berisi satu model MSIFE per klaster untuk satu koridor dan satu pendekatan.
+            Berkas model hasil notebook dipakai apa adanya untuk inferensi, tanpa pelatihan ulang di sini. Satu berkas berisi
+            satu model Multi-Source Information Fusion Enhanced Network (MSIFE) per klaster untuk satu koridor dan satu pendekatan.
         </p>
     </header>
 
@@ -58,14 +63,14 @@
                                             @unless ($m->berkasAda()) <span class="tanda tanda-netral">berkas hilang</span> @endunless
                                         </div>
                                     </th>
-                                    <td><span class="kunci w-{{ $m->metode }}">{{ $m->namaMetode() }}</span></td>
+                                    <td><span class="kunci kunci-bungkus w-{{ $m->metode }}">{{ $m->namaMetode() }}</span></td>
                                     <td class="nowrap">{{ $m->labelHorizon() }}</td>
                                     <td class="angka">{{ $m->jumlah_klaster }}</td>
                                     <td>
                                         @if ($m->seragam('n_layer') !== null)
-                                            BiLSTM {{ $m->seragam('n_layer') }} lapis, hidden {{ $m->seragam('hidden_size') }}
+                                            Bidirectional Long Short-Term Memory {{ $m->seragam('n_layer') }} lapis, hidden {{ $m->seragam('hidden_size') }}
                                         @else
-                                            <span class="redup">berbeda antar-klaster</span>
+                                            <span>berbeda antarklaster</span>
                                         @endif
                                     </td>
                                     <td class="angka">{{ $m->ukuranTerbaca() }}</td>
@@ -152,13 +157,13 @@
                 @error('daftarkan') <p class="salah">{{ $message }}</p> @enderror
 
                 @if ($belumTerdaftar->isEmpty())
-                    <p class="redup">Tidak ada berkas model yang belum terdaftar di folder itu.</p>
+                    <p>Tidak ada berkas model yang belum terdaftar di folder itu.</p>
                 @else
                     @foreach ($belumTerdaftar as $b)
                         <form method="post" action="{{ route('model.daftarkan') }}" class="formulir" style="padding: 0.9rem 0; border-top: 1px solid var(--garis-halus)" data-kirim-sekali>
                             @csrf
                             <input type="hidden" name="berkas" value="{{ $b['path'] }}">
-                            <p><strong>{{ $b['nama'] }}</strong> <span class="redup">({{ Angka::ukuranBerkas($b['ukuran']) }})</span></p>
+                            <p><strong>{{ $b['nama'] }}</strong> <span class="kecil">({{ Angka::ukuranBerkas($b['ukuran']) }})</span></p>
                             <div class="kisi kisi-2">
                                 <div class="kolom">
                                     <label for="koridor-{{ $loop->index }}">Koridor</label>

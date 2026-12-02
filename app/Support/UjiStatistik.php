@@ -45,7 +45,7 @@ class UjiStatistik
             'hln' => (bool) data_get($pasangan, 'uji_dm.koreksi_hln', true),
             'h' => (int) data_get($pasangan, 'uji_dm.h', 1),
             'sisi' => data_get($pasangan, 'uji_dm.sisi', 'dua sisi'),
-            'fungsi_galat' => data_get($pasangan, 'uji_dm.fungsi_galat', 'ADE per lintasan'),
+            'fungsi_galat' => data_get($pasangan, 'uji_dm.fungsi_galat', 'Average Displacement Error per lintasan'),
         ];
     }
 
@@ -78,20 +78,20 @@ class UjiStatistik
     {
         return match (true) {
             $r['permanova_signifikan'] && ! $r['permdisp_signifikan'] => [
-                'Pusat sebaran kedua data uji berbeda, sedangkan dispersinya setara.',
-                'Perbedaan terutama berasal dari pergeseran pusat.',
+                'Pusat sebaran kedua data uji berbeda, sedangkan keragamannya setara.',
+                'Perbedaan terutama berasal dari pergeseran pusat, jadi selisih galat antarpendekatan perlu ditafsirkan hati-hati.',
             ],
             $r['permanova_signifikan'] && $r['permdisp_signifikan'] => [
-                'Kedua data uji berbeda pada pusat maupun dispersi sebarannya.',
-                'Perbedaan berasal dari pergeseran pusat dan perbedaan sebaran sekaligus.',
+                'Kedua data uji berbeda pada pusat maupun keragaman sebarannya.',
+                'Perbedaan berasal dari pergeseran pusat dan sebaran sekaligus, jadi selisih galat perlu ditafsirkan hati-hati.',
             ],
             ! $r['permanova_signifikan'] && $r['permdisp_signifikan'] => [
-                'Pusat kedua data uji setara, tetapi dispersinya berbeda.',
+                'Pusat kedua data uji setara, tetapi keragamannya berbeda.',
                 'Perbedaan hanya berasal dari sebaran, bukan dari pergeseran pusat.',
             ],
             default => [
-                'Kedua data uji setara pada pusat maupun dispersi sebarannya.',
-                'Tidak ada pergeseran pusat ataupun perbedaan sebaran yang bermakna.',
+                'Kedua data uji setara pada pusat maupun keragaman sebarannya.',
+                'Selisih galat antarpendekatan karena itu tidak disebabkan oleh perbedaan data uji.',
             ],
         };
     }

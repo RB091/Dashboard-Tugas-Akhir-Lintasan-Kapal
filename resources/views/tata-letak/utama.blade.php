@@ -31,10 +31,10 @@
 @endphp
 <header class="atas">
     <div class="atas-dalam">
-        <a class="merek" href="{{ route('landing') }}" aria-label="Visualisasi Lintasan Kapal, ke Beranda">
-            <strong>Visualisasi Lintasan Kapal</strong>
+        <a class="merek" href="{{ route('landing') }}" aria-label="Dashboard Analisis, ke Beranda">
+            <strong>Dashboard Analisis</strong>
             {{-- metadata dataset sebagai teks biasa; pemisah tegak digambar CSS, bukan karakter --}}
-            <span class="merek-meta"><span>Data AIS</span><span>Agustus 2026</span></span>
+            <span class="merek-meta"><span>Data Automatic Identification System</span><span>Selat Sunda dan Selat Madura</span></span>
         </a>
 
         <nav class="pil-nav" aria-label="Halaman utama" data-pil-nav>

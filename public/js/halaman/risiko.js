@@ -1,20 +1,33 @@
 /*
- * Panel Risiko Tabrakan: adegan dua kapal (SVG), simulasi pergerakan, informasi CPA, grafik jarak
- * antarkapal, dan filter koridor serta metode. Semua posisi, DCPA, dan TCPA berasal dari ekspor
- * notebook (skenario_cpa). Skrip ini hanya menggambar dan menginterpolasi posisi untuk animasi.
+ * Panel Risiko Tabrakan: peta Leaflet pasangan kapal, simulasi pergerakan, informasi titik pendekatan
+ * terdekat (Closest Point of Approach), grafik jarak antarkapal, serta filter koridor dan pendekatan.
+ *
+ * Semua posisi, Distance to Closest Point of Approach, dan Time to Closest Point of Approach berasal dari
+ * ekspor notebook (skenario_cpa). Skrip ini hanya menempatkan posisi di peta dan menginterpolasinya untuk animasi.
+ *
+ * Georeferensi: koordinat skenario adalah meter relatif terhadap titik tengah kedua kapal pada proyeksi
+ * ke_meter notebook (equirectangular, R 6371000 m). Urutan sumber titik tengah:
+ *   1. field pusat_lonlat (ekspor terbaru), tepat;
+ *   2. field lokasi = koordinat mentah Kapal A pada titik pertama jendela, yang juga merupakan titik riwayat A
+ *      terakhir bila letaknya segaris pada ruas menit pertama lintasan aktual A (uji silang dua skenario: selisih < 1 m);
+ *   3. bila titik itu tidak ada di riwayat, lokasi disamakan dengan ruas menit pertama pada f = 0,75 (perkiraan).
  */
 (function () {
   'use strict';
   const D = window.Dasbor;
   const data = D && D.bacaData();
-  if (!data) return;
+  if (!data || !window.L) return;
+  const L = window.L;
 
-  const NS = 'http://www.w3.org/2000/svg';
+  const R_BUMI = 6371000;
   const AMBANG = Number(data.ambang_m) || 500;
-  const WARNA = { A: '#35d0df', B: '#f4a45d', cpa: '#f4b65e', grid: '#34516a', teks: '#a7c2d5', latar: '#0b2034' };
-  const PUTUS = { mds_dtw: '6 4', fda_bfpca: '1.5 4' };
-  const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+  const akar = getComputedStyle(document.documentElement);
+  const css = (n, cadangan) => akar.getPropertyValue(n).trim() || cadangan;
+  const WARNA = { A: css('--kapal-a', '#6a4ce2'), B: css('--kapal-b', '#e0702e'), cpa: css('--cpa', '#c62828'), asli: css('--asli', '#0f2740') };
+  const PUTUS = { mds_dtw: '8 5', fda_bfpca: '2 5' };
+  const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const $ = (id) => document.getElementById(id);
+  const nama = (m) => (D.NAMA && D.NAMA[m]) || data.metode[m] || m;
 
   const keadaan = {
     koridor: Object.keys(data.koridor)[0],
@@ -22,23 +35,13 @@
     indeks: 0, t: 0, putar: false, bingkai: null,
   };
 
-  const el = (tag, atribut, induk) => {
-    const e = document.createElementNS(NS, tag);
-    Object.entries(atribut || {}).forEach(([k, v]) => e.setAttribute(k, v));
-    if (induk) induk.append(e);
-    return e;
-  };
-  const teks = (induk, x, y, isi, atribut) => {
-    const t = el('text', Object.assign({ x, y }, atribut || {}), induk);
-    t.textContent = isi;
-    return t;
-  };
   const waktuID = (iso) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
-    return m ? Number(m[3]) + ' ' + BULAN[Number(m[2]) - 1] + ' ' + m[1] + ', ' + m[4] + '.' + m[5] + ' UTC' : (iso || '');
+    return m ? Number(m[3]) + ' ' + BULAN[Number(m[2]) - 1] + ' ' + m[1] + ', pukul ' + m[4] + '.' + m[5] + ' Coordinated Universal Time' : (iso || '-');
   };
   const meter = (v) => (D.ada(v) ? D.fmt(v, 0) + ' m' : '-');
   const menit = (s) => (D.ada(s) ? D.fmt(s / 60, 1) + ' menit' : '-');
+  const mmsi = (id) => String(id || '').split('_')[0] || '-';
 
   function skenario() {
     const k = data.koridor[keadaan.koridor] || {};
@@ -72,161 +75,244 @@
     return keluar;
   }
 
-  // ------------------------------------------------------------------ adegan dua kapal
+  // ------------------------------------------------------------------ georeferensi skenario
+  /** Mengembalikan { keLatLng(p meter) -> [lat, lon], dasar, galatMaks_m } untuk satu skenario. */
+  function georeferensi(s) {
+    if (Array.isArray(s.pusat_lonlat) && s.pusat_lonlat.length === 2) {
+      const [lon0, lat0] = s.pusat_lonlat.map(Number);
+      return {
+        dasar: 'tepat',
+        keLatLng: (p) => [lat0 + (p[1] / R_BUMI) * 180 / Math.PI, lon0 + (p[0] / (R_BUMI * Math.cos(lat0 * Math.PI / 180))) * 180 / Math.PI],
+      };
+    }
+    const a0 = s.asli.A[0], a1 = s.asli.A[1] || s.asli.A[0];
+    const v = [a1[0] - a0[0], a1[1] - a0[1]];
+    const panjang = Math.hypot(v[0], v[1]);
+    let jangkar = null;
+    const riwayat = (s.riwayat && s.riwayat.A) || [];
+    for (let i = riwayat.length - 1; i >= 0 && panjang > 0; i--) {
+      const w = [riwayat[i][0] - a0[0], riwayat[i][1] - a0[1]];
+      const f = (w[0] * v[0] + w[1] * v[1]) / (panjang * panjang);
+      const tegak = Math.abs(w[0] * v[1] - w[1] * v[0]) / panjang;
+      if (f >= -0.02 && f <= 1.02 && tegak < 3) { jangkar = riwayat[i]; break; }
+    }
+    const dasar = jangkar ? 'riwayat' : 'perkiraan';
+    if (!jangkar) jangkar = [a0[0] + 0.75 * v[0], a0[1] + 0.75 * v[1]];
+    const [lonA, latA] = (s.lokasi || [0, 0]).map(Number);
+    const kos = Math.cos(latA * Math.PI / 180);
+    return {
+      dasar,
+      galatMaks_m: dasar === 'perkiraan' ? 0.25 * panjang : 0,
+      keLatLng: (p) => [
+        latA + ((p[1] - jangkar[1]) / R_BUMI) * 180 / Math.PI,
+        lonA + ((p[0] - jangkar[0]) / (R_BUMI * kos)) * 180 / Math.PI,
+      ],
+    };
+  }
+
+  // ------------------------------------------------------------------ peta
+  const elPeta = $('peta-risiko');
+  const peta = { obj: null, kendali: null, lapis: null, kapal: {}, geo: null, koridor: null };
+
+  function buatPeta() {
+    if (peta.koridor === keadaan.koridor && peta.obj) return;
+    if (peta.obj) { peta.obj.remove(); peta.obj = null; }
+    if (!D.peta) return;
+    const k = data.koridor[keadaan.koridor] || {};
+    const p = D.peta.buat(elPeta, { kunci: keadaan.koridor, koridor: k.peta || {} });
+    peta.obj = p.peta;
+    peta.kendali = p.kendali;
+    peta.koridor = keadaan.koridor;
+    peta.lapis = {
+      riwayat: L.layerGroup().addTo(p.peta),
+      aktual: L.layerGroup().addTo(p.peta),
+      prediksi: L.layerGroup().addTo(p.peta),
+      cpa: L.layerGroup().addTo(p.peta),
+      kapal: L.layerGroup().addTo(p.peta),
+    };
+    if (p.kendali) {
+      p.kendali.addOverlay(peta.lapis.riwayat, 'Riwayat sebelum waktu acuan');
+      p.kendali.addOverlay(peta.lapis.aktual, 'Lintasan aktual');
+      p.kendali.addOverlay(peta.lapis.prediksi, 'Lintasan prediksi');
+      p.kendali.addOverlay(peta.lapis.cpa, 'Closest Point of Approach');
+      p.kendali.addOverlay(peta.lapis.kapal, 'Posisi kapal saat simulasi');
+    }
+  }
+
+  function ikonKapal(kode) {
+    return L.divIcon({
+      className: 'penanda-kapal-ais',
+      html: '<span class="penanda-kapal-ais-isi" style="--k:' + WARNA[kode] + '"><svg viewBox="0 0 20 20" width="26" height="26" aria-hidden="true">'
+        + '<path d="M3 3.5L18 10L3 16.5L7 10L3 3.5Z"/></svg><b>Kapal ' + kode + '</b></span>',
+      iconSize: [26, 26], iconAnchor: [13, 13],
+    });
+  }
+
   function gambarAdegan() {
-    const svg = $('adegan-cpa');
-    const kosong = $('adegan-cpa-kosong');
     const s = skenario();
-    svg.replaceChildren();
-    svg.hidden = !s;
-    kosong.hidden = Boolean(s);
-    if (!s) return;
+    $('peta-risiko-kosong').hidden = Boolean(s);
+    elPeta.hidden = !s;
+    if (!s) { peta.geo = null; return; }
+    buatPeta();
+    if (!peta.obj) return;
+    Object.values(peta.lapis).forEach((g) => g.clearLayers());
+    peta.kapal = {};
 
-    const W = 640, H = 400, PAD = 46;
+    const geo = georeferensi(s);
+    peta.geo = geo;
+    const ll = (deret) => (deret || []).map(geo.keLatLng);
     const pred = s.prediksi[keadaan.metode] || {};
-    // batas memakai lintasan masa depan (asli dan kedua prediksi) agar interaksi kedua kapal terlihat jelas
-    // dan skala tidak berubah saat metode diganti; riwayat boleh terpotong di tepi adegan
-    const semua = [].concat(s.asli.A, s.asli.B, ...Object.values(s.prediksi).flatMap((p) => [p.A, p.B]));
-    const xs = semua.map((p) => p[0]), ys = semua.map((p) => p[1]);
-    const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
-    const rentang = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 200);
-    const skala = Math.min((W - 2 * PAD) / Math.max(Math.max(...xs) - Math.min(...xs), 1), (H - 2 * PAD) / Math.max(Math.max(...ys) - Math.min(...ys), 1), (W - 2 * PAD) / 200);
-    const px = (p) => [W / 2 + (p[0] - mx) * skala, H / 2 - (p[1] - my) * skala];
-    const garis = (p) => p.map((q) => px(q).map((v) => v.toFixed(1)).join(',')).join(' ');
-
-    el('rect', { width: W, height: H, fill: WARNA.latar }, svg);
-    // grid nautika tipis dengan langkah meter yang bulat
-    const langkah = [50, 100, 200, 250, 500, 1000, 2000, 5000].find((l) => l >= rentang / 6) || 5000;
-    const g = el('g', { stroke: WARNA.grid, 'stroke-width': 0.6 }, svg);
-    for (let x = Math.floor((mx - W / 2 / skala) / langkah) * langkah; x <= mx + W / 2 / skala; x += langkah) {
-      const sx = px([x, 0])[0];
-      el('line', { x1: sx, y1: 0, x2: sx, y2: H }, g);
-    }
-    for (let y = Math.floor((my - H / 2 / skala) / langkah) * langkah; y <= my + H / 2 / skala; y += langkah) {
-      const sy = px([0, y])[1];
-      el('line', { x1: 0, y1: sy, x2: W, y2: sy }, g);
-    }
 
     ['A', 'B'].forEach((k) => {
       const w = WARNA[k];
-      if (s.riwayat[k] && s.riwayat[k].length > 1) {
-        el('polyline', { points: garis(s.riwayat[k]), fill: 'none', stroke: w, 'stroke-width': 1.4, opacity: 0.4 }, svg);
+      if (s.riwayat && s.riwayat[k] && s.riwayat[k].length > 1) {
+        L.polyline(ll(s.riwayat[k]), { color: w, weight: 2, opacity: 0.45, interactive: false }).addTo(peta.lapis.riwayat);
       }
-      el('polyline', { points: garis(s.asli[k]), fill: 'none', stroke: w, 'stroke-width': 1.2, opacity: 0.45 }, svg);
+      L.polyline(ll(s.asli[k]), { color: w, weight: 3, opacity: 0.9 })
+        .bindTooltip('Kapal ' + k + ', lintasan aktual ' + menit(dt() * (s.asli[k].length - 1)), { sticky: true })
+        .addTo(peta.lapis.aktual);
       if (pred[k]) {
-        el('polyline', { points: garis(pred[k]), fill: 'none', stroke: w, 'stroke-width': 2, 'stroke-dasharray': PUTUS[keadaan.metode], 'stroke-linecap': 'round' }, svg);
-        const u = px(pred[k][pred[k].length - 1]);
-        el('circle', { cx: u[0], cy: u[1], r: 3, fill: WARNA.latar, stroke: w, 'stroke-width': 1.5 }, svg);
+        L.polyline(ll(pred[k]), { color: w, weight: 3, dashArray: PUTUS[keadaan.metode], lineCap: 'round', opacity: 1 })
+          .bindTooltip('Kapal ' + k + ', prediksi ' + nama(keadaan.metode), { sticky: true })
+          .addTo(peta.lapis.prediksi);
+        const ujung = geo.keLatLng(pred[k][pred[k].length - 1]);
+        L.circleMarker(ujung, { radius: 4, color: w, weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(peta.lapis.prediksi);
       }
     });
 
-    // titik CPA asli (lingkaran kecil putih) dan prediksi (lingkaran putus-putus dan garis DCPA)
+    // titik pendekatan terdekat aktual (lingkaran berongga) dan prediksi (titik merah dengan ruas jarak terdekat)
     const cAsli = s.cpa.asli, cPred = s.cpa[keadaan.metode];
-    if (cAsli) {
+    if (cAsli && D.ada(cAsli.tcpa_s)) {
       const a = posisi(s.asli.A, cAsli.tcpa_s), b = posisi(s.asli.B, cAsli.tcpa_s);
-      const m = px([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
-      el('circle', { cx: m[0], cy: m[1], r: 4.5, fill: 'none', stroke: '#fff', 'stroke-width': 1.2, opacity: 0.8 }, svg);
-      teks(svg, m[0] + 8, m[1] + 14, 'CPA asli', { fill: '#e2edf5', 'font-size': 10 });
+      L.polyline([geo.keLatLng(a), geo.keLatLng(b)], { color: WARNA.asli, weight: 1.5, dashArray: '3 4', interactive: false }).addTo(peta.lapis.cpa);
+      L.circleMarker(geo.keLatLng([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), { radius: 7, color: WARNA.asli, weight: 2, fill: false })
+        .bindTooltip('Closest Point of Approach aktual: jarak ' + meter(cAsli.dcpa_m) + ' pada menit ' + D.fmt(cAsli.tcpa_s / 60, 1))
+        .addTo(peta.lapis.cpa);
     }
-    if (cPred && pred.A && pred.B) {
+    if (cPred && D.ada(cPred.tcpa_s) && pred.A && pred.B) {
       const a = posisi(pred.A, cPred.tcpa_s), b = posisi(pred.B, cPred.tcpa_s);
-      const pa = px(a), pb = px(b), m = px([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
-      el('line', { x1: pa[0], y1: pa[1], x2: pb[0], y2: pb[1], stroke: WARNA.cpa, 'stroke-width': 1.5 }, svg);
-      el('circle', { cx: m[0], cy: m[1], r: Math.max((cPred.dcpa_m * skala) / 2 + 8, 16), fill: 'none', stroke: WARNA.cpa, 'stroke-dasharray': '3 3', opacity: 0.9 }, svg);
-      el('circle', { cx: m[0], cy: m[1], r: 3.5, fill: '#fff' }, svg);
-      teks(svg, m[0] + 10, m[1] - 12, 'CPA', { fill: '#f7c477', 'font-size': 11, 'font-weight': 600 });
+      L.polyline([geo.keLatLng(a), geo.keLatLng(b)], { color: WARNA.cpa, weight: 2, interactive: false }).addTo(peta.lapis.cpa);
+      L.circleMarker(geo.keLatLng([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), { radius: 6, color: '#fff', weight: 2, fillColor: WARNA.cpa, fillOpacity: 1 })
+        .bindTooltip('Closest Point of Approach prediksi: jarak ' + meter(cPred.dcpa_m) + ' pada menit ' + D.fmt(cPred.tcpa_s / 60, 1))
+        .addTo(peta.lapis.cpa);
     }
 
-    // kapal pada waktu simulasi: ikon kapal, penanda haluan, dan posisi asli (lingkaran berongga)
-    const lapisKapal = el('g', { id: 'lapis-kapal' }, svg);
-    teks(svg, 14, 22, 'Waktu acuan ' + waktuID(s.waktu_acuan), { fill: WARNA.teks, 'font-size': 11 });
-    teks(svg, 14, H - 14, 'Grid ' + D.fmt(langkah, 0) + ' m. Lintasan prediksi relatif terhadap waktu acuan.', { fill: WARNA.teks, 'font-size': 10 });
-    gambarAdegan.lapis = { lapisKapal, px, pred, s };
+    ['A', 'B'].forEach((k) => {
+      const hampa = L.circleMarker([0, 0], { radius: 7, color: WARNA[k], weight: 2, fill: false, interactive: false }).addTo(peta.lapis.kapal);
+      const penanda = L.marker([0, 0], { icon: ikonKapal(k), keyboard: false, title: 'Kapal ' + k + ', posisi menurut prediksi', zIndexOffset: 500 }).addTo(peta.lapis.kapal);
+      peta.kapal[k] = { hampa, penanda };
+    });
+
+    // batas tampilan: lintasan masa depan (aktual dan kedua prediksi) agar interaksi kedua kapal terlihat jelas
+    const semua = [].concat(s.asli.A, s.asli.B, ...Object.values(s.prediksi).flatMap((p) => [p.A || [], p.B || []])).map(geo.keLatLng);
+    peta.obj.fitBounds(L.latLngBounds(semua).pad(0.18), { maxZoom: 14 });   // cukup lebar agar garis pantai terdekat ikut tampil
+
+    const dasar = {
+      tepat: 'Penempatan peta memakai koordinat titik tengah kedua kapal dari ekspor notebook.',
+      riwayat: 'Penempatan peta memakai koordinat Automatic Identification System Kapal A pada awal jendela prediksi.',
+      perkiraan: 'Penempatan peta diperkirakan dari koordinat Kapal A pada menit pertama, dengan pergeseran paling jauh sekitar '
+        + D.fmt(geo.galatMaks_m || 0, 0) + ' m. Jarak antarkapal tidak terpengaruh.',
+    };
+    $('risiko-dasar-peta').textContent = dasar[geo.dasar];
     gambarKapal();
   }
 
   function gambarKapal() {
-    const L = gambarAdegan.lapis;
-    if (!L || !L.s) return;
-    const { lapisKapal, px, pred, s } = L;
-    lapisKapal.replaceChildren();
+    const s = skenario();
+    if (!s || !peta.geo || !peta.kapal.A) return;
+    const pred = s.prediksi[keadaan.metode] || {};
     ['A', 'B'].forEach((k) => {
       const jalur = pred[k] || s.asli[k];
       const p = posisi(jalur, keadaan.t);
       const q = posisi(jalur, Math.min(keadaan.t + 20, (jalur.length - 1) * dt()));
       const asli = posisi(s.asli[k], keadaan.t);
-      const [x, y] = px(p);
-      const pa = px(asli);
-      el('circle', { cx: pa[0], cy: pa[1], r: 5, fill: 'none', stroke: WARNA[k], 'stroke-width': 1.2, opacity: 0.9 }, lapisKapal);
-      // penanda haluan AIS di depan kapal, searah gerak prediksi
+      peta.kapal[k].hampa.setLatLng(peta.geo.keLatLng(asli));
+      peta.kapal[k].penanda.setLatLng(peta.geo.keLatLng(p));
+      // panah menunjuk arah gerak prediksi; sumbu x lokal ke timur, y ke utara
       let sudut = 0;
-      if (q && (q[0] !== p[0] || q[1] !== p[1])) sudut = Math.atan2(-(q[1] - p[1]), q[0] - p[0]) * 180 / Math.PI;
-      const haluan = el('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + sudut.toFixed(1) + ')' }, lapisKapal);
-      el('path', { d: 'M17 -5 L30 0 L17 5 L20 0 Z', fill: WARNA[k] }, haluan);
-      const ikon = el('use', { href: '#ikon-kapal', x: (x - 13).toFixed(1), y: (y - 14).toFixed(1), width: 26, height: 26, fill: WARNA[k] }, lapisKapal);
-      ikon.style.setProperty('--kapal-detail', WARNA.latar);
-      // label di sisi berlawanan agar tidak bertumpuk saat kedua kapal berdekatan
-      const [lx, ly, rata] = k === 'A' ? [x - 16, y + 26, 'end'] : [x + 16, y - 16, 'start'];
-      teks(lapisKapal, lx, ly, 'Kapal ' + k, { fill: k === 'A' ? '#6ee5ed' : '#ffc38b', 'font-size': 10.5, 'font-weight': 600, 'text-anchor': rata });
+      if (q && (q[0] !== p[0] || q[1] !== p[1])) sudut = -Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+      const svg = peta.kapal[k].penanda.getElement() && peta.kapal[k].penanda.getElement().querySelector('svg');
+      if (svg) svg.style.transform = 'rotate(' + sudut.toFixed(1) + 'deg)';
     });
     const dPred = jarak(posisi(pred.A, keadaan.t), posisi(pred.B, keadaan.t));
     const dAsli = jarak(posisi(s.asli.A, keadaan.t), posisi(s.asli.B, keadaan.t));
-    $('cpa-jarak-kini').textContent = meter(dPred) + ' (asli ' + meter(dAsli) + ')';
-    gambarGrafik.kursor && gambarGrafik.kursor();
+    $('cpa-jarak-kini').textContent = 'prediksi ' + meter(dPred) + ', aktual ' + meter(dAsli);
+    if (gambarGrafik.kursor) gambarGrafik.kursor();
   }
 
-  // ------------------------------------------------------------------ informasi CPA dan status risiko
+  // ------------------------------------------------------------------ informasi pasangan kapal dan status risiko
   function isiInfo() {
     const s = skenario();
-    const nama = data.metode[keadaan.metode];
-    $('cpa-dcpa-label').textContent = 'DCPA prediksi ' + nama;
-    $('cpa-tcpa-label').textContent = 'TCPA prediksi ' + nama;
-    $('legenda-prediksi').textContent = 'Prediksi ' + nama;
+    const n = nama(keadaan.metode);
+    $('legenda-prediksi').textContent = 'Prediksi ' + n;
     $('legenda-prediksi').className = 'kunci ' + (keadaan.metode === 'fda_bfpca' ? 'kunci-titik' : 'kunci-putus');
-    $('status-pred-ket').textContent = 'menurut prediksi ' + nama;
+    $('status-pred-ket').textContent = 'menurut prediksi ' + n;
+    const kosong = ['kapal-a-mmsi', 'kapal-b-mmsi', 'kapal-klaster', 'kapal-waktu', 'kapal-jarak-awal', 'kapal-lokasi',
+      'cpa-dcpa-asli', 'cpa-dcpa-pred', 'cpa-tcpa-asli', 'cpa-tcpa-pred', 'cpa-galat', 'cpa-jarak-kini', 'status-asli', 'status-pred'];
     if (!s) {
-      ['cpa-dcpa-asli', 'cpa-dcpa-pred', 'cpa-tcpa-asli', 'cpa-tcpa-pred', 'cpa-galat', 'cpa-jarak-kini', 'status-asli', 'status-pred']
-        .forEach((id) => { $(id).textContent = '-'; $(id).className = ''; });
-      $('risiko-kapal').textContent = 'Skenario pasangan kapal belum tersedia untuk koridor ini.';
+      kosong.forEach((id) => { $(id).textContent = '-'; $(id).className = ''; });
       return;
     }
+    $('kapal-a-mmsi').textContent = mmsi(s.kapal_a);
+    $('kapal-b-mmsi').textContent = mmsi(s.kapal_b);
+    $('kapal-a-mmsi').title = 'Identitas lintasan ' + s.kapal_a;
+    $('kapal-b-mmsi').title = 'Identitas lintasan ' + s.kapal_b;
+    const kl = (s.klaster || {})[keadaan.metode] || [];
+    $('kapal-klaster').textContent = kl.length === 2 ? kl[0] + ' dan ' + kl[1] : '-';
+    $('kapal-waktu').textContent = waktuID(s.waktu_acuan);
+    $('kapal-horizon').textContent = data.horizon || '-';
+    $('kapal-jarak-awal').textContent = meter(s.jarak_awal_m);
+    if (peta.geo) {
+      const t = peta.geo.keLatLng([0, 0]);
+      $('kapal-lokasi').textContent = D.lintangLengkap(t[0], 2) + ', ' + D.bujurLengkap(t[1], 2);
+    }
+
     const a = s.cpa.asli, p = s.cpa[keadaan.metode] || {};
     $('cpa-dcpa-asli').textContent = meter(a.dcpa_m);
     $('cpa-dcpa-pred').textContent = meter(p.dcpa_m);
-    // CPA di ujung horizon: kapal masih saling mendekat pada menit terakhir (di_ujung dari cpa_lintasan)
-    const ujung = (c) => (c && c.di_ujung ? ', ujung horizon' : '');
+    // titik terdekat di ujung horizon: kapal masih saling mendekat pada menit terakhir (di_ujung dari cpa_lintasan)
+    const ujung = (c) => (c && c.di_ujung ? ', di ujung horizon' : '');
     $('cpa-tcpa-asli').textContent = menit(a.tcpa_s) + ujung(a);
     $('cpa-tcpa-pred').textContent = menit(p.tcpa_s) + ujung(p);
-    $('cpa-galat').textContent = (D.ada(p.dcpa_m) ? D.fmt(Math.abs(p.dcpa_m - a.dcpa_m), 1) + ' m' : '-') + ', '
+    $('cpa-galat').textContent = (D.ada(p.dcpa_m) ? D.fmt(Math.abs(p.dcpa_m - a.dcpa_m), 1) + ' m' : '-') + ' dan '
       + (D.ada(p.tcpa_s) ? D.fmt(Math.abs(p.tcpa_s - a.tcpa_s), 0) + ' detik' : '-');
     const status = (id, dcpa) => {
       const ya = D.ada(dcpa) && dcpa < AMBANG;
       $(id).textContent = ya ? 'Berisiko' : 'Tidak berisiko';
-      $(id).className = ya ? 'teks-risiko' : 'teks-aman';
+      $(id).className = 'status-label ' + (ya ? 'teks-risiko' : 'teks-aman');
     };
     status('status-asli', a.dcpa_m);
     status('status-pred', p.dcpa_m);
-    const kl = (s.klaster || {})[keadaan.metode] || [];
-    $('risiko-kapal').replaceChildren(
-      'Kapal A ', D.el('span', { class: 'num', text: s.kapal_a }), kl[0] !== undefined ? ' (klaster ' + kl[0] + ')' : '',
-      ' dan Kapal B ', D.el('span', { class: 'num', text: s.kapal_b }), kl[1] !== undefined ? ' (klaster ' + kl[1] + ')' : '',
-      '. Jarak awal ' + meter(s.jarak_awal_m) + '.',
-    );
   }
 
   // ------------------------------------------------------------------ grafik jarak antarkapal
+  const NS = 'http://www.w3.org/2000/svg';
+  const elSvg = (tag, atribut, induk) => {
+    const e = document.createElementNS(NS, tag);
+    Object.entries(atribut || {}).forEach(([k, v]) => e.setAttribute(k, v));
+    if (induk) induk.append(e);
+    return e;
+  };
+  const teksSvg = (induk, x, y, isi, atribut) => {
+    const t = elSvg('text', Object.assign({ x, y }, atribut || {}), induk);
+    t.textContent = isi;
+    return t;
+  };
+
   function gambarGrafik() {
     const svg = $('grafik-jarak');
     const s = skenario();
     svg.replaceChildren();
     gambarGrafik.kursor = null;
+    gambarGrafik.deret = null;
+    $('grafik-jarak-baca').textContent = '';
     if (!s) return;
     const W = 960, H = 260, kiri = 64, kanan = 20, atas = 16, bawah = 36;
     const deret = [
-      { kunci: 'asli', d: kurvaJarak(s.asli.A, s.asli.B), warna: D.W.tinta, putus: '', cpa: s.cpa.asli },
+      { kunci: 'asli', label: 'Lintasan aktual', d: kurvaJarak(s.asli.A, s.asli.B), warna: WARNA.asli, putus: '', cpa: s.cpa.asli },
       ...Object.keys(data.metode).map((m) => ({
-        kunci: m, d: kurvaJarak((s.prediksi[m] || {}).A, (s.prediksi[m] || {}).B),
-        warna: D.W[m], putus: m === 'fda_bfpca' ? '2 3' : '7 4', cpa: s.cpa[m],
+        kunci: m, label: 'Prediksi ' + nama(m), d: kurvaJarak((s.prediksi[m] || {}).A, (s.prediksi[m] || {}).B),
+        warna: D.W[m], putus: m === 'fda_bfpca' ? '2 4' : '8 5', cpa: s.cpa[m],
       })),
     ];
     const tMaks = Math.max(...deret.flatMap((r) => r.d.map((p) => p[0])), dt());
@@ -237,35 +323,60 @@
     const y = (v) => H - bawah - (v / yMaks) * (H - atas - bawah);
 
     for (let v = 0; v <= yMaks + 1e-6; v += langkahY) {
-      el('line', { x1: kiri, x2: W - kanan, y1: y(v), y2: y(v), stroke: D.W.garisHalus || '#e2edf5' }, svg);
-      teks(svg, kiri - 8, y(v) + 4, D.fmt(v, 0) + (v + langkahY > yMaks + 1e-6 ? ' m' : ''), { 'text-anchor': 'end', class: 'sumbu-grafik' });
+      elSvg('line', { x1: kiri, x2: W - kanan, y1: y(v), y2: y(v), stroke: D.W.garisHalus || '#edf1f5' }, svg);
+      teksSvg(svg, kiri - 8, y(v) + 4, D.fmt(v, 0) + (v + langkahY > yMaks + 1e-6 ? ' m' : ''), { 'text-anchor': 'end', class: 'sumbu-grafik' });
     }
     for (let m = 0; m <= tMaks / 60 + 1e-6; m += 1) {
-      teks(svg, x(m * 60), H - bawah + 18, D.fmt(m, 0), { 'text-anchor': 'middle', class: 'sumbu-grafik' });
+      teksSvg(svg, x(m * 60), H - bawah + 18, D.fmt(m, 0), { 'text-anchor': 'middle', class: 'sumbu-grafik' });
     }
-    teks(svg, W - kanan, H - 4, 'menit setelah waktu acuan', { 'text-anchor': 'end', class: 'sumbu-grafik' });
-    el('line', { x1: kiri, x2: W - kanan, y1: y(AMBANG), y2: y(AMBANG), stroke: D.W.galat || '#b3261e', 'stroke-dasharray': '5 4', 'stroke-width': 1.2 }, svg);
-    teks(svg, W - kanan - 4, y(AMBANG) - 6, 'ambang ' + D.fmt(AMBANG, 0) + ' m', { 'text-anchor': 'end', class: 'sumbu-grafik', fill: '#b3261e' });
+    teksSvg(svg, W - kanan, H - 4, 'menit setelah waktu acuan', { 'text-anchor': 'end', class: 'sumbu-grafik' });
+    const merah = css('--galat', '#c62828');
+    elSvg('line', { x1: kiri, x2: W - kanan, y1: y(AMBANG), y2: y(AMBANG), stroke: merah, 'stroke-dasharray': '5 4', 'stroke-width': 1.2 }, svg);
+    teksSvg(svg, W - kanan - 4, y(AMBANG) - 6, 'ambang risiko ' + D.fmt(AMBANG, 0) + ' m', { 'text-anchor': 'end', class: 'sumbu-grafik', fill: merah });
 
     deret.forEach((r) => {
       if (!r.d.length) return;
       const terpilih = r.kunci === 'asli' || r.kunci === keadaan.metode;
-      el('polyline', {
+      elSvg('polyline', {
         points: r.d.map((p) => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' '), fill: 'none', stroke: r.warna,
-        'stroke-width': terpilih ? 2.4 : 1.4, 'stroke-dasharray': r.putus, opacity: terpilih ? 1 : 0.5, 'stroke-linecap': 'round',
+        'stroke-width': terpilih ? 2.4 : 1.4, 'stroke-dasharray': r.putus, opacity: terpilih ? 1 : 0.45, 'stroke-linecap': 'round',
       }, svg);
       if (r.cpa && D.ada(r.cpa.tcpa_s)) {
-        const c = el('circle', { cx: x(r.cpa.tcpa_s), cy: y(r.cpa.dcpa_m), r: terpilih ? 4.5 : 3, fill: r.kunci === 'asli' ? r.warna : '#fff', stroke: r.warna, 'stroke-width': 1.8, opacity: terpilih ? 1 : 0.6 }, svg);
-        const judul = el('title', {}, c);
-        judul.textContent = (r.kunci === 'asli' ? 'Asli' : data.metode[r.kunci]) + ': DCPA ' + meter(r.cpa.dcpa_m) + ', TCPA ' + menit(r.cpa.tcpa_s);
+        const c = elSvg('circle', { cx: x(r.cpa.tcpa_s), cy: y(r.cpa.dcpa_m), r: terpilih ? 5 : 3.5, fill: r.kunci === 'asli' ? r.warna : '#fff', stroke: r.warna, 'stroke-width': 2, opacity: terpilih ? 1 : 0.6 }, svg);
+        const judul = elSvg('title', {}, c);
+        judul.textContent = r.label + ': Distance to Closest Point of Approach ' + meter(r.cpa.dcpa_m)
+          + ', Time to Closest Point of Approach ' + menit(r.cpa.tcpa_s);
       }
     });
-    const kursor = el('line', { x1: x(0), x2: x(0), y1: atas, y2: H - bawah, stroke: D.W.aksen || '#0284c7', 'stroke-width': 1.2 }, svg);
+    const kursor = elSvg('line', { x1: x(0), x2: x(0), y1: atas, y2: H - bawah, stroke: D.W.aksen || '#0369a1', 'stroke-width': 1.2 }, svg);
+    gambarGrafik.deret = deret;
     gambarGrafik.kursor = () => {
-      const kx = x(Math.min(keadaan.t, tMaks));
+      const t = Math.min(keadaan.t, tMaks);
+      const kx = x(t);
       kursor.setAttribute('x1', kx); kursor.setAttribute('x2', kx);
+      const nilai = deret.filter((r) => r.d.length).map((r) => {
+        const i = Math.min(Math.round((t / tMaks) * (r.d.length - 1)), r.d.length - 1);
+        return r.label + ' ' + meter(r.d[i][1]);
+      });
+      // satu baris per deret agar mudah dipindai, tanpa titik dua
+      $('grafik-jarak-baca').replaceChildren(
+        D.el('span', { class: 'risiko-baca-waktu', text: 'Jarak pada menit ' + D.fmt(t / 60, 1) }),
+        ...nilai.map((n) => D.el('span', { text: n })),
+      );
     };
     gambarGrafik.kursor();
+
+    // arahkan kursor atau sentuh grafik untuk menggeser waktu simulasi
+    const geserDariPenunjuk = (e) => {
+      const kotak = svg.getBoundingClientRect();
+      const px = ((e.clientX - kotak.left) / kotak.width) * W;
+      const t = ((px - kiri) / (W - kiri - kanan)) * tMaks;
+      if (t < 0 || t > tMaks) return;
+      hentikan();
+      setT(t);
+    };
+    svg.onpointermove = geserDariPenunjuk;
+    svg.onpointerdown = geserDariPenunjuk;
   }
 
   // ------------------------------------------------------------------ simulasi
@@ -310,7 +421,7 @@
   function isiPilihan() {
     const daftar = (data.koridor[keadaan.koridor] || {}).skenario || [];
     pilih.replaceChildren(...daftar.map((s, i) => D.el('option', {
-      value: String(i), text: (i + 1) + '. ' + waktuID(s.waktu_acuan) + (s.dari_notebook ? ', pilihan notebook' : ''),
+      value: String(i), text: 'Skenario ' + (i + 1) + ', ' + waktuID(s.waktu_acuan).replace(' Coordinated Universal Time', '') + (s.dari_notebook ? ', pilihan notebook' : ''),
     })));
     pilih.disabled = !daftar.length;
     keadaan.indeks = 0;
@@ -318,7 +429,7 @@
   function segarkan() {
     document.querySelectorAll('[data-risiko-blok]').forEach((b) => { b.hidden = b.dataset.risikoBlok !== keadaan.koridor + '-' + keadaan.metode; });
     document.querySelectorAll('[data-risiko-koridor-blok]').forEach((b) => { b.hidden = b.dataset.risikoKoridorBlok !== keadaan.koridor; });
-    $('risiko-keterangan').textContent = data.koridor[keadaan.koridor].nama + ', prediksi ' + data.metode[keadaan.metode] + '.';
+    $('risiko-keterangan').textContent = 'Menampilkan ' + data.koridor[keadaan.koridor].nama + ' dengan prediksi ' + nama(keadaan.metode) + '.';
     hentikan();
     gambarAdegan();
     gambarGrafik();

@@ -20,12 +20,12 @@ return [
             'Selat Sunda sudah menerapkan skema pemisahan jalur formal atau Traffic Separation Scheme (TSS).',
             'Selat Madura adalah perairan terbuka tanpa skema pemisahan alur formal.',
         ],
-        'sumber' => ['Kementerian Perhubungan RI (2020)'],
+        'sumber' => ['Kementerian Perhubungan Republik Indonesia (2020)'],
     ],
 
     'koridor' => [
         'sunda' => [
-            'regulasi_singkat' => 'Jalur terpisah formal (TSS)',
+            'regulasi_singkat' => 'Jalur terpisah formal (Traffic Separation Scheme)',
             'sorotan' => [
                 'angka' => '145',
                 'satuan' => 'kapal per hari',
@@ -36,28 +36,29 @@ return [
             'ringkas' => [
                 'Masuk Alur Laut Kepulauan Indonesia (ALKI) I.',
                 'Lalu lintas internasional bertemu penyeberangan Merak dan Bakauheni.',
-                'Kapal wajib mengikuti arah jalur TSS dan tidak memotong jalur.',
+                'Kapal wajib mengikuti arah jalur Traffic Separation Scheme dan tidak memotong jalur.',
             ],
             'blok' => [
                 'Geografi' => [
                     'Selat ini menghubungkan Pulau Jawa dan Sumatra, sekaligus Laut Jawa dengan Samudra Hindia.',
                     'Lebarnya di titik tersempit hanya sekitar 30 km.',
-                    'Perairan ini termasuk ALKI I yang menghubungkan Laut China Selatan dengan Samudra Hindia melalui Selat Karimata.',
-                    'Penetapan ALKI mengikuti ratifikasi UNCLOS 1982 melalui UU No. 17 Tahun 1985 dan PP No. 37 Tahun 2022.',
+                    'Perairan ini termasuk Alur Laut Kepulauan Indonesia I yang menghubungkan Laut China Selatan dengan Samudra Hindia melalui Selat Karimata.',
+                    'Penetapan Alur Laut Kepulauan Indonesia mengikuti ratifikasi United Nations Convention on the Law of the Sea 1982.',
+                    'Dasar hukumnya adalah Undang-Undang Nomor 17 Tahun 1985 dan Peraturan Pemerintah Nomor 37 Tahun 2022.',
                 ],
                 'Lalu lintas' => [
                     'Sekitar 145 kapal melintas setiap hari, atau 53.068 kapal per tahun.',
-                    'Lalu lintas internasional ALKI I bertemu dengan penyeberangan rutin Pelabuhan Merak dan Bakauheni.',
+                    'Lalu lintas internasional Alur Laut Kepulauan Indonesia I bertemu dengan penyeberangan rutin Pelabuhan Merak dan Bakauheni.',
                     'Pertemuan kedua arus ini membuat risiko kecelakaan cukup tinggi.',
                 ],
                 'Regulasi' => [
-                    'Pemerintah menetapkan Traffic Separation Scheme (TSS) di Selat Sunda.',
+                    'Pemerintah menetapkan Traffic Separation Scheme di Selat Sunda.',
                     'Kapal wajib mengikuti arah jalur, menjauhi zona pemisah, dan tidak memotong jalur.',
                     'Skema ini mencakup inshore traffic zone, precautionary area, dan titik pelaporan kapal.',
                     'Pelaporan wajib bagi kapal berbendera Indonesia dan dianjurkan bagi kapal asing.',
                 ],
             ],
-            'sumber' => ['Kementerian Perhubungan RI (2020)', 'UU No. 17 Tahun 1985', 'PP No. 37 Tahun 2022'],
+            'sumber' => ['Kementerian Perhubungan Republik Indonesia (2020)', 'Undang-Undang Nomor 17 Tahun 1985', 'Peraturan Pemerintah Nomor 37 Tahun 2022'],
         ],
 
         'madura' => [
@@ -65,9 +66,9 @@ return [
             'sorotan' => [
                 'angka' => '26,1%',
                 'satuan' => 'kenaikan rata-rata ukuran kapal',
-                'ket' => 'Rata-rata ukuran kapal naik dari 4.843 GT menjadi 6.106 GT per kunjungan (2020-2024).',
+                'ket' => 'Rata-rata ukuran kapal naik dari 4.843 Gross Tonnage menjadi 6.106 Gross Tonnage per kunjungan (2020-2024).',
             ],
-            'kartu' => ['angka' => '26,1%', 'ket' => 'Kenaikan rata-rata ukuran kapal dari 4.843 GT menjadi 6.106 GT (2020-2024)'],
+            'kartu' => ['angka' => '26,1%', 'ket' => 'Kenaikan rata-rata ukuran kapal dari 4.843 Gross Tonnage menjadi 6.106 Gross Tonnage (2020-2024)'],
             'ringkas' => [
                 'Daerah pelayaran terpadat kedua setelah Selat Malaka.',
                 'Digerakkan oleh Pelabuhan Tanjung Perak.',
@@ -77,7 +78,7 @@ return [
                 'Geografi' => [
                     'Selat Madura adalah perairan dangkal dan semi tertutup.',
                     'Selat ini memisahkan Pulau Jawa di sisi barat dan selatan dengan Pulau Madura di sisi utara.',
-                    'Letaknya pada 6,5°-8,0° LS dan 112,5°-114,5° BT.',
+                    'Letaknya pada 6,5°-8,0° Lintang Selatan dan 112,5°-114,5° Bujur Timur.',
                     'Bagian tengah selat berbentuk cekung sehingga arus yang masuk bergolak dan membentuk pusaran.',
                 ],
                 'Lalu lintas' => [
@@ -86,7 +87,7 @@ return [
                     'Kapal juga melayani Gresik, Kalianget, Tanjung Tembaga Probolinggo, Kalbut, Branta, Panarukan, Jangkar, Meimbo, dan Pasuruan.',
                 ],
                 'Regulasi' => [
-                    'Selat Madura belum memiliki skema pemisahan alur formal seperti TSS.',
+                    'Selat Madura belum memiliki skema pemisahan alur formal seperti Traffic Separation Scheme.',
                     'Kapal berlayar di perairan terbuka tanpa jalur yang ditetapkan.',
                 ],
             ],
@@ -95,8 +96,8 @@ return [
                 'judul' => 'Tren armada 2020-2024',
                 'baris' => [
                     ['Kunjungan kapal', '27.443', '25.831'],
-                    ['Total tonase', '132,92 juta GT', '157,73 juta GT'],
-                    ['Rata-rata ukuran kapal', '4.843 GT', '6.106 GT'],
+                    ['Total tonase', '132,92 juta Gross Tonnage', '157,73 juta Gross Tonnage'],
+                    ['Rata-rata ukuran kapal', '4.843 Gross Tonnage', '6.106 Gross Tonnage'],
                 ],
                 'kalimat' => [
                     'Jumlah kunjungan sedikit turun, tetapi total tonase naik.',
@@ -104,7 +105,7 @@ return [
                     'Ruang manuver di perairan dangkal ini pun makin terbatas.',
                 ],
             ],
-            'sumber' => ['Ashari dkk. (2024)', 'Setiyo Pranowo dkk. (2025)', 'Danil Arifin dkk. (2013)', 'BPS (2020-2024)', 'Kementerian Perhubungan RI (2020)'],
+            'sumber' => ['Ashari dkk. (2024)', 'Setiyo Pranowo dkk. (2025)', 'Danil Arifin dkk. (2013)', 'Badan Pusat Statistik (2020-2024)', 'Kementerian Perhubungan Republik Indonesia (2020)'],
         ],
     ],
 ];

@@ -25,7 +25,7 @@ class BerandaController extends Controller
                 'statistik' => StatistikKoridor::ringkas($k),
                 'pasangan' => $hasil->ambil("perbandingan.{$kunci}.horizon.{$utama}"),
                 'status_pasangan' => $hasil->ambil("perbandingan.{$kunci}.status"),
-                // dua tahap uji statistik: PERMANOVA/PERMDISP dan Diebold-Mariano
+                // dua tahap uji statistik: Permutational Multivariate Analysis of Variance/Dispersion dan Diebold-Mariano
                 'uji_statistik' => collect((array) $hasil->ambil("perbandingan.{$kunci}", []))
                     ->only(['horizon', 'uji_dm', 'uji_permanova'])->all(),
                 'mentah' => $hasil->ambil("koridor.{$kunci}.mentah"),
@@ -57,7 +57,6 @@ class BerandaController extends Controller
                     'mds_dtw' => data_get($r, 'embedding.mds_dtw.waktu_detik'),
                     'fda_bfpca' => data_get($r, 'embedding.fda_bfpca.waktu_detik'),
                 ],
-                'peta' => $this->dataPeta($hasil, $k),
             ])->all(),
         ];
 
@@ -72,10 +71,4 @@ class BerandaController extends Controller
         ]);
     }
 
-    /** Bagian data koridor yang dibutuhkan peta (batas, garis potong, label). */
-    private function dataPeta(HasilNotebook $hasil, string $koridor): array
-    {
-        return collect((array) $hasil->ambil("koridor.{$koridor}", []))
-            ->only(['bbox', 'garis_potong', 'pelabuhan', 'label_darat', 'label_laut'])->all();
-    }
 }
