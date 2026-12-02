@@ -1,17 +1,13 @@
 # Dashboard Lintasan Kapal
 
-Dashboard web untuk penelitian prediksi lintasan kapal di Selat Sunda dan Selat Madura
-(kerangka IDCMSA-MSIFE, data AIS Agustus 2026). Isinya:
+Dashboard web untuk penelitian prediksi lintasan kapal di Selat Sunda dan Selat Madura menggunakan kerangka kerja IDCMSA-MSIFE yang dikembangkan oleh Li et al. (2026) dengan doi sebagai berikut https://doi.org/10.1016/j.ocecoaman.2026.108160. Dalam penelitian ini, bagian trajectory embedding dengan Multidimensional Scaling - Dynamic Time Warping dalam kerangka kerja tersebut dibandingkan dengan jika trajectory embedding digantikan dengan Functional Data Analysis - Bivariate Principal Component Analysis. Isi pada Dashboard terdiri dari:
 
-- **Beranda** (`/`): peta hero dengan lintasan uji riil dan proyeksi MSIFE per horizon, alur riset (scrollytelling), dan indeks navigasi.
-- **Ringkasan** (`/ringkasan`): KPI uji berpasangan 10 menit per koridor (atau berdampingan), galat menurut horizon, detail uji statistik.
-- **Koridor**: penjelajah bertab (peta dan kepadatan, kualitas data dan pola missing, kelas AIS dan MMSI ganda, Navstatus dan SMI).
-- **Perbandingan metode**: MDS-DTW dan FDA-BFPCA, mulai dari embedding dan klaster, pemilihan konfigurasi dan
-  stride, hasil uji tiap horizon (1, 3, 5, 10 menit) dengan CI bootstrap, kondisi haluan, uji berpasangan, sampai
-  penerapan DCPA/TCPA.
-- **Prediksi**: kanvas peta lintasan uji riil dengan prediksi kedua pendekatan untuk horizon 1, 3, 5, 10 menit
-  (pemutar horizon dan laci telemetri galat), ditambah riwayat prediksi: model terlatih (`.pt`) diunggah lalu dipakai
-  memprediksi data AIS baru, **tanpa pelatihan ulang**.
+1. **Beranda** (`/`): Berisi peta geografis dua koridor perairan yang menjadi lokasi observasi. Selain itu, tersaji juga laporan seperti jumlah titik laporan Automatic Identification System, jumlah kapal yang terekam di Selat Sunda, jumlah kapal yang terekam di Selat Madura, jumlah lintasan kapal di masing-masing koridor perairan, dan horizon yang digunakan dalam prediksi. Selanjutnya, terdapat juga karakteristik masing-masing koridor perairan dengan aturan navigasi yang berbeda pula. Terdapat 5 alur penelitian yang dilakukan, dimulai dari pemeriksaan data, interpolasi, clustering, pemodelan, dan evaluasi.
+2. **Ringkasan** (`/ringkasan`): Key Performance Indicator uji berpasangan 10 menit per koridor ditampilkan dengan isi dimulai dari seluruh metrik evaluasi Average Displacement Error, Final Displacement Error, dan Maximum Displacement Error pada setiap model yang dihasilkan. Statistik uji seperti Permutation Analysis of Variance (PERMANOVA), Permutation Analysis Dispersion, dan Diebold Mariano juga disajikan pada panel ini. 
+3. **Koridor**: penjelajah bertab (peta dan kepadatan, kualitas data dan pola missing, kelas AIS dan MMSI ganda, Navstatus dan SMI).
+4. **Perbandingan metode**: Berisi perbandingan dua pendekatan trajectory embedding Multidimensional Scaling-Dynamic Time Warping dan Functional Data Analysis-Bivariate Functional Principal Component Analysis, mulai dari embedding dan cluster, pemilihan konfigurasi dan stride, hasil uji tiap horizon (1, 3, 5, 10 menit) dengan CI bootstrap, kondisi haluan, uji berpasangan, sampai penerapan indeks risiko tabrakan Distance Closest to Point of Approach/Time Closest to Point of Approach.
+5. **Prediksi**: Kanvas peta lintasan uji aktual dengan prediksi kedua pendekatan untuk horizon 1, 3, 5, 10 menit disajikan serta disimulasikan menggunakan beberapa horizon (1 menit, 3 menit, 5 menit, dan 10 menit), ditambah riwayat prediksi dari model terlatih (`.pt`) yang diunggah lalu dipakai memprediksi data AIS baru, **tanpa pelatihan ulang**.
+6. **Risiko Tabrakan**: Simulasi beberapa skenario perhitungan Closest to Point of Approach/Time Closest to Point of Approach di tiap koridor dengan rentang waktu dari 0 menit sampai 10 menit ke depan.
 
 Navigasi utama ada di bilah atas; menu **Pengelola** (kanan atas) berisi Model terlatih, Data notebook, Prediksi baru,
 dan Keluar. Contoh kanvas Prediksi dibaca dari bagian `contoh_prediksi` di `hasil_notebook.json` lewat
@@ -25,14 +21,9 @@ Model MSIFE kini memprediksi **seluruh horizon sekaligus** (lapisan FC mengeluar
 posisi terakhir + delta.cumsum), dari data berinterval 60 detik. Satu berkas `.pt` = satu horizon; dua pendekatan
 hanya bisa dibandingkan bila horizonnya sama (pembanding utama: 10 menit).
 
-## Cara kerja
+## Alur Kerja Website Dashboard
 
-```
-Browser  -->  Laravel (PHP)  --HTTP + token-->  FastAPI (Python, PyTorch CPU)
-                   |                                   |
-                   +-------- storage/app/private ------+
-                     model/*.pt   masukan/*.csv   hasil/*.json
-```
+<img width="944" height="682" alt="image" src="https://github.com/user-attachments/assets/2660eff7-8ea9-4680-a9ee-4a284bf1ea47" />
 
 Laravel mengurus halaman, akun pengelola, unggahan, dan riwayat prediksi. Model PyTorch dijalankan oleh layanan
 kecil di `python-service/`. Laravel tidak mengirim isi berkas ke layanan itu, hanya **path relatif**; kedua proses

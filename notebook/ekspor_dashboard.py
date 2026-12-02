@@ -52,9 +52,6 @@ from scipy.stats import ks_2samp
 FOLDER_EKSPOR = globals().get("FOLDER_EKSPOR", r"D:\Tugas Akhir\Modelling\ekspor_dashboard")
 DIR_MODELLING = globals().get("DIR_MODELLING", r"D:\Tugas Akhir\Modelling")
 
-# Lokasi data dan model tiap selat/pendekatan. Awalan berkas model berbeda antarfolder
-# (sunda_ di model IDCMSA/Sunda dan model FDA/Sunda, msife_ di folder Madura), jadi
-# ditulis eksplisit di sini.
 SUMBER = {
     "sunda": {
         "mds_dtw": {"data": "Data Modeling IDCMSA Selat Sunda 60s.parquet",
@@ -71,8 +68,8 @@ SUMBER = {
 }
 SUBSET_EKSPOR = "test"
 HORIZON_UTAMA = "10 menit"
-FOLDER_HASIL = {"sunda": "Sunda", "madura": "Madura"}   # folder tabel_permanova.csv per selat
-N_PERMUTASI = 9999                 # sel PERMANOVA dan PERMDISP di notebook
+FOLDER_HASIL = {"sunda": "Sunda", "madura": "Madura"}   
+N_PERMUTASI = 9999                 
 HORIZON_TUNING = "5 menit"        # N_TUNING = HORIZON["5 menit"] di notebook
 LURUS_DEG, MANUVER_DEG = 5, 30     # kategori_haluan(J, lurus_deg=5, manuver_deg=30)
 JARAK_CPA_KM, RADIUS_BERSAMA_KM, AMBANG_DCPA_M = 3.0, 5.0, 500.0
