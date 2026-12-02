@@ -5,15 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\HasilNotebook;
 use Illuminate\View\View;
 
-/**
- * Panel Risiko Tabrakan (DCPA dan TCPA) di dalam dashboard utama.
- *
- * Semua angka dibaca dari hasil_notebook.json yang sama dengan panel lain:
- *   cpa.<koridor>.<metode>                 : CPA seluruh subset uji tiap pendekatan (jalankan_cpa notebook)
- *   perbandingan.<koridor>.cpa_bersama     : CPA kedua pendekatan pada lintasan uji bersama
- *   perbandingan.<koridor>.skenario_cpa    : pasangan kapal dari siapkan_skenario_cpa() dan _ambil_skenario()
- * Panel ini tidak menghitung ulang DCPA atau TCPA. Kurva jarak hanya menggambar posisi yang diekspor.
- */
 class RisikoTabrakanController extends Controller
 {
     public function __invoke(HasilNotebook $hasil): View
