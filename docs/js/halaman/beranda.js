@@ -1,4 +1,7 @@
-/* Halaman Ringkasan: pemilih koridor (KPI, temuan, grafik), galat menurut horizon, waktu embedding, peta kecil. */
+/*
+ * Halaman Ringkasan: pemilih koridor (blok dan kolom tabel per koridor), grafik galat menurut horizon
+ * per koridor dengan skala sumbu yang sama, dan grafik waktu komputasi pengelompokan.
+ */
 (function () {
   'use strict';
   const D = window.Dasbor;
@@ -6,32 +9,31 @@
   if (!data) return;
   const W = D.W;
   const koridor = Object.entries(data.koridor || {});
-  const singkat = (n) => n.replace('Selat ', '');
+  const NAMA = D.NAMA || {};
+  const namaMetode = (m) => NAMA[m] || (data.metode || {})[m] || m;
 
-  // ------------------------------------------------------------------ galat menurut horizon
-  const datasets = [];
-  koridor.forEach(([kunci, k], urut) => {
-    const kedua = urut > 0;      // koridor kedua: titik berongga agar bisa dibedakan tanpa warna
-    ['mds_dtw', 'fda_bfpca'].forEach((m) => {
-      const baris = ((k.horizon || {})[m] || []).filter((h) => D.ada(h.menit) && D.ada(h.ADE_km));
-      if (!baris.length) return;
-      datasets.push(D.setGaris(m, data.metode[m] + ' (' + singkat(k.nama) + ')', baris.map((h) => ({ x: h.menit, y: h.ADE_km, ci: h.ci95 })), {
-        koridor: kunci, borderWidth: kedua ? 1.75 : 2.5, pointRadius: 4.5, pointHoverRadius: 7,
-        pointBackgroundColor: kedua ? '#fff' : W[m], pointBorderWidth: 2,
-      }));
-    });
-    const acuan = ((k.horizon || {}).fda_bfpca || []).filter((h) => D.ada(h.menit) && D.ada(h.cv_ADE_km));
+  // ------------------------------------------------------------------ galat menurut horizon (satu grafik per koridor)
+  const titikSeri = (k, m, kolom) => ((k.horizon || {})[m] || [])
+    .filter((h) => D.ada(h.menit) && D.ada(h[kolom]))
+    .map((h) => ({ x: h.menit, y: h[kolom], ci: kolom === 'ADE_km' ? h.ci95 : null }));
+
+  // skala sumbu y yang sama untuk semua koridor agar tinggi garis bisa dibandingkan langsung
+  const semuaNilai = koridor.flatMap(([, k]) => ['mds_dtw', 'fda_bfpca'].flatMap((m) => titikSeri(k, m, 'ADE_km').map((t) => t.y))
+    .concat(titikSeri(k, 'fda_bfpca', 'cv_ADE_km').map((t) => t.y)));
+  const maksY = semuaNilai.length ? Math.ceil(Math.max(...semuaNilai) * 20) / 20 : undefined;
+  const grafikHorizon = {};
+
+  koridor.forEach(([kunci, k]) => {
+    const datasets = ['mds_dtw', 'fda_bfpca'].map((m) => D.setGaris(m, namaMetode(m), titikSeri(k, m, 'ADE_km'), {
+      borderWidth: 2.25, pointRadius: 4.5, pointHoverRadius: 7, pointBorderWidth: 2,
+    })).filter((d) => d.data.length);
+    const acuan = titikSeri(k, 'fda_bfpca', 'cv_ADE_km');
     if (acuan.length) {
-      datasets.push(D.setGaris('cv', 'Kecepatan tetap (' + singkat(k.nama) + ')', acuan.map((h) => ({ x: h.menit, y: h.cv_ADE_km })), {
-        koridor: kunci, borderWidth: 1.5, pointRadius: 3, pointBackgroundColor: kedua ? '#fff' : W.cv,
-      }));
+      datasets.push(D.setGaris('cv', 'Acuan kecepatan tetap', acuan, { borderWidth: 1.5, borderDash: [], pointRadius: 3 }));
     }
-  });
-
-  let grafik = null;
-  if (datasets.length) {
+    if (!datasets.length) return;
     const menit = Array.from(new Set(datasets.flatMap((d) => d.data.map((t) => t.x)))).sort((x, y) => x - y);
-    grafik = D.grafik('grafik-horizon', {
+    grafikHorizon[kunci] = D.grafik('grafik-horizon-' + kunci, {
       type: 'line',
       data: { datasets },
       options: {
@@ -44,49 +46,45 @@
             afterBuildTicks: (sumbu) => { sumbu.ticks = menit.map((v) => ({ value: v })); },
             ticks: { callback: (v) => D.fmt(v) },
           },
-          y: D.sumbu('ADE kapal bergerak (km)', { desimal: 2, lain: { title: { display: true, text: 'ADE kapal bergerak (km)', color: W.redup, padding: { bottom: 8 } } } }),
+          y: D.sumbu('Average Displacement Error (km)', {
+            desimal: 2,
+            lain: { max: maksY, title: { display: true, text: 'Average Displacement Error (km)', color: W.redup, padding: { bottom: 8 } } },
+          }),
         },
         plugins: {
-          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 16 } },
+          // keterangan garis ditulis sebagai legenda HTML di atas grafik (nama metode lengkap)
+          legend: { display: false },
           tooltip: {
             itemSort: (a, b) => b.parsed.y - a.parsed.y,
             callbacks: {
-              title: (b) => 'Horizon ' + D.fmt(b[0].parsed.x) + ' menit',
-              label: (b) => b.dataset.label + ': ' + D.fmt(b.parsed.y, 3) + ' km'
-                + (b.raw && Array.isArray(b.raw.ci) ? ' (CI 95% ' + D.fmt(b.raw.ci[0], 3) + ' s.d. ' + D.fmt(b.raw.ci[1], 3) + ')' : ''),
+              title: (b) => k.nama + ', horizon ' + D.fmt(b[0].parsed.x) + ' menit',
+              label: (b) => b.dataset.label + ': ' + D.fmt(b.parsed.y, 3) + ' km',
+              afterLabel: (b) => (b.raw && Array.isArray(b.raw.ci)
+                ? 'Selang kepercayaan 95%: ' + D.fmt(b.raw.ci[0], 3) + ' sampai ' + D.fmt(b.raw.ci[1], 3) + ' km' : ''),
             },
           },
         },
       },
     });
-  }
+  });
 
-  // ------------------------------------------------------------------ pemilih koridor
-  function tampilkan(nilai) {
-    document.querySelectorAll('[data-koridor-blok]').forEach((blok) => {
-      blok.hidden = !(nilai === 'dua' || blok.dataset.koridorBlok === nilai);
-    });
-    if (grafik) {
-      grafik.data.datasets.forEach((ds, i) => {
-        grafik.setDatasetVisibility(i, nilai === 'dua' || ds.koridor === nilai);
-      });
-      grafik.update();
-    }
-  }
-  const pilih = D.pilihan('[data-tampil-koridor]', tampilkan);
-  if (pilih.aktif) tampilkan(pilih.aktif);
-
-  // ------------------------------------------------------------------ waktu embedding (log)
+  // ------------------------------------------------------------------ waktu komputasi pengelompokan (log)
   const adaWaktu = koridor.filter(([, k]) => D.ada(k.waktu.mds_dtw) && D.ada(k.waktu.fda_bfpca));
-  if (adaWaktu.length) {
-    D.grafik('grafik-waktu', {
+  const LABEL_WAKTU = { 1: '1 detik', 10: '10 detik', 60: '1 menit', 600: '10 menit', 3600: '1 jam' };
+  let grafikWaktu = null;
+  function gambarWaktu(nilai) {
+    const pilih = adaWaktu.filter(([kunci]) => nilai === 'dua' || kunci === nilai);
+    if (!pilih.length) return;
+    const isi = {
+      labels: pilih.map(([, k]) => k.nama),
+      datasets: ['mds_dtw', 'fda_bfpca'].map((m) => ({
+        label: namaMetode(m), data: pilih.map(([, k]) => k.waktu[m]), backgroundColor: W[m], maxBarThickness: 18, borderRadius: 4,
+      })),
+    };
+    if (grafikWaktu) { grafikWaktu.data = isi; grafikWaktu.update(); return; }
+    grafikWaktu = D.grafik('grafik-waktu', {
       type: 'bar',
-      data: {
-        labels: adaWaktu.map(([, k]) => k.nama),
-        datasets: ['mds_dtw', 'fda_bfpca'].map((m) => ({
-          label: data.metode[m], data: adaWaktu.map(([, k]) => k.waktu[m]), backgroundColor: W[m], maxBarThickness: 20, borderRadius: 6,
-        })),
-      },
+      data: isi,
       plugins: [D.labelBatang],
       options: {
         indexAxis: 'y',
@@ -96,11 +94,12 @@
             type: 'logarithmic', min: 1,
             title: { display: true, text: 'Waktu komputasi', color: W.redup },
             afterBuildTicks: (sumbu) => { sumbu.ticks = [1, 10, 60, 600, 3600].map((v) => ({ value: v })); },
-            ticks: { callback: (v) => ({ 1: '1 dtk', 10: '10 dtk', 60: '1 mnt', 600: '10 mnt', 3600: '1 jam' }[v] || '') },
+            ticks: { callback: (v) => LABEL_WAKTU[v] || '' },
           },
           y: { grid: { display: false } },
         },
         plugins: {
+          legend: { display: false },
           labelBatang: { format: (v) => D.durasi(v) },
           tooltip: { callbacks: { label: (butir) => butir.dataset.label + ': ' + D.durasi(butir.parsed.x) } },
         },
@@ -108,12 +107,14 @@
     });
   }
 
-  // ------------------------------------------------------------------ peta kecil tiap koridor
-  if (D.peta) {
-    document.querySelectorAll('[data-peta-kecil]').forEach((wadah) => {
-      const kunci = wadah.dataset.petaKecil;
-      const k = data.koridor[kunci];
-      if (k && k.peta) D.peta.buat(wadah, { kunci: kunci, koridor: k.peta, interaktif: false });
-    });
+  // ------------------------------------------------------------------ pemilih koridor
+  function tampilkan(nilai) {
+    const tampak = (k) => nilai === 'dua' || k === nilai;
+    document.querySelectorAll('[data-koridor-blok]').forEach((blok) => { blok.hidden = !tampak(blok.dataset.koridorBlok); });
+    document.querySelectorAll('[data-koridor-sel]').forEach((sel) => { sel.hidden = !tampak(sel.dataset.koridorSel); });
+    Object.values(grafikHorizon).forEach((g) => g && g.resize());
+    gambarWaktu(nilai);
   }
+  const pilih = D.pilihan('[data-tampil-koridor]', tampilkan);
+  tampilkan(pilih.aktif || (koridor[0] || [])[0]);
 })();

@@ -64,6 +64,22 @@
   }
   const lintang = (lat, dm) => dms(lat, 2, dm) + (lat < 0 ? ' LS' : ' LU');
   const bujur = (lon, dm) => dms(lon, 3, dm) + (lon < 0 ? ' BB' : ' BT');
+  // bentuk lengkap untuk teks penjelasan dan pembacaan koordinat (tanpa singkatan arah mata angin)
+  const lintangLengkap = (lat, dm) => dms(lat, 2, dm) + (lat < 0 ? ' Lintang Selatan' : ' Lintang Utara');
+  const bujurLengkap = (lon, dm) => dms(lon, 3, dm) + (lon < 0 ? ' Bujur Barat' : ' Bujur Timur');
+
+  // Nama lengkap istilah yang tampil di grafik, legenda, dan tooltip (istilah ilmiah tidak disingkat).
+  const NAMA = {
+    mds_dtw: 'Multidimensional Scaling berbasis Dynamic Time Warping',
+    fda_bfpca: 'Functional Data Analysis dengan Bivariate Functional Principal Component Analysis',
+    cv: 'Kecepatan tetap',
+    diam: 'Posisi tetap',
+    asli: 'Lintasan aktual',
+    konteks: 'Riwayat enam menit',
+    ADE_km: 'Average Displacement Error',
+    FDE_km: 'Final Displacement Error',
+    MDE_km: 'Maximum Displacement Error',
+  };
 
   function el(tag, atribut, isi) {
     const simpul = document.createElement(tag);
@@ -180,5 +196,5 @@
     },
   };
 
-  window.Dasbor = { W, GAYA, bacaData, ada, fmt, persen, meter, durasi, lintang, bujur, el, grafik, sumbu, setGaris, labelBatang };
+  window.Dasbor = { W, GAYA, NAMA, bacaData, ada, fmt, persen, meter, durasi, lintang, bujur, lintangLengkap, bujurLengkap, el, grafik, sumbu, setGaris, labelBatang };
 })();

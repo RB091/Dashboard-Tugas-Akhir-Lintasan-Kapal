@@ -27,7 +27,7 @@
       interaction: { mode: 'nearest', intersect: false },
       scales: {
         x: { title: { display: true, text: 'Epoch' }, ticks: { maxTicksLimit: 11 }, grid: { display: false } },
-        y: { type: 'logarithmic', title: { display: true, text: 'Loss pelatihan (skala logaritmik)' } },
+        y: { type: 'logarithmic', title: { display: true, text: 'Loss pelatihan, skala logaritmik' } },
       },
       plugins: {
         tooltip: {

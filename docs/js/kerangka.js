@@ -44,6 +44,48 @@
     if (a && a.scrollIntoView) a.parentElement.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
+  // ------------------------------------------------------------------ tooltip keterangan (x-info)
+  /** Tooltip ikon i: muncul saat hover atau fokus, diketuk di layar sentuh, ditutup dengan Escape. */
+  const semuaInfo = Array.from(document.querySelectorAll('.info'));
+  function aturPosisiInfo(w) {
+    const isi = w.querySelector('.info-isi');
+    isi.style.setProperty('--geser', '0px');
+    const r = isi.getBoundingClientRect();
+    const tepi = 12;
+    const geser = r.left < tepi ? tepi - r.left : (r.right > window.innerWidth - tepi ? window.innerWidth - tepi - r.right : 0);
+    isi.style.setProperty('--geser', geser + 'px');
+  }
+  function tutupInfo(kecuali) {
+    semuaInfo.forEach((w) => {
+      if (w === kecuali) return;
+      w.classList.remove('terbuka');
+      w.querySelector('.info-tombol').setAttribute('aria-expanded', 'false');
+    });
+  }
+  semuaInfo.forEach((w) => {
+    const tombol = w.querySelector('.info-tombol');
+    w.addEventListener('mouseenter', () => aturPosisiInfo(w));
+    tombol.addEventListener('focus', () => aturPosisiInfo(w));
+    tombol.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const buka = !w.classList.contains('terbuka');
+      tutupInfo(w);
+      w.classList.toggle('terbuka', buka);
+      tombol.setAttribute('aria-expanded', String(buka));
+      if (buka) aturPosisiInfo(w);
+    });
+  });
+  if (semuaInfo.length) {
+    document.addEventListener('click', (e) => { if (!e.target.closest('.info')) tutupInfo(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const aktif = document.activeElement;
+      tutupInfo();
+      if (aktif && aktif.classList.contains('info-tombol')) aktif.blur();
+    });
+  }
+
   // ------------------------------------------------------------------ menu Pengelola
   const menu = document.querySelector('[data-menu-pengelola]');
   if (menu) {

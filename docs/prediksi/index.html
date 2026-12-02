@@ -3,37 +3,38 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="f6X9J3cPt02LaZhrc0jgiBlIgae4UC9Delp2EW0F">
-    <meta name="dasar-aset" content="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
+    <meta name="csrf-token" content="ttF910btCPk3yTZlCTVC4OeslHPQfVsaoFXJ7tGq">
+    <meta name="dasar-aset" content="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal">
     <title>Prediksi (Visualisasi Lintasan Kapal)</title>
-        <link rel="icon" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/favicon.svg" type="image/svg+xml">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Source+Sans+3:wght@400..700&display=swap">
-        <link rel="stylesheet" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.css?v=1794827930">
-    <link rel="stylesheet" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/css/app.css?v=1795967252">
-    </head>
+        <link rel="stylesheet" href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.css?v=1794827930">
+    <link rel="stylesheet" href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/css/app.css?v=1796150108">
+        <link rel="stylesheet" href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/css/halaman/prediksi.css?v=1796150108">
+</head>
 <body class="">
 <a class="lompat" href="#isi">Lompat ke isi</a>
 
 <header class="atas">
     <div class="atas-dalam">
-        <a class="merek" href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" aria-label="Visualisasi Lintasan Kapal, ke Beranda">
-            <strong>Visualisasi Lintasan Kapal</strong>
+        <a class="merek" href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" aria-label="Dashboard Analisis, ke Beranda">
+            <strong>Dashboard Analisis</strong>
             
-            <span class="merek-meta"><span>Data AIS</span><span>Agustus 2026</span></span>
+            <span class="merek-meta"><span>Data Automatic Identification System</span><span>Selat Sunda dan Selat Madura</span></span>
         </a>
 
         <nav class="pil-nav" aria-label="Halaman utama" data-pil-nav>
             <ul>
                 <li class="pil-indikator" aria-hidden="true" data-pil-indikator></li>
-                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" >Beranda</a></li>
-                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/ringkasan" >Ringkasan</a></li>
-                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor" >Koridor</a></li>
-                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/perbandingan" >Perbandingan metode</a></li>
-                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi"  aria-current="page" >Prediksi</a></li>
-                                    <li><a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/risiko-tabrakan" >Risiko Tabrakan</a></li>
+                                    <li><a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal" >Beranda</a></li>
+                                    <li><a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/ringkasan" >Ringkasan</a></li>
+                                    <li><a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/koridor" >Koridor</a></li>
+                                    <li><a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/perbandingan" >Perbandingan metode</a></li>
+                                    <li><a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi"  aria-current="page" >Prediksi</a></li>
+                                    <li><a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/risiko-tabrakan" >Risiko Tabrakan</a></li>
                             </ul>
         </nav>
 
@@ -43,106 +44,181 @@
 </header>
 
 <main class="isi isi-penuh" id="isi">
-            
-    <section class="kanvas" aria-labelledby="judul-kanvas" data-kanvas>
-        <div class="kanvas-peta" id="peta-kanvas" tabindex="0" role="application" aria-label="Peta lintasan kapal dan prediksi"></div>
-
-        <div class="melayang panel-kendali" id="panel-kendali">
-            <div class="panel-kendali-kepala" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem">
-                <div>
-                    <p class="kicker">Visualisasi prediksi berbasis peta</p>
-                    <h1 id="judul-kanvas">Prediksi lintasan</h1>
-                </div>
-                <button type="button" class="tombol tombol-garis tombol-kecil panel-kendali-lipat" data-lipat-kendali aria-expanded="true" aria-controls="panel-kendali">Lipat</button>
+            <div class="wadah">
+        <header class="kepala-panel kepala-baris prediksi-kepala">
+            <div class="kepala-halaman">
+                <p class="kicker">Prediksi posisi kapal</p>
+                <h1 id="judul-kanvas">Prediksi lintasan kapal</h1>
+                <p>
+                    Bandingkan posisi aktual kapal dengan prediksi kedua pendekatan pada lintasan uji dan titik awal yang sama.
+                    Tiap horizon diprediksi oleh model Multi-Source Information Fusion Enhanced Network (MSIFE) tersendiri
+                    dari enam menit data terakhir yang sama.
+                </p>
             </div>
+        </header>
+    </div>
 
-                            <div>
-                    <span class="label-kecil">Koridor</span>
-                    <div class="sakelar sakelar-kecil" role="group" aria-label="Koridor">
+    
+            <section class="wadah prediksi-ruang" aria-labelledby="judul-kanvas" data-kanvas>
+            <div class="prediksi-alat" role="group" aria-label="Pengaturan prediksi">
+                <div class="alat-grup">
+                    <span class="label-kecil" id="label-wilayah">Wilayah perairan</span>
+                    <div class="sakelar sakelar-kecil" role="group" aria-labelledby="label-wilayah">
                                                     <button type="button" data-kanvas-koridor data-nilai="sunda" aria-pressed="true"
-                                    ><span class="kunci w-sunda">Selat Sunda</span></button>
+                                    >Selat Sunda</button>
                                                     <button type="button" data-kanvas-koridor data-nilai="madura" aria-pressed="false"
-                                    ><span class="kunci w-madura">Selat Madura</span></button>
+                                    >Selat Madura</button>
                                             </div>
                 </div>
-                <div class="kolom">
-                    <label class="label-kecil" for="kanvas-lintasan">Sampel lintasan kapal</label>
+                <div class="alat-grup alat-lintasan">
+                    <label class="label-kecil" for="kanvas-lintasan">Lintasan kapal</label>
                     <select id="kanvas-lintasan"><option>Memuat...</option></select>
                 </div>
-                <div>
-                    <span class="label-kecil">Titik awal prediksi</span>
-                    <div class="navigasi-jendela">
-                        <button type="button" class="tombol tombol-garis tombol-kecil" data-jendela="-1" aria-label="Jendela sebelumnya">←</button>
+                <div class="alat-grup alat-jendela">
+                    <span class="label-kecil" id="label-jendela">Titik awal prediksi</span>
+                    <div class="navigasi-jendela" role="group" aria-labelledby="label-jendela">
+                        <button type="button" class="tombol tombol-garis tombol-kecil" data-jendela="-1" aria-label="Titik awal sebelumnya">
+                            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
                         <p id="kanvas-jendela" aria-live="polite">-</p>
-                        <button type="button" class="tombol tombol-garis tombol-kecil" data-jendela="1" aria-label="Jendela berikutnya">→</button>
+                        <button type="button" class="tombol tombol-garis tombol-kecil" data-jendela="1" aria-label="Titik awal berikutnya">
+                            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
                     </div>
                 </div>
-                <fieldset>
-                    <legend class="label-kecil">Lapisan peta</legend>
-                    <div class="lapis-daftar">
-                        <label><span class="kunci kunci-garis w-asli">Lintasan aktual</span><input type="checkbox" data-lapis="asli" checked></label>
-                        <label><span class="kunci kunci-putus w-mds_dtw">Prediksi MDS-DTW</span><input type="checkbox" data-lapis="mds_dtw" checked></label>
-                        <label><span class="kunci kunci-titik w-fda_bfpca">Prediksi FDA-BFPCA</span><input type="checkbox" data-lapis="fda_bfpca" checked></label>
-                        <label><span class="kunci kunci-putus w-cv">Kecepatan tetap</span><input type="checkbox" data-lapis="cv"></label>
+                <div class="alat-grup">
+                    <span class="label-kecil" id="label-horizon">Horizon prediksi</span>
+                    <div class="alat-horizon">
+                        <div class="sakelar sakelar-kecil" role="group" aria-labelledby="label-horizon">
+                                                            <button type="button" data-kanvas-h data-nilai="0" aria-pressed="false">1 menit</button>
+                                                            <button type="button" data-kanvas-h data-nilai="1" aria-pressed="false">3 menit</button>
+                                                            <button type="button" data-kanvas-h data-nilai="2" aria-pressed="false">5 menit</button>
+                                                            <button type="button" data-kanvas-h data-nilai="3" aria-pressed="true">10 menit</button>
+                                                    </div>
+                        <button type="button" class="tombol tombol-garis tombol-kecil" data-putar aria-label="Putar semua horizon berurutan">
+                            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5 L13 8 L4 13.5 Z" fill="currentColor"/></svg>
+                            <span>Putar</span>
+                        </button>
                     </div>
-                </fieldset>
-                <p class="kecil redup">
-                    Sampel diambil dari lintasan uji bersama kedua pendekatan. Prediksi setiap horizon dihasilkan oleh model
-                    1, 3, 5, 10 menit yang dilatih terpisah, dengan konteks enam menit yang sama.
-                </p>
-                    </div>
-
-                    <div class="melayang pemutar" role="group" aria-label="Pemutar horizon">
-                <button type="button" class="tombol tombol-ikon" data-putar aria-label="Putar proyeksi">▶</button>
-                <div>
-                    <input type="range" id="kanvas-horizon" min="0" max="3" step="1" value="3" aria-label="Horizon prediksi"
-                           aria-valuetext="10 menit">
-                    <div class="skala-langkah" aria-hidden="true">
-                         <span data-skala="0">1 mnt</span>  <span data-skala="1">3 mnt</span>  <span data-skala="2">5 mnt</span>  <span data-skala="3">10 mnt</span>                     </div>
                 </div>
-                <output id="kanvas-horizon-nilai" for="kanvas-horizon">10 menit</output>
             </div>
 
-            <button type="button" class="melayang laci-tombol" data-laci-tombol aria-expanded="true" aria-controls="laci-telemetri" aria-label="Lipat telemetri">
-                <span aria-hidden="true">›</span>
-            </button>
-            <aside class="melayang laci" id="laci-telemetri" aria-label="Telemetri galat">
-                <div>
-                    <span class="label-kecil">Telemetri <span class="tanda tanda-netral" id="tel-horizon">-</span></span>
-                    <p class="kecil redup" id="tel-ket">-</p>
+            <div class="prediksi-kisi">
+                <div class="prediksi-peta-blok">
+                    <div class="peta prediksi-peta" id="peta-kanvas" tabindex="0" role="application" aria-label="Peta lintasan aktual dan prediksi kedua pendekatan"></div>
+                    <fieldset class="prediksi-lapis">
+                        <legend>Tampilkan pada peta dan grafik</legend>
+                        <div class="prediksi-lapis-daftar">
+                                                            <label>
+                                    <input type="checkbox" data-lapis="asli" checked>
+                                    <span class="kunci kunci-garis w-asli">Lintasan aktual</span>
+                                </label>
+                                                            <label>
+                                    <input type="checkbox" data-lapis="mds_dtw" checked>
+                                    <span class="kunci kunci-putus w-mds_dtw">Multidimensional Scaling berbasis Dynamic Time Warping</span>
+                                </label>
+                                                            <label>
+                                    <input type="checkbox" data-lapis="fda_bfpca" checked>
+                                    <span class="kunci kunci-titik w-fda_bfpca">Functional Data Analysis dengan Bivariate Functional Principal Component Analysis</span>
+                                </label>
+                                                            <label>
+                                    <input type="checkbox" data-lapis="cv" >
+                                    <span class="kunci kunci-putus w-cv">Kecepatan tetap (acuan tanpa model)</span>
+                                </label>
+                                                    </div>
+                        <p class="prediksi-lapis-tetap">
+                            <span class="kunci kunci-garis w-konteks">Riwayat enam menit sebelum titik awal</span>
+                            <span class="kunci kunci-titik-awal">Titik awal prediksi</span>
+                        </p>
+                    </fieldset>
+                    <p class="panel-kaki">
+                        Sampel diambil dari lintasan uji yang dipakai bersama oleh kedua pendekatan, sehingga keduanya dinilai pada kondisi yang sama.
+                        <span class="info">
+    <button type="button" class="info-tombol" aria-label="Tentang data peta" aria-describedby="info-xpgjzcg0" aria-expanded="false">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 7.3V11.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="8" cy="4.9" r="0.95" fill="currentColor"/>
+        </svg>
+    </button>
+    <span class="info-isi" role="tooltip" id="info-xpgjzcg0">Garis tipis berwarna adalah seluruh jalur lintasan terpilih. Posisi aktual dan prediksi ditandai tiap menit. Arahkan kursor ke titik untuk melihat menit dan galatnya.</span>
+</span>
+                    </p>
                 </div>
-                <div class="telemetri" aria-live="polite">
-                                            <div class="telemetri-baris">
-                            <div>
-                                <span class="kunci w-mds_dtw kecil">ADE MDS-DTW</span>
-                                <p class="telemetri-ket">FDE <span data-tel-fde="mds_dtw">-</span>, rerata lintasan <span data-tel-rerata="mds_dtw">-</span></p>
-                            </div>
-                            <p class="telemetri-angka"><span data-tel-ade="mds_dtw">-</span><small>m</small></p>
-                        </div>
-                                            <div class="telemetri-baris">
-                            <div>
-                                <span class="kunci w-fda_bfpca kecil">ADE FDA-BFPCA</span>
-                                <p class="telemetri-ket">FDE <span data-tel-fde="fda_bfpca">-</span>, rerata lintasan <span data-tel-rerata="fda_bfpca">-</span></p>
-                            </div>
-                            <p class="telemetri-angka"><span data-tel-ade="fda_bfpca">-</span><small>m</small></p>
-                        </div>
-                                            <div class="telemetri-baris">
-                            <div>
-                                <span class="kunci w-cv kecil">ADE Kecepatan tetap</span>
-                                <p class="telemetri-ket">FDE <span data-tel-fde="cv">-</span>, rerata lintasan <span data-tel-rerata="cv">-</span></p>
-                            </div>
-                            <p class="telemetri-angka"><span data-tel-ade="cv">-</span><small>m</small></p>
-                        </div>
-                                    </div>
-                <dl class="fakta kecil">
-                    <dt>Klaster MDS-DTW / FDA-BFPCA</dt><dd id="tel-klaster">-</dd>
-                    <dt>Perpindahan aktual 10 menit</dt><dd id="tel-pindah">-</dd>
-                    <dt>Jendela di lintasan ini</dt><dd id="tel-n">-</dd>
-                </dl>
-                <p class="kecil redup">Galat merupakan jarak haversine antara posisi prediksi dan posisi aktual. ADE dirata-ratakan hingga menit terpilih, sedangkan FDE diambil pada menit terakhir.</p>
-            </aside>
-            </section>
 
+                <aside class="prediksi-samping" id="laci-telemetri" aria-label="Galat dan karakteristik prediksi">
+                    <div class="panel">
+                        <div class="panel-kepala">
+                            <div>
+                                <h2 class="prediksi-judul-panel">Galat pada horizon <span id="tel-horizon">-</span></h2>
+                                <p id="tel-ket">-</p>
+                            </div>
+                        </div>
+                        <p class="telemetri-judul">
+                            Average Displacement Error, dalam meter
+                            <span class="info">
+    <button type="button" class="info-tombol" aria-label="Tentang galat" aria-describedby="info-2mhvpkil" aria-expanded="false">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 7.3V11.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="8" cy="4.9" r="0.95" fill="currentColor"/>
+        </svg>
+    </button>
+    <span class="info-isi" role="tooltip" id="info-2mhvpkil">Average Displacement Error adalah rata-rata jarak posisi prediksi ke posisi aktual sampai menit terpilih. Final Displacement Error adalah jarak pada menit terakhir. Galat dihitung dengan jarak haversine.</span>
+</span>
+                        </p>
+                        <div class="telemetri" aria-live="polite">
+                                                            <div class="telemetri-baris" data-tel-baris="mds_dtw">
+                                    <div>
+                                        <span class="kunci kunci-putus w-mds_dtw">Multidimensional Scaling berbasis Dynamic Time Warping</span>
+                                        <p class="telemetri-ket">Final Displacement Error <span data-tel-fde="mds_dtw">-</span>, rata-rata seluruh titik awal <span data-tel-rerata="mds_dtw">-</span></p>
+                                    </div>
+                                    <p class="telemetri-angka"><span data-tel-ade="mds_dtw">-</span><small>m</small></p>
+                                </div>
+                                                            <div class="telemetri-baris" data-tel-baris="fda_bfpca">
+                                    <div>
+                                        <span class="kunci kunci-titik w-fda_bfpca">Functional Data Analysis dengan Bivariate Functional Principal Component Analysis</span>
+                                        <p class="telemetri-ket">Final Displacement Error <span data-tel-fde="fda_bfpca">-</span>, rata-rata seluruh titik awal <span data-tel-rerata="fda_bfpca">-</span></p>
+                                    </div>
+                                    <p class="telemetri-angka"><span data-tel-ade="fda_bfpca">-</span><small>m</small></p>
+                                </div>
+                                                            <div class="telemetri-baris" data-tel-baris="cv">
+                                    <div>
+                                        <span class="kunci kunci-putus w-cv">Kecepatan tetap</span>
+                                        <p class="telemetri-ket">Final Displacement Error <span data-tel-fde="cv">-</span>, rata-rata seluruh titik awal <span data-tel-rerata="cv">-</span></p>
+                                    </div>
+                                    <p class="telemetri-angka"><span data-tel-ade="cv">-</span><small>m</small></p>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Perubahan galat tiap menit</h3>
+                        <p>Jarak posisi prediksi ke posisi aktual pada tiap menit horizon untuk titik awal terpilih.</p>
+                        <div class="grafik prediksi-grafik"><canvas id="grafik-galat-menit" role="img" aria-label="Galat tiap menit untuk kedua pendekatan dan kecepatan tetap"></canvas></div>
+                        <div class="legenda prediksi-legenda" aria-hidden="true">
+                            <span class="kunci kunci-putus w-mds_dtw">Multidimensional Scaling berbasis Dynamic Time Warping</span>
+                            <span class="kunci kunci-titik w-fda_bfpca">Functional Data Analysis dengan Bivariate Functional Principal Component Analysis</span>
+                            <span class="kunci kunci-putus w-cv">Kecepatan tetap</span>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Karakteristik prediksi</h3>
+                        <dl class="fakta prediksi-fakta">
+                            <dt>Waktu titik awal</dt><dd id="tel-waktu">-</dd>
+                            <dt>Kondisi kapal</dt><dd id="tel-kondisi">-</dd>
+                            <dt>Perpindahan aktual dalam 10 menit</dt><dd id="tel-pindah">-</dd>
+                            <dt>Klaster pada Multidimensional Scaling berbasis Dynamic Time Warping</dt><dd id="tel-klaster-mds">-</dd>
+                            <dt>Klaster pada Functional Data Analysis dengan Bivariate Functional Principal Component Analysis</dt><dd id="tel-klaster-fda">-</dd>
+                            <dt>Titik awal pada lintasan ini</dt><dd id="tel-n">-</dd>
+                            <dt>Titik setelah interpolasi</dt><dd id="tel-titik">-</dd>
+                        </dl>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    
     
     <div class="wadah">
         <section class="bagian" aria-labelledby="judul-daftar" style="margin-bottom: 4rem">
@@ -150,25 +226,25 @@
                 <div>
                     <p class="kicker">Data unggahan</p>
                     <h2 id="judul-daftar">Riwayat prediksi</h2>
-                    <p class="redup" style="margin-top: 0.4rem">Hasil inferensi model terlatih pada data AIS yang diunggah pengelola.</p>
+                    <p style="margin-top: 0.4rem">Hasil prediksi model terlatih pada data Automatic Identification System yang diunggah pengelola.</p>
                 </div>
                 <div class="aksi">
                                                         </div>
             </div>
 
                             <div class="gulir">
-                    <table class="tabel">
+                    <table class="tabel tabel-bungkus">
                         <thead>
                         <tr>
                             <th>Data</th><th>Koridor</th><th class="angka">Lintasan</th><th class="angka">Jendela</th>
-                             <th class="angka">ADE MDS-DTW</th>  <th class="angka">ADE FDA-BFPCA</th>                             <th class="angka">ADE kecepatan tetap</th><th>Dijalankan</th>
+                             <th class="angka">Multidimensional Scaling berbasis Dynamic Time Warping</th>  <th class="angka">Functional Data Analysis dengan Bivariate Functional Principal Component Analysis</th>                             <th class="angka">Kecepatan tetap</th><th>Dijalankan</th>
                         </tr>
                         </thead>
                         <tbody>
                                                     <tr>
                                 <th>
-                                    <a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8NDR776F0EMNZFTJP3VZVXQ">Lintasan uji Selat Madura horizon 10 menit</a>
-                                    <div class="kecil redup">lintasan_uji_madura.csv</div>
+                                    <a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8NDR776F0EMNZFTJP3VZVXQ">Lintasan uji Selat Madura horizon 10 menit</a>
+                                    <div class="kecil">lintasan_uji_madura.csv</div>
                                                                     </th>
                                 <td><span class="kunci w-madura">Selat Madura</span></td>
                                 <td class="angka">24</td>
@@ -180,8 +256,8 @@
                             </tr>
                                                     <tr>
                                 <th>
-                                    <a href="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8NDPR5QJMRX0SEAP8MQZ8H9">Lintasan uji Selat Sunda horizon 10 menit</a>
-                                    <div class="kecil redup">lintasan_uji_sunda.csv</div>
+                                    <a href="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/01M8NDPR5QJMRX0SEAP8MQZ8H9">Lintasan uji Selat Sunda horizon 10 menit</a>
+                                    <div class="kecil">lintasan_uji_sunda.csv</div>
                                                                     </th>
                                 <td><span class="kunci w-sunda">Selat Sunda</span></td>
                                 <td class="angka">53</td>
@@ -194,7 +270,10 @@
                                                 </tbody>
                     </table>
                 </div>
-                <p class="panel-kaki">ADE dalam km, rata-rata seluruh jendela yang memiliki posisi aktual sebagai pembanding.</p>
+                <p class="panel-kaki">
+                    Kolom pendekatan dan kecepatan tetap berisi Average Displacement Error dalam km, dirata-ratakan dari semua jendela
+                    yang memiliki posisi aktual.
+                </p>
                 
                     </section>
     </div>
@@ -202,17 +281,17 @@
 
 <footer class="kaki-global">
     <div class="kaki-global-dalam">
-        <p>Seluruh isi dashboard disusun berdasarkan Laporan Tugas Akhir.</p>
+        <p>Seluruh isi Dashboard disusun berdasarkan Laporan Tugas Akhir</p>
         
                                 </div>
 </footer>
 
-    <script type="application/json" id="data-halaman">{"koridor":{"sunda":{"nama":"Selat Sunda","warna":"#1f4e79","ada":true,"peta":{"bbox":{"lat_min":-6.333333,"lat_max":-5.75,"lon_min":105.5,"lon_max":106.083333},"garis_potong":[[105.93,-5.76],[106.05,-5.9]],"pelabuhan":[{"nama":"Merak","lon":106.005,"lat":-5.93},{"nama":"Bakauheni","lon":105.752,"lat":-5.87}],"label_darat":[{"nama":"Lampung","lon":105.62,"lat":-5.8},{"nama":"Banten","lon":106.03,"lat":-6.2}],"label_laut":[{"nama":"Selat Sunda","lon":105.74,"lat":-6.08}]}},"madura":{"nama":"Selat Madura","warna":"#d9822b","ada":true,"peta":{"bbox":{"lat_min":-7.166667,"lat_max":-6.666667,"lon_min":112.5,"lon_max":112.833333},"garis_potong":null,"pelabuhan":[{"nama":"Tanjung Perak","lon":112.73,"lat":-7.2}],"label_darat":[{"nama":"Gresik","lon":112.58,"lat":-7.155},{"nama":"Pulau Madura","lon":112.78,"lat":-7.12}],"label_laut":[{"nama":"Laut Jawa","lon":112.67,"lat":-6.76}]}}},"url_contoh":"https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/contoh/__koridor__.json","horizon":[1,3,5,10],"metode":{"mds_dtw":"MDS-DTW","fda_bfpca":"FDA-BFPCA"},"koridor_awal":"sunda"}</script>
-<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/chartjs/chart.umd.min.js?v=1794828061" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
-<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1795965983" defer></script>
-<script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1795883147" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1795973594" defer></script>
-    <script src="https://rb091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/prediksi-kanvas.js?v=1795973593" defer></script>
+    <script type="application/json" id="data-halaman">{"koridor":{"sunda":{"nama":"Selat Sunda","warna":"#6a4ce2","ada":true,"peta":{"bbox":{"lat_min":-6.333333,"lat_max":-5.75,"lon_min":105.5,"lon_max":106.083333},"garis_potong":[[105.93,-5.76],[106.05,-5.9]],"pelabuhan":[{"nama":"Merak","lon":106.005,"lat":-5.93},{"nama":"Bakauheni","lon":105.752,"lat":-5.87}],"label_darat":[{"nama":"Lampung","lon":105.62,"lat":-5.8},{"nama":"Banten","lon":106.03,"lat":-6.2}],"label_laut":[{"nama":"Selat Sunda","lon":105.74,"lat":-6.08}]}},"madura":{"nama":"Selat Madura","warna":"#e0702e","ada":true,"peta":{"bbox":{"lat_min":-7.166667,"lat_max":-6.666667,"lon_min":112.5,"lon_max":112.833333},"garis_potong":null,"pelabuhan":[{"nama":"Tanjung Perak","lon":112.73,"lat":-7.2}],"label_darat":[{"nama":"Gresik","lon":112.58,"lat":-7.155},{"nama":"Pulau Madura","lon":112.78,"lat":-7.12}],"label_laut":[{"nama":"Laut Jawa","lon":112.67,"lat":-6.76}]}}},"url_contoh":"https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/prediksi/contoh/__koridor__.json","horizon":[1,3,5,10],"metode":{"mds_dtw":"Multidimensional Scaling berbasis Dynamic Time Warping","fda_bfpca":"Functional Data Analysis dengan Bivariate Functional Principal Component Analysis"},"koridor_awal":"sunda"}</script>
+<script src="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/chartjs/chart.umd.min.js?v=1794828061" defer></script>
+    <script src="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/vendor/leaflet/leaflet.js?v=1794828061" defer></script>
+<script src="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/inti.js?v=1796148587" defer></script>
+<script src="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/kerangka.js?v=1796146160" defer></script>
+    <script src="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/peta.js?v=1796150563" defer></script>
+    <script src="https://rochmadbudistatits091.github.io/Dashboard-Tugas-Akhir-Lintasan-Kapal/js/halaman/prediksi-kanvas.js?v=1796149912" defer></script>
 </body>
 </html>

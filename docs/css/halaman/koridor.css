@@ -1,0 +1,45 @@
+/* Halaman Koridor. Dimuat setelah app.css. */
+
+.bagian-awal { margin-top: 2rem; padding-top: 0; border-top: 0; }
+
+/* peta utama dan panel informasi wilayah */
+.peta-bento { align-items: stretch; }
+.panel-peta { padding: 0.75rem; display: grid; gap: 0.85rem; align-content: start; }
+.panel-peta .peta { height: clamp(26rem, 62vh, 38rem); border-radius: var(--sudut); }
+.panel-peta .legenda, .panel-peta .peta-keterangan { margin: 0 0.5rem; }
+.panel-peta .peta-keterangan { margin-bottom: 0.35rem; }
+.legenda-peta { list-style: none; padding: 0; color: var(--tinta); }
+.legenda-peta li { display: flex; }
+.tumpuk-koridor { display: grid; gap: 1.5rem; min-width: 0; align-content: start; }
+
+/* daftar label-nilai bertumpuk: label panjang di atas, nilai di bawah, rata kiri */
+.fakta-susun { grid-template-columns: minmax(0, 1fr); }
+.fakta-susun dt { padding: 0.6rem 0 0.1rem; border-bottom: 0; }
+.fakta-susun dd { text-align: left; padding: 0 0 0.6rem; font-weight: 600; color: var(--tinta); }
+.fakta-susun dt[hidden] + dd, .fakta-susun dd[hidden] { display: none; }
+.fakta-rapat dt, .fakta-rapat dd { padding: 0.3rem 0; font-size: 0.9375rem; }
+.fakta-rapat .kunci { white-space: normal; }
+
+/* profil perairan per koridor */
+.profil-panel { display: grid; gap: 1rem; align-content: start; }
+.profil-panel .statistik-eda { margin-top: -0.25rem; }
+.profil-panel .rujukan { margin-top: 0; }
+
+/* angka wawasan per koridor */
+.wawasan-deret { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0.5rem 0 0.75rem; }
+
+/* tahapan praproses per koridor */
+.praproses { display: grid; gap: 0.6rem; }
+.praproses + .praproses { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--garis); }
+.praproses-label { display: flex; justify-content: space-between; gap: 1rem; }
+
+.legenda-arah { list-style: none; padding: 0; color: var(--tinta); }
+.legenda-arah li { display: flex; }
+
+/* tabel data: kepala kolom bernama lengkap boleh dua baris */
+.tabel-ais thead th { white-space: normal; line-height: 1.3; vertical-align: bottom; }
+.tabel-ais { min-width: 60rem; }
+
+@media (max-width: 980px) {
+  .panel-peta .peta { height: 24rem; }
+}
