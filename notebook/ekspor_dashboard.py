@@ -1,42 +1,3 @@
-# =============================================================================
-# SEL EKSPOR UNTUK DASHBOARD (notebook interval 1 menit, prediksi langsung)
-#
-# Cara pakai: salin seluruh isi berkas ini ke satu sel baru di akhir notebook
-# IDCMSA_MSIFE.ipynb. Jalankan dulu sel-sel definisi fungsi:
-#   - "Multi Source Information Fusion Enhanced" sampai "Analisis Lanjutan"
-#     (KONFIG, HORIZON, evaluasi, ci_bootstrap, kategori_haluan, ...),
-#   - fungsi di "Perbandingan Model Kedua Pendekatan" (galat_per_jendela,
-#     bandingkan_berpasangan) dan "Aplikasi Model Prediksi" (bangun_jendela_sinkron,
-#     bandingkan_cpa).
-#
-# Sel ini TIDAK melatih apa pun. Ia memuat berkas .pt hasil simpan_hasil() dan data
-# parquet 60 detik, lalu menghitung ulang SEMUA horizon (1, 3, 5, 10 menit) untuk kedua
-# selat dalam satu sesi: evaluasi uji, CI bootstrap, kondisi haluan, uji berpasangan,
-# uji Diebold-Mariano, uji KS, dan CPA. Dengan begitu angka per horizon dan uji berpasangan
-# pasti berasal dari model dan jendela yang sama.
-#
-# Uji statistik dua tahap:
-#   1. PERMANOVA dan PERMDISP subset uji MDS-DTW vs FDA-BFPCA (sel skbio di notebook). Sel ini
-#      membaca <DIR_MODELLING>\Sunda\tabel_permanova.csv dan ...\Madura\tabel_permanova.csv,
-#      jadi simpan tabel_permanova ke CSV di kedua selat sebelum menjalankan ekspor.
-#   2. Diebold-Mariano: dm_test(nol, ADE_mds, ADE_fda, loss=|u - v|) pada ADE per lintasan kapal
-#      bergerak, sama dengan sel dm_test di notebook, untuk setiap horizon.
-#
-# Panel Risiko Tabrakan memakai "skenario_cpa": pasangan kapal dari siapkan_skenario_cpa(),
-# kandidat_skenario_cpa(), dan _ambil_skenario() di sel "Visualisasi Skenario DCPA-TCPA".
-# Jalankan sel definisi fungsi tersebut sebelum sel ekspor ini.
-#
-# Keluaran di FOLDER_EKSPOR:
-#   hasil_notebook.json      -> unggah di dashboard, halaman "Data notebook"
-#   lintasan_uji_sunda.csv   -> data masukan untuk halaman "Prediksi baru"
-#   lintasan_uji_madura.csv     (lintasan uji bersama, lengkap dengan klasternya)
-#
-# hasil_notebook.json juga memuat "contoh_prediksi": beberapa lintasan uji bersama dengan
-# prediksi kedua pendekatan untuk tiap horizon (1, 3, 5, 10 menit) dari konteks yang sama.
-# Dashboard memakainya untuk kanvas peta di halaman Prediksi dan proyeksi di Beranda.
-#
-# Bagian yang berkasnya tidak ditemukan dilewati dengan pemberitahuan.
-# =============================================================================
 import gc
 import json
 import os
@@ -51,9 +12,6 @@ from scipy.stats import ks_2samp
 FOLDER_EKSPOR = globals().get("FOLDER_EKSPOR", r"D:\Tugas Akhir\Modelling\ekspor_dashboard")
 DIR_MODELLING = globals().get("DIR_MODELLING", r"D:\Tugas Akhir\Modelling")
 
-# Lokasi data dan model tiap selat/pendekatan. Awalan berkas model berbeda antarfolder
-# (sunda_ di model IDCMSA/Sunda dan model FDA/Sunda, msife_ di folder Madura), jadi
-# ditulis eksplisit di sini.
 SUMBER = {
     "sunda": {
         "mds_dtw": {"data": "Data Modeling IDCMSA Selat Sunda 60s.parquet",
@@ -70,8 +28,8 @@ SUMBER = {
 }
 SUBSET_EKSPOR = "test"
 HORIZON_UTAMA = "10 menit"
-FOLDER_HASIL = {"sunda": "Sunda", "madura": "Madura"}   # folder tabel_permanova.csv per selat
-N_PERMUTASI = 9999                 # sel PERMANOVA dan PERMDISP di notebook
+FOLDER_HASIL = {"sunda": "Sunda", "madura": "Madura"}   
+N_PERMUTASI = 9999                 
 HORIZON_TUNING = "5 menit"        # N_TUNING = HORIZON["5 menit"] di notebook
 LURUS_DEG, MANUVER_DEG = 5, 30     # kategori_haluan(J, lurus_deg=5, manuver_deg=30)
 JARAK_CPA_KM, RADIUS_BERSAMA_KM, AMBANG_DCPA_M = 3.0, 5.0, 500.0
